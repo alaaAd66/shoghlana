@@ -51,7 +51,18 @@
   function planName(code) { var p = (PLANS || {})[code]; return p ? p.name : code; }
 
   /* ---------- تحميل البيانات ---------- */
-  ADM.load = async function () {
+  /* تحميل واحد مشترك: لو فيه تحميل شغال بنستناه، ولو البيانات لسه طازة (٣٠ ثانية)
+     مش بنعيد الـ11 طلب كل مرة يفتح فيها قسم — ده كان بيخلي كل تنقلة تاخد ~٣ ثواني */
+  ADM.load = async function (opts) {
+    var cachedOk = !!(opts && opts.cached);
+    if (ADM._p) return ADM._p;
+    if (cachedOk && ADM.ready && (Date.now() - (ADM._at || 0) < 30000)) return;
+    ADM._p = ADM._load().then(function (v) { ADM._at = Date.now(); ADM._p = null; return v; },
+                              function (e) { ADM._p = null; throw e; });
+    return ADM._p;
+  };
+
+  ADM._load = async function () {
     var sb = API.sb();
     var r = await Promise.all([
       sb.from('profiles').select('*').order('created_at', { ascending: false }),
@@ -831,7 +842,12 @@
   ADM.open = async function (section) {
     ADM.section = section;
     if (!isAdmin()) { denied(); return; }
-    if (ADM.ready) { try { await ADM.load(); } catch (e) {} }
+    if (ADM.ready) {
+      /* بنرسم فورًا من اللي عندنا، والتحديث بييجي في الخلفية وبيرسم تاني لما يوصل */
+      ADM.paint(section);
+      ADM.load({ cached: true }).then(function () { if (ADM.section === section) ADM.paint(section); }).catch(function () {});
+      return;
+    }
     if (!ADM.ready) {
       document.getElementById('view').innerHTML = topbar('لوحة المطور', { back: true }) +
         '<div class="scroll"><div class="card" style="padding:22px;text-align:center;margin-top:12px">بجيب البيانات…</div></div>';
