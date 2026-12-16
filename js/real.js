@@ -333,6 +333,13 @@ async function doLogin() {
 }
 
 async function doSignup() {
+  /* نوع الحساب بيتاختار من أول شاشة التسجيل — مش بعد ما يعمل الحساب */
+  const wantRole = state.signupRole || '';
+  if (!wantRole) {
+    toast('اختار الأول إنت بتدور على إيه');
+    const box = document.querySelector('.rolepick'); if (box) box.classList.add('warn');
+    return;
+  }
   const name = String((document.getElementById('su-name') || {}).value || '').trim();
   const mail = String((document.getElementById('su-mail') || {}).value || '').trim();
   const pass = String((document.getElementById('su-pass') || {}).value || '');
@@ -356,8 +363,10 @@ async function doSignup() {
       return;
     }
     await afterAuth();
-    location.hash = '#/role'; render();
-    toast('حسابك اتعمل · اختار بتدور على إيه');
+    try { localStorage.setItem('shoghlana-intent', wantRole === 'client' ? 'client' : (wantRole === 'company' ? 'company' : 'seeker')); } catch (e) {}
+    location.hash = wantRole === 'company' ? '#/join/company' : (wantRole === 'client' ? '#/join/client' : '#/join/seeker');
+    render();
+    toast('حسابك اتعمل · كمّل بياناتك');
   } catch (e) {
     setErr('su-mail-err', e.message); fieldBad('su-mail', true);
   }

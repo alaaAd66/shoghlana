@@ -298,3 +298,8 @@ html.dark .pickbtn{background:rgba(255,255,255,.08);border-color:var(--line);col
 html.dark .pickbtn svg{color:var(--ink2)}
 html.dark .chip{background:rgba(255,255,255,.08);border-color:var(--line);color:var(--ink)}
 html.dark .chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* ===== اختيار نوع الحساب في التسجيل (دارك) ===== */
+html.dark .rolecard.sel{border-color:var(--accent);box-shadow:0 0 0 2px rgba(255,75,18,.3)}
+html.dark .rolecard .rcheck{color:#fff}
+html.dark .orpick:before, html.dark .orpick:after{background:var(--line)}
