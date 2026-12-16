@@ -152,20 +152,22 @@ async function loadAll(opts) {
     } : null
   };
   if (p.district) { state.area = p.district; }
-  try { SH.myPosts = await API.myPostCount(); } catch (e) { SH.myPosts = 0; }
-  try {
-    const vr = await API.myPostViewRows();
-    SH.viewCount = {};
-    vr.forEach(function (v) { SH.viewCount[v.post_id] = (SH.viewCount[v.post_id] || 0) + 1; });
-  } catch (e) { SH.viewCount = {}; }
-  try { await loadNotifs(); } catch (e) {}
-
-  // الفرص والشركات — صفحة أولى من السيرفر مع العدد الحقيقي
-  if (opts && opts.skipJobs) {
-    SH.jobsLoaded = false;
-  } else {
-    await loadJobs();
-  }
+  /* كل اللي تحت مستقل عن بعضه — بنجيبه مع بعض.
+     قبل كده كان ورا بعض: ٦ طلبات × ~٣٠٠مم = البوت كان بياخد ٣ ثواني قبل ما البورد يبان. */
+  if (opts && opts.skipJobs) SH.jobsLoaded = false;
+  await Promise.all([
+    (opts && opts.skipJobs) ? Promise.resolve() : loadJobs().catch(function () {}),
+    API.myPostCount().then(function (n) { SH.myPosts = n; }).catch(function () { SH.myPosts = 0; }),
+    API.myPostViewRows().then(function (vr) {
+      SH.viewCount = {};
+      (vr || []).forEach(function (v) { SH.viewCount[v.post_id] = (SH.viewCount[v.post_id] || 0) + 1; });
+    }).catch(function () { SH.viewCount = {}; }),
+    loadNotifs().catch(function () {}),
+    API.badgedIds().then(function (bs) {
+      SH.badged = {};
+      (bs || []).forEach(function (r) { SH.badged[r.id] = 1; });
+    }).catch(function () { SH.badged = {}; })
+  ]);
   state.sort = state.area ? 'الأقرب' : state.sort;
 
   // بروفايلي كشخص (p1) — كل حاجة من قاعدة البيانات، واللي لسه مش متسجل بيفضل فاضي
@@ -178,9 +180,8 @@ async function loadAll(opts) {
     photo: p.photo_path || null
   };
 
-  // مين عليه شارة (بيد الأدمن)
-  try { const bs = await API.badgedIds(); SH.badged = {}; (bs || []).forEach(function (r) { SH.badged[r.id] = 1; }); }
-  catch (e) { SH.badged = {}; }
+  /* الشارات بقت بتتجاب مع باقي الطلبات فوق */
+  if (!SH.badged) SH.badged = {};
 
   // منشورات المجتمع
   const posts = await API.posts();
@@ -724,8 +725,12 @@ async function boot() {
   try {
     if (API.configured) {
       /* إعدادات المنصة (subs_gate) لازم تكون محمّلة قبل أول رسم */
-      try { state.settings = await API.appSettings(); } catch (e) { state.settings = {}; }
-      const st = await API.settings();
+      const bothSettings = await Promise.all([
+        API.appSettings().catch(function () { return {}; }),
+        API.settings().catch(function () { return null; })
+      ]);
+      state.settings = bothSettings[0] || {};
+      const st = bothSettings[1];
       if (st && st.external && st.external.google === false) document.body.classList.add('nogoogle');
       window.SH = window.SH || {}; SH.demoBadges = !(st && String(st.demo_badges) === '0');
     }

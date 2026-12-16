@@ -98,11 +98,16 @@
       if (p.role === 'company' || p.role === 'admin') {
         company = await data(sb().from('companies').select('*').eq('owner_id', p.id).maybeSingle());
         if (company) {
-          const subs = await data(sb().from('subscriptions').select('*')
-            .eq('company_id', company.id).order('created_at', { ascending: false }).limit(5));
-          sub = (subs || []).find(x => x.status === 'active' && x.ends_at >= today()) || null;
-          contracts = await data(sb().from('contracts').select('*')
-            .eq('company_id', company.id).order('created_at', { ascending: false }).limit(5)) || [];
+          /* الاشتراك والعقود مش محتاجين بعض — بنجيبهم مع بعض بدل واحد ورا التاني */
+          const both = await Promise.all([
+            data(sb().from('subscriptions').select('*')
+              .eq('company_id', company.id).order('created_at', { ascending: false }).limit(5)).catch(function () { return []; }),
+            data(sb().from('contracts').select('*')
+              .eq('company_id', company.id).order('created_at', { ascending: false }).limit(5)).catch(function () { return []; })
+          ]);
+          const subs = both[0] || [];
+          sub = subs.find(x => x.status === 'active' && x.ends_at >= today()) || null;
+          contracts = both[1] || [];
         }
       }
       return { session: s, profile: p, company: company, sub: sub, contracts: contracts };
@@ -362,11 +367,15 @@
     async notifications(limit) {
       const s = await API.session();
       if (!s) return { rows: [], unread: 0 };
-      const rows = await data(sb().from('notifications')
-        .select('id,kind,title,body,link,read,created_at')
-        .order('created_at', { ascending: false })
-        .limit(Math.max(1, limit || 60))) || [];
-      const c = await sb().from('notifications').select('id', { count: 'exact', head: true }).eq('read', false);
+      const both = await Promise.all([
+        data(sb().from('notifications')
+          .select('id,kind,title,body,link,read,created_at')
+          .order('created_at', { ascending: false })
+          .limit(Math.max(1, limit || 60))).catch(function () { return []; }),
+        sb().from('notifications').select('id', { count: 'exact', head: true }).eq('read', false)
+      ]);
+      const rows = both[0] || [];
+      const c = both[1];
       const unread = (c && !c.error && typeof c.count === 'number')
         ? c.count : rows.filter(function (r) { return !r.read; }).length;
       return { rows: rows, unread: unread };
