@@ -543,13 +543,7 @@
       '<textarea class="area" id="st-notice" placeholder="مثال: النهاردة آخر يوم في عرض الاشتراك">' + esc(s.notice || '') + '</textarea></div>' +
       '<button class="btn" data-adm-savecopy style="margin-top:6px">حفظ الكلام</button>' +
       '</div>' +
-      '<div class="sec"><h3>الداتا التجريبية</h3></div>' +
-      '<div class="card" style="padding:14px">' +
-      '<b style="font-size:12.5px;display:block;margin-bottom:5px">شارات «مثال»</b>' +
-      '<span style="font-size:11.5px;color:var(--ink2);display:block;line-height:1.7">الشركات والفرص التجريبية بتظهر بشارة «مثال»، وفيه سطر توضيحي فوق لوحة الفرص. السطر بيختفي لوحده لما تبقى عندك 10 فرص حقيقية أو أكتر، وتقدر تقفل الشارات كلها من هنا في أي وقت.</span>' +
-      '<button class="adm-btn ' + (s.demo_badges === '0' ? 'go' : 'danger') + '" data-adm-demobadges="' + (s.demo_badges === '0' ? '1' : '0') + '" style="margin-top:9px;width:100%">' +
-      (s.demo_badges === '0' ? 'تشغيل شارات «مثال»' : 'إقفال شارات «مثال»') + '</button>' +
-      '</div>');
+      '');
   }
 
   ADM.demoBadges = async function (on) {
