@@ -322,3 +322,10 @@ h2 + .sub{margin-top:12px;max-width:56ch}
   h1{letter-spacing:-1.2px}
   section{padding:52px 0}
 }
+
+/* الموبايل: العنوان الأول وبعده الشاشة */
+@media(max-width:860px){
+  .hero .phones{order:0}
+  .hero .wrap > div:first-child{order:-1}
+}
+.ph-card{align-self:flex-start;width:100%}
