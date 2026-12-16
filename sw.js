@@ -1,8 +1,8 @@
 /* شغلانة · service worker
    بيخزن هيكل التطبيق عشان يفتح من غير نت.
    أي طلب على Supabase (دومين تاني) بيعدي زي ما هو — مفيش تخزين لبيانات المستخدمين. */
-const VER = 'shoghlana-v5';   // كل نشر بيغيّر الرقم ده، فالنسخة الجديدة بتاخد مكان القديمة على طول
-const BUILD = '2026-12-16T07:10';
+const VER = 'shoghlana-v6';   // كل نشر بيغيّر الرقم ده، فالنسخة الجديدة بتستنى لما المستخدم يدوس «تحديث»
+const BUILD = '2026-12-16T07:25';
 const SHELL = [
   './',
   './index.html',
@@ -15,7 +15,7 @@ const SHELL = [
   './js/real.js',
   './js/admin.js',
   './js/theme.js',
-  './js/pwa.js','js/marketer.js','js/posts.js','js/vip.js',
+  './js/pwa.js','js/marketer.js','js/posts.js','js/vip.js','js/refresh.js',
   './vendor/supabase.js',
   './assets/logo-lockup.png',
   './assets/logo-icon.png',
@@ -25,13 +25,13 @@ const SHELL = [
   './assets/apple-touch-icon.png'
 ];
 
-// النسخة الجديدة بتاخد المكان على طول، من غير ما نستنى كل التابات تتقفل
+// لما المستخدم يدوس «اضغط للتحديث» في البار، بنقوله خد المكان
 self.addEventListener('message', e => { if (e.data === 'skip-waiting') self.skipWaiting(); });
 
 self.addEventListener('install', e => {
   e.waitUntil(
+    // مش بناخد المكان على طول: بنستنى لحد ما المستخدم يدوس «تحديث» في البار
     caches.open(VER).then(c => Promise.allSettled(SHELL.map(u => c.add(new Request(u, { cache: 'reload' })))))
-      .then(() => self.skipWaiting())
   );
 });
 

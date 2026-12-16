@@ -19,27 +19,6 @@
            (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   }
 
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js', { scope: './' }).then(function (reg) {
-        if (reg.waiting) reg.waiting.postMessage('skip-waiting');
-        reg.addEventListener('updatefound', function () {
-          var nw = reg.installing;
-          if (!nw) return;
-          nw.addEventListener('statechange', function () {
-            if (nw.state === 'installed' && navigator.serviceWorker.controller) nw.postMessage('skip-waiting');
-          });
-        });
-      }).catch(function () {});
-      var reloaded = false;
-      navigator.serviceWorker.addEventListener('controllerchange', function () {
-        if (reloaded) return;
-        reloaded = true;
-        if (!window.__firstLoad) location.reload();
-      });
-    });
-  }
-
   window.addEventListener('beforeinstallprompt', function (e) {
     e.preventDefault();
     deferred = e;

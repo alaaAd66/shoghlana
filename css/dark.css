@@ -188,3 +188,7 @@ html.dark .adm-btn.danger{background:rgba(255,75,18,.14);color:#FF9B72;border-co
 html.dark .adm-btn.go{background:rgba(31,157,85,.16);color:#5FD79B;border-color:rgba(31,157,85,.3)}
 html.dark .appnotice{background:rgba(255,75,18,.14);border-color:rgba(255,75,18,.3);color:#FFB79A}
 html.dark select.input option{background:#15151A;color:#F6F2EF}
+
+/* تحديث التطبيق */
+html.dark .pullpill{background:rgba(32,32,36,.95);color:#fff;border-color:rgba(255,255,255,.12)}
+html.dark .updbar{background:#2A2A31;color:#fff}
