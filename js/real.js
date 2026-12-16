@@ -400,10 +400,11 @@ async function realJoin(role) {
     const want = String((document.getElementById('j-want') || {}).value || '').trim();
     if (!want) { toast('اكتب محتاج حد يعمل إيه'); return; }
     await API.updateMe({
-      role: 'seeker', intent: 'client', phone: ph, district: d, governorate: gov,
+      role: 'seeker', phone: ph, district: d, governorate: gov,
       headline: want
     });
     state.area = d || gov; state.sort = 'الأقرب';
+    try { localStorage.setItem('shoghlana-intent', 'client'); } catch (e) {}
     await afterAuth();
     location.hash = '#/posts'; render();
     toast('جاهز · اكتب تفاصيل طلبك وانشره');
@@ -417,10 +418,11 @@ async function realJoin(role) {
     const wantEl = document.querySelector('[data-pick="want"].on');
     const headline = String((wantIn && wantIn.value) || '').trim() || (wantEl && wantEl.textContent) || 'باحث عن شغل';
     await API.updateMe({
-      role: 'seeker', intent: 'seeker', phone: ph, district: d, governorate: gov,
+      role: 'seeker', phone: ph, district: d, governorate: gov,
       headline: headline
     });
     state.area = d || gov; state.sort = 'الأقرب';
+    try { localStorage.setItem('shoghlana-intent', 'seeker'); } catch (e) {}
     await afterAuth();
     location.hash = '#/board'; render();
     toast('حسابك جاهز · ' + where);
@@ -429,7 +431,7 @@ async function realJoin(role) {
 
   const co = (document.getElementById('c-name') || {}).value || '';
   if (!co.trim()) { toast('اكتب اسم الشركة'); return; }
-  await API.updateMe({ role: 'company', intent: 'company', district: d, governorate: gov });
+  await API.updateMe({ role: 'company', district: d, governorate: gov });
   const exists = (SH.me && SH.me.company) || null;
   if (!exists) {
     try {
