@@ -77,6 +77,15 @@
       } catch (e) { return null; }
     },
 
+    /* ---------- إعدادات المنصة ---------- */
+    /* جدول app_settings مقروء للكل · منه بنعرف subs_gate (مفتوح / مفروض) */
+    async appSettings() {
+      const rows = await data(sb().from('app_settings').select('key,value')) || [];
+      const out = {};
+      rows.forEach(function (r) { out[r.key] = r.value; });
+      return out;
+    },
+
     /* ---------- حسابي ---------- */
     async me() {
       const s = await API.session();
@@ -84,7 +93,9 @@
       const p = await data(sb().from('profiles').select('*').eq('id', s.user.id).maybeSingle());
       if (!p) return null;
       let company = null, sub = null, contracts = [];
-      if (p.role === 'company') {
+      /* المطوّر (admin) ممكن يكون مالك شركة من companies.owner_id ·
+         لازم الشركة تتحمّل له عشان فورم النشر يفتح */
+      if (p.role === 'company' || p.role === 'admin') {
         company = await data(sb().from('companies').select('*').eq('owner_id', p.id).maybeSingle());
         if (company) {
           const subs = await data(sb().from('subscriptions').select('*')

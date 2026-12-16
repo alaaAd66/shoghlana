@@ -564,7 +564,7 @@ function waLink(a) {
 }
 function scrApplicants() {
   const rows = SH.applicants || [];
-  const locked = rows.length ? rows[0].locked : !isSub();
+  const locked = rows.length ? rows[0].locked : !accessOpen();
   const cards = rows.map(a => {
     const full = !!a.phone;
     return '<div class="card" style="padding:14px;margin-bottom:10px">' +
@@ -672,6 +672,8 @@ async function boot() {
   const b = document.getElementById('boot');
   try {
     if (API.configured) {
+      /* إعدادات المنصة (subs_gate) لازم تكون محمّلة قبل أول رسم */
+      try { state.settings = await API.appSettings(); } catch (e) { state.settings = {}; }
       const st = await API.settings();
       if (st && st.external && st.external.google === false) document.body.classList.add('nogoogle');
       window.SH = window.SH || {}; SH.demoBadges = !(st && String(st.demo_badges) === '0');
