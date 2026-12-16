@@ -253,3 +253,9 @@ footer a:hover{color:var(--accent)}
 @media(max-width:520px){
   .steps{grid-template-columns:1fr}
 }
+
+/* تغطية المحافظات */
+.govwrap{display:grid;grid-template-columns:1.1fr .9fr;gap:26px;align-items:center;margin-top:24px}
+.govbox{padding:20px}
+.govlist li{font-size:13.5px}
+@media(max-width:860px){ .govwrap{grid-template-columns:1fr;gap:18px} }
