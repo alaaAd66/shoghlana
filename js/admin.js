@@ -207,22 +207,40 @@
         '<div class="who"><b>' + esc(c.name) + '</b>' +
         '<span>' + esc(c.district || '') + (own ? ' · ' + esc(own.name) : ' · مفيش حساب مرتبط') +
         (sub ? ' · ' + planName(sub.plan) + ' لحد ' + arDate(sub.ends_at) : ' · مش مشتركة') + '</span></div>' +
+        (c.approved === false ? '<span class="adm-pill bad">مستنية موافقتك</span><button class="adm-btn go" data-adm-approve="' + c.id + '">موافقة</button>' : '') +
         (c.suspended ? '<span class="adm-pill bad">موقوفة</span>' : '<span class="adm-pill good">شغالة</span>') +
         '<button class="adm-btn ' + (c.suspended ? 'go' : 'danger') + '" data-adm-co="' + c.id + ':' + (c.suspended ? '1' : '0') + '">' +
         (c.suspended ? 'تفعيل' : 'إيقاف') + '</button>' +
         '</div>';
     }).join('') || '<div class="adm-row"><div class="who"><span>مفيش شركات</span></div></div>';
 
+    var pending = cs.filter(function (c) { return c.approved === false; });
+    var pendingBox = pending.length ?
+      '<div class="card" style="padding:12px 13px;margin-bottom:10px;border:1px solid rgba(255,75,18,.35)">' +
+        '<b style="font-size:13px;display:block;margin-bottom:4px">' + pending.length + ' شركة مستنية موافقتك</b>' +
+        '<span style="font-size:11.5px;color:var(--ink2);display:block;line-height:1.7">مش قادرة تنشر فرص لحد ما توافق عليها. دوس «موافقة» جنب الشركة تحت.</span>' +
+      '</div>' : '';
+
     return '<div class="adm-kpis">' +
       '<div class="adm-kpi"><b>' + cs.length + '</b><span>شركة</span></div>' +
+      '<div class="adm-kpi"><b>' + pending.length + '</b><span>مستنية</span></div>' +
       '<div class="adm-kpi"><b>' + Object.keys(subOf).length + '</b><span>مشتركة</span></div>' +
-      '<div class="adm-kpi"><b>' + cs.filter(function (c) { return c.suspended; }).length + '</b><span>موقوفة</span></div>' +
-      '</div>' +
+      '</div>' + pendingBox +
       '<div class="sec"><h3>الشركات</h3><span class="link">' + cs.length + '</span></div>' +
       '<button class="btn" data-adm-newco="1" style="margin:2px 0 10px">+ أضف شركة</button>' +
       '<div class="card" style="padding:2px 0">' + list + '</div>' +
-      '<p class="hint" style="margin-top:10px">إيقاف شركة بيقفل فرصها المفتوحة كمان. لما ترجّعها، الفرص تفضل مقفولة لحد ما تفتحها من شاشة الفرص.</p>';
+      '<p class="hint" style="margin-top:10px">إيقاف شركة بيقفل فرصها المفتوحة كمان. ولما ترجّعها، الفرص تفضل مقفولة لحد ما تفتحها من شاشة الفرص.</p>';
   }
+
+  /* موافقة الأدمن على شركة جديدة */
+  ADM.approveCo = async function (id) {
+    try {
+      var r = await API.sb().from('companies').update({ approved: true }).eq('id', id);
+      if (r.error) throw new Error(r.error.message);
+      await ADM.load(); ADM.paint('accounts');
+      toast('الشركة اتوافق عليها · بقت تقدر تنشر');
+    } catch (e) { toast(e.message); }
+  };
 
   function accounts() {
     var body = '<div class="adm-nav" style="margin-bottom:8px">' +
@@ -261,6 +279,7 @@
         district: q('nc-area') || null,
         phone: q('nc-phone').replace(/[^0-9]/g, '') || null,
         about: q('nc-about') || null,
+        approved: true,
         is_demo: false
       });
       if (r.error) throw new Error(r.error.message);
@@ -801,6 +820,8 @@
       });
       return;
     }
+
+    if (t.dataset.admApprove) { ADM.approveCo(t.dataset.admApprove); return; }
 
     if (t.dataset.admCo) {
       var c = t.dataset.admCo.split(':');

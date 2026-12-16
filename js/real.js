@@ -73,7 +73,7 @@ async function loadAll() {
     skills: p.skills || [], cv_path: p.cv_path, photo_path: p.photo_path,
     invite_code: p.invite_code, invited_by: p.invited_by,
     vip: !!p.vip, company: co ? co.name : null, company_id: co ? co.id : null,
-    approved: !!(co && co.owner_id), cat: co ? co.sector : null,
+    approved: !!(co && co.owner_id && co.approved !== false), cat: co ? co.sector : null,
     sub: me.sub ? {
       plan: me.sub.plan, name: (planByCode(me.sub.plan) || {}).name || me.sub.plan,
       months: me.sub.months, price: me.sub.price, until: me.sub.ends_at,
@@ -241,7 +241,7 @@ function adminRows() {
       i: i, n: c.name, d: c.district || '', id: c.id,
       plan: sub ? sub.plan : null, until: sub ? sub.ends_at : null,
       rev: appByCo[c.id] || 0, extra: false, phone: c.phone || '',
-      mail: '', person: '', approved: !!c.owner_id, cat: c.sector || '',
+      mail: '', person: '', approved: !!(c.owner_id && c.approved !== false), cat: c.sector || '',
       note: c.is_demo ? 'شركة تجريبية' : '', posts: jobsByCo[c.id] || 0,
       used: Math.min(FREE_POSTS, jobsByCo[c.id] || 0),
       left: Math.max(0, FREE_POSTS - (jobsByCo[c.id] || 0)),
@@ -392,6 +392,7 @@ async function applyToJob(jobId) {
 async function publishJob() {
   const u = state.user || {};
   if (!SH.me || !SH.me.company) { toast('مفيش شركة على حسابك'); return; }
+  if (SH.me.company.approved === false) { toast('شركتك لسه مستنية موافقة الإدارة · أول ما تتوافق هتقدر تنشر'); return; }
   const title = String((document.getElementById('f-title') || {}).value || '').trim();
   const pay = String((document.getElementById('f-pay') || {}).value || '').replace(/[^0-9]/g, '');
   const desc = String((document.getElementById('f-desc') || {}).value || '').trim();
