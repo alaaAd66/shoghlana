@@ -140,6 +140,7 @@
     ['accounts', 'الحسابات'],
     ['jobs', 'الفرص'],
     ['posts', 'المنشورات'],
+    ['broadcast', 'تعميم'],
     ['subs', 'الاشتراكات'],
     ['settings', 'الإعدادات'],
     ['marketers', 'المسوّقين']
@@ -558,6 +559,23 @@
   };
 
   /* ---------- الإعدادات ---------- */
+  /* ---------- تعميم لكل الناس ---------- */
+  function broadcast() {
+    var n = (ADM.d.profiles || []).length;
+    shell('تعميم لكل الناس',
+      '<div class="sec"><h3>رسالة واحدة للجميع</h3><span class="link">' + n + ' حساب</span></div>' +
+      '<div class="card" style="padding:14px">' +
+        '<div class="field" style="margin-top:0"><label>عنوان التعميم</label>' +
+        '<input class="input" id="bc-title" maxlength="80" placeholder="مثال: تحديث جديد في التطبيق"></div>' +
+        '<div class="field"><label>نص التعميم</label>' +
+        '<textarea class="area" id="bc-body" maxlength="500" placeholder="اكتب اللي عايز تقوله لكل الناس"></textarea></div>' +
+        '<div class="field"><label>لينك جوه التطبيق (اختياري)</label>' +
+        '<input class="input" id="bc-link" dir="ltr" placeholder="#/board"></div>' +
+        '<button class="adm-btn go" data-adm-broadcast style="margin-top:8px;width:100%">ابعته لكل الناس</button>' +
+        '<p class="hint" style="margin-top:8px">بيوصل في جرس الإشعارات عند كل حساب، ويتقري لما يفتح التطبيق.</p>' +
+      '</div>');
+  }
+
   function settings() {
     var plans = (ADM.d.plans || []).slice().sort(function (a, b) { return (a.months || 0) - (b.months || 0); });
     var planRows = plans.map(function (p) {
@@ -832,7 +850,7 @@
       '</div></div>';
   };
 
-  var SCREENS = { accounts: accounts, jobs: jobs, posts: posts, subs: subs, settings: settings, marketers: marketers };
+  var SCREENS = { accounts: accounts, jobs: jobs, posts: posts, broadcast: broadcast, subs: subs, settings: settings, marketers: marketers };
   ADM.paint = function (section) {
     ADM.section = section;
     if (!isAdmin()) { denied(); return; }
@@ -940,7 +958,7 @@
 
   /* ---------- أحداث ---------- */
   document.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-adm-user],[data-adm-co],[data-adm-tab],[data-adm-editjob],[data-adm-deljob],[data-adm-deljob-ok],[data-adm-savejob],[data-adm-mk-new],[data-adm-mk-edit],[data-adm-mk-save],[data-adm-mk-toggle],[data-adm-mk-approve],[data-adm-mk-paid],[data-adm-newco],[data-adm-saveco],[data-adm-newsub],[data-adm-activate],[data-adm-seeker],[data-adm-open],[data-adm-stopsub],[data-adm-delct],[data-adm-printct],[data-adm-saveplan],[data-adm-savecopy],[data-adm-demobadges],[data-adm-approve],[data-adm-gate],[data-adm-badge],[data-adm-user-open],[data-adm-vip-post],[data-adm-vip-job]');
+    var t = e.target.closest('[data-adm-user],[data-adm-co],[data-adm-tab],[data-adm-editjob],[data-adm-deljob],[data-adm-deljob-ok],[data-adm-savejob],[data-adm-mk-new],[data-adm-mk-edit],[data-adm-mk-save],[data-adm-mk-toggle],[data-adm-mk-approve],[data-adm-mk-paid],[data-adm-newco],[data-adm-saveco],[data-adm-newsub],[data-adm-activate],[data-adm-seeker],[data-adm-open],[data-adm-stopsub],[data-adm-delct],[data-adm-printct],[data-adm-saveplan],[data-adm-savecopy],[data-adm-broadcast],[data-adm-demobadges],[data-adm-approve],[data-adm-gate],[data-adm-badge],[data-adm-user-open],[data-adm-vip-post],[data-adm-vip-job]');
     if (!t) return;
     e.preventDefault(); e.stopPropagation();
 
@@ -1024,7 +1042,30 @@
     if (t.hasAttribute('data-adm-savecopy')) { ADM.saveCopy(); return; }
     if (t.hasAttribute('data-adm-gate')) { ADM.subsGate(t.getAttribute('data-adm-gate') === 'on'); return; }
     if (t.dataset.admDemobadges) { ADM.demoBadges(t.dataset.admDemobadges === '1'); return; }
+    if (t.hasAttribute('data-adm-broadcast')) { ADM.broadcast(); return; }
   }, true);
+
+  /* ---------- إرسال التعميم ---------- */
+  ADM.broadcast = async function () {
+    var title = ((document.getElementById('bc-title') || {}).value || '').trim();
+    var body = ((document.getElementById('bc-body') || {}).value || '').trim();
+    var link = ((document.getElementById('bc-link') || {}).value || '').trim() || null;
+    if (!title) { toast('اكتب عنوان التعميم'); return; }
+    if (!body) { toast('اكتب نص التعميم'); return; }
+    var n = (ADM.d.profiles || []).length;
+    if (!confirm('هيتابع لـ' + n + ' حساب. تأكد إن الكلام نهائي؟')) return;
+    var btn = document.querySelector('[data-adm-broadcast]');
+    if (btn) { btn.disabled = true; btn.textContent = 'بيبعت…'; }
+    try {
+      var sent = await API.broadcast(title, body, link);
+      toast('التعميم اتبعت لـ' + sent + ' حساب');
+      var t = document.getElementById('bc-title'), b = document.getElementById('bc-body'), l = document.getElementById('bc-link');
+      if (t) t.value = ''; if (b) b.value = ''; if (l) l.value = '';
+    } catch (e) {
+      toast('التعميم مبعوتش: ' + (e && e.message || e));
+    }
+    if (btn) { btn.disabled = false; btn.textContent = 'ابعته لكل الناس'; }
+  };
 
   /* ---------- تحميل خفيف بعد الدخول ---------- */
   var tries = 0;

@@ -191,6 +191,28 @@
       return data(sb().rpc('job_applicants', { p_job: jobId })) || [];
     },
 
+    /* ---------- التعميم ---------- */
+    /* لو فيه RPC جاهز في الداتابيز بنستخدمه، وإلا بنبعت إشعار لكل حساب على حدة */
+    async broadcast(title, body, link) {
+      const s = await API.session();
+      if (!s) throw new Error('لازم تسجل دخول الأول');
+      const isMissing = m => /function|does not exist|schema cache|not found/i.test(String(m || ''));
+      try {
+        const r = await sb().rpc('admin_broadcast', { p_title: title, p_body: body, p_link: link || null });
+        if (!r.error) return typeof r.data === 'number' ? r.data : 0;
+        if (!isMissing(r.error.message)) throw new Error(r.error.message);
+      } catch (e) {
+        if (!isMissing(e.message)) throw e;
+      }
+      const ps = await data(sb().from('profiles').select('id')) || [];
+      let sent = 0;
+      for (const p of ps) {
+        const r = await sb().rpc('notify', { p_user: p.id, p_kind: 'broadcast', p_title: title, p_body: body, p_link: link || null });
+        if (!r.error) sent++;
+      }
+      return sent;
+    },
+
     /* ---------- الملفات ---------- */
     async uploadCV(file) {
       const s = await API.session();

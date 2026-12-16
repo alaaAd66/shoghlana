@@ -1242,3 +1242,10 @@ button,.btn,.pill,.chip,.rolecard,.pickbtn,.tab,.qclr,.iconbtn{touch-action:mani
 .rolecard:active{transform:scale(.975)}
 .gbtn:active{transform:scale(.97);box-shadow:0 6px 14px -10px rgba(16,16,20,.5),inset 0 2px 8px rgba(0,0,0,.10)}
 @media (hover:hover){ .rolecard:hover{border-color:rgba(255,75,18,.45)} }
+
+/* ===== السيرة الذاتية المرفوعة ===== */
+.cvline{display:flex;align-items:center;gap:10px}
+.cvline b{font-size:13px;font-weight:700;display:block}
+.cvline .rs{font-size:11px;color:var(--ink2);margin-top:2px}
+.cvline .mini{flex:0 0 auto}
+.cvtxt{font-size:12.5px;line-height:1.85;color:var(--ink2);margin:0 0 10px}
