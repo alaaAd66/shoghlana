@@ -330,8 +330,8 @@
       var co = (j.company && j.company.name) || 'شركة';
       return '<div class="adm-row">' +
         '<div class="who"><b>' + esc(j.title) + '</b>' +
-        '<span>' + esc(co) + ' · ' + esc(j.district || '') + (j.pay ? ' · ' + fmt(j.pay) + ' ج.م' : '') +
-        ' · ' + (j.status === 'open' ? 'مفتوحة' : 'مقفولة') + '</span></div>' +
+        '<span>' + esc(co) + ' · ' + esc(SHOGHLANA_AREAS.label(j.district || '', j.governorate)) + (j.pay ? ' · ' + fmt(j.pay) + ' ج.م' : '') +
+        ' · ' + (j.status === 'open' ? 'مفتوحة' : 'مقفولة') + ' · ' + esc(relTime(j.created_at)) + '</span></div>' +
         (j.vip ? '<span class="adm-pill vip">VIP</span>' : '') +
         '<button class="adm-btn ' + (j.vip ? 'go' : '') + '" data-adm-vip-job="' + j.id + ':' + (j.vip ? '1' : '0') + '">' + (j.vip ? 'شيل VIP' : 'خليها VIP') + '</button>' +
         '<button class="adm-btn" data-adm-editjob="' + j.id + '">تعديل</button>' +
