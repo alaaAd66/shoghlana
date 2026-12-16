@@ -1,8 +1,8 @@
 /* شغلانة · service worker
    بيخزن هيكل التطبيق عشان يفتح من غير نت.
    أي طلب على Supabase (دومين تاني) بيعدي زي ما هو — مفيش تخزين لبيانات المستخدمين. */
-const VER = 'shoghlana-v8';   // كل نشر بيغيّر الرقم ده، فالنسخة الجديدة بتستنى لما المستخدم يدوس «تحديث»
-const BUILD = '2026-12-16T07:29';
+const VER = 'shoghlana-v9';   // كل نشر بيغيّر الرقم ده، فالنسخة الجديدة بتستنى لما المستخدم يدوس «تحديث»
+const BUILD = '2026-12-16T07:31';
 const SHELL = [
   './',
   './index.html',
@@ -52,7 +52,7 @@ self.addEventListener('fetch', e => {
   // صفحات: نت الأول، ولو مفيش نت نرجع المخزّن
   if (req.mode === 'navigate') {
     e.respondWith(
-      fetch(req).then(r => {
+      fetch(req, { cache: 'no-cache' }).then(r => {
         const copy = r.clone();
         caches.open(VER).then(c => c.put('./index.html', copy)).catch(() => {});
         return r;
@@ -65,7 +65,9 @@ self.addEventListener('fetch', e => {
   const isCode = /\.(js|css|webmanifest)$/.test(url.pathname);
   if (isCode) {
     e.respondWith(
-      fetch(req).then(r => {
+      // no-cache: بنسأل السيرفر كل مرة لو فيه نسخة أحدث، فإعادة فتح التطبيق
+      // بتاخد آخر نشر حتى لو المتصفح كان مخزّن نسخة قديمة في الكاش بتاعه
+      fetch(req, { cache: 'no-cache' }).then(r => {
         if (r && r.ok) {
           const copy = r.clone();
           caches.open(VER).then(c => c.put(req, copy)).catch(() => {});
