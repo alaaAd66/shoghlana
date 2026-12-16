@@ -1,7 +1,7 @@
 /* شغلانة · service worker
    بيخزن هيكل التطبيق عشان يفتح من غير نت.
    أي طلب على Supabase (دومين تاني) بيعدي زي ما هو — مفيش تخزين لبيانات المستخدمين. */
-const VER = 'shoghlana-v20';   // كل نشر بيغيّر الرقم ده، فالنسخة الجديدة بتستنى لما المستخدم يدوس «تحديث»
+const VER = 'shoghlana-v21';   // كل نشر بيغيّر الرقم ده، فالنسخة الجديدة بتستنى لما المستخدم يدوس «تحديث»
 const BUILD = '2026-12-16T07:45';
 const SHELL = [
   './',
@@ -30,8 +30,11 @@ self.addEventListener('message', e => { if (e.data === 'skip-waiting') self.skip
 
 self.addEventListener('install', e => {
   e.waitUntil(
-    // مش بناخد المكان على طول: بنستنى لحد ما المستخدم يدوس «تحديث» في البار
-    caches.open(VER).then(c => Promise.allSettled(SHELL.map(u => c.add(new Request(u, { cache: 'reload' })))))
+    // بناخد المكان على طول: أي نشر جديد بيشتغل من أول فتحة،
+    // عشان محدش يفضل شايف نسخة قديمة من الكاش
+    caches.open(VER)
+      .then(c => Promise.allSettled(SHELL.map(u => c.add(new Request(u, { cache: 'reload' })))))
+      .then(() => self.skipWaiting())
   );
 });
 

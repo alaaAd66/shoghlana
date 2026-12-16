@@ -81,7 +81,7 @@
     });
     var sh = document.getElementById('vip-share');
     if (sh) sh.addEventListener('click', function () {
-      var text = 'شغلانة: فرص شغل في القاهرة من غير وسيط. سجّل من اللينك ده: ' + link;
+      var text = 'شغلانة: فرص شغل في مصر من غير وسيط. سجّل من اللينك ده: ' + link;
       if (navigator.share) { navigator.share({ title: 'شغلانة', text: text, url: link }).catch(function () {}); }
       else window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
     });
