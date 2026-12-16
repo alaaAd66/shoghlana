@@ -529,7 +529,19 @@
     }).join('');
 
     var s = ADM.d.settings || {};
+    var gateOn = ['on', 'true', '1'].indexOf(String(s.subs_gate || 'off')) >= 0;
+    var gateCard =
+      '<div class="sec"><h3>تفعيل الاشتراك</h3><span class="link">' + (gateOn ? 'مفعّل' : 'مقفول') + '</span></div>' +
+      '<div class="card" style="padding:14px;margin-bottom:6px">' +
+        '<b style="font-size:13.5px">' + (gateOn ? 'أرقام المتقدمين مقفولة إلا للشركة المشتركة' : 'التواصل مفتوح لكل الشركات') + '</b>' +
+        '<p class="hint" style="margin-top:6px">' + (gateOn
+          ? 'الشركة بتشوف إن فيه متقدمين على فرصها، والرقم والواتساب بيفتحوا بس لما اشتراكها يكون ساري.'
+          : 'أي شركة عندها فرصة بتشوف متقدميها وتكلمهم على واتساب على طول، من غير اشتراك.') + '</p>' +
+        '<button class="adm-btn ' + (gateOn ? '' : 'go') + '" data-adm-gate="' + (gateOn ? 'off' : 'on') + '" style="margin-top:10px;width:100%">' +
+          (gateOn ? 'اقفل الاشتراك · سيب التواصل مفتوح' : 'فعّل الاشتراك') + '</button>' +
+      '</div>';
     shell('إعدادات التطبيق',
+      gateCard +
       '<div class="sec"><h3>أسعار الباقات</h3><span class="link">ج.م</span></div>' +
       planRows +
       '<p class="hint">لما تغيّر سعر الشهري، باقي الباقات بتتحسب عنه تلقائي في الشاشة (التوفير والقديم).</p>' +
@@ -545,6 +557,15 @@
       '</div>' +
       '');
   }
+
+  ADM.subsGate = async function (on) {
+    try {
+      var r = await API.sb().from('app_settings').upsert({ key: 'subs_gate', value: on ? 'on' : 'off', updated_at: new Date().toISOString() });
+      if (r.error) throw new Error(r.error.message);
+      await ADM.load(); ADM.paint('settings');
+      toast(on ? 'الاشتراك اتفعّل · الأرقام بتتقفل لغير المشتركين' : 'الاشتراك اتقفل · التواصل مفتوح للكل');
+    } catch (e) { toast(e.message); }
+  };
 
   ADM.demoBadges = async function (on) {
     try {
@@ -815,7 +836,7 @@
 
   /* ---------- أحداث ---------- */
   document.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-adm-user],[data-adm-co],[data-adm-tab],[data-adm-editjob],[data-adm-deljob],[data-adm-deljob-ok],[data-adm-savejob],[data-adm-mk-new],[data-adm-mk-edit],[data-adm-mk-save],[data-adm-mk-toggle],[data-adm-mk-approve],[data-adm-mk-paid],[data-adm-newco],[data-adm-saveco],[data-adm-newsub],[data-adm-activate],[data-adm-seeker],[data-adm-open],[data-adm-stopsub],[data-adm-delct],[data-adm-printct],[data-adm-saveplan],[data-adm-savecopy],[data-adm-demobadges],[data-adm-approve]');
+    var t = e.target.closest('[data-adm-user],[data-adm-co],[data-adm-tab],[data-adm-editjob],[data-adm-deljob],[data-adm-deljob-ok],[data-adm-savejob],[data-adm-mk-new],[data-adm-mk-edit],[data-adm-mk-save],[data-adm-mk-toggle],[data-adm-mk-approve],[data-adm-mk-paid],[data-adm-newco],[data-adm-saveco],[data-adm-newsub],[data-adm-activate],[data-adm-seeker],[data-adm-open],[data-adm-stopsub],[data-adm-delct],[data-adm-printct],[data-adm-saveplan],[data-adm-savecopy],[data-adm-demobadges],[data-adm-approve],[data-adm-gate]');
     if (!t) return;
     e.preventDefault(); e.stopPropagation();
 
@@ -868,6 +889,7 @@
     if (t.dataset.admPrintct) { ADM.printContract(t.dataset.admPrintct); return; }
     if (t.dataset.admSaveplan) { ADM.savePlan(t.dataset.admSaveplan); return; }
     if (t.hasAttribute('data-adm-savecopy')) { ADM.saveCopy(); return; }
+    if (t.hasAttribute('data-adm-gate')) { ADM.subsGate(t.getAttribute('data-adm-gate') === 'on'); return; }
     if (t.dataset.admDemobadges) { ADM.demoBadges(t.dataset.admDemobadges === '1'); return; }
   }, true);
 
