@@ -759,7 +759,7 @@ async function openApplicantCV(applicationId) {
 
 /* لما نفتح شاشة محتاجة بيانات زيادة (متقدمين / شات)، بنجيبها */
 async function ensureRouteData() {
-  const h = (location.hash || '').replace(/^#\/?/, '');
+  const h = (typeof hashPath === 'function') ? hashPath() : (location.hash || '').replace(/^#\/?/, '');
   const bits = h.split('/');
   const name = bits[0] || 'board', id = bits[1];
 
