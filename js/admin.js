@@ -14,7 +14,7 @@
   var css = document.createElement('style');
   css.textContent = [
     '.adm-nav{display:flex;gap:6px;padding:5px;border-radius:16px;background:rgba(255,255,255,.6);border:1px solid var(--hair);margin:10px 0 2px;overflow-x:auto}',
-    '.adm-nav a{flex:1;text-align:center;font-size:11.5px;font-weight:700;padding:9px 8px;border-radius:12px;color:var(--ink2);white-space:nowrap}',
+    '.adm-nav a{flex:0 0 auto;min-width:76px;text-align:center;font-size:11.5px;font-weight:700;padding:9px 12px;border-radius:12px;color:var(--ink2);white-space:nowrap}',
     '.adm-nav a.on{background:var(--accent);color:#14100E}',
     '.adm-row{display:flex;align-items:center;gap:10px;padding:12px 13px;border-bottom:1px solid var(--hair)}',
     '.adm-row:last-child{border-bottom:0}',
@@ -571,7 +571,7 @@
         '<textarea class="area" id="bc-body" maxlength="500" placeholder="اكتب اللي عايز تقوله لكل الناس"></textarea></div>' +
         '<div class="field"><label>لينك جوه التطبيق (اختياري)</label>' +
         '<input class="input" id="bc-link" dir="ltr" placeholder="#/board"></div>' +
-        '<button class="adm-btn go" data-adm-broadcast style="margin-top:8px;width:100%">ابعته لكل الناس</button>' +
+        '<button class="btn" data-adm-broadcast style="margin-top:10px">ابعته لكل الناس</button>' +
         '<p class="hint" style="margin-top:8px">بيوصل في جرس الإشعارات عند كل حساب، ويتقري لما يفتح التطبيق.</p>' +
       '</div>');
   }
