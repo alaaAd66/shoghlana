@@ -6,7 +6,7 @@
    ============================================================ */
 (function () {
   var ADM = window.ADM = {};
-  ADM.d = { profiles: [], companies: [], subs: [], contracts: [], jobs: [], plans: [], settings: {}, marketers: [], commissions: [] };
+  ADM.d = { profiles: [], companies: [], subs: [], contracts: [], jobs: [], plans: [], settings: {}, marketers: [], commissions: [], marketerEvents: [] };
   ADM.tab = 'users';
   ADM.ready = false;
 
@@ -62,7 +62,8 @@
       sb.from('plans').select('*').order('months'),
       sb.from('app_settings').select('*'),
       sb.from('marketers').select('*').order('created_at', { ascending: false }),
-      sb.from('commissions').select('*').order('created_at', { ascending: false }).limit(500)
+      sb.from('commissions').select('*').order('created_at', { ascending: false }).limit(500),
+      sb.from('marketer_events').select('*').order('at', { ascending: false }).limit(500)
     ]);
     ADM.d.profiles = r[0].data || [];
     ADM.d.companies = r[1].data || [];
@@ -72,6 +73,7 @@
     ADM.d.plans = r[5].data || [];
     ADM.d.marketers = r[7].data || [];
     ADM.d.commissions = r[8].data || [];
+    ADM.d.marketerEvents = r[9].data || [];
     ADM.d.settings = {};
     (r[6].data || []).forEach(function (s) { ADM.d.settings[s.key] = s.value; });
     ADM.ready = true;
@@ -582,7 +584,15 @@
         '<div class="who"><b>' + esc(m.name) + '</b>' +
         '<span>كود ' + esc(m.code) + (m.phone ? ' · ' + esc(m.phone) : '') +
         ' · ' + m.pct_first + '% أول · ' + m.pct_renewal + '% تجديد</span>' +
-        '<span>' + Object.keys(b.companies).length + ' شركة · مستحق ' + money(b.owed) + ' · مدفوع ' + money(b.paid) + '</span></div>' +
+        '<span>' + Object.keys(b.companies).length + ' شركة · مستحق ' + money(b.owed) + ' · مدفوع ' + money(b.paid) + '</span>' +
+        (function () {
+          var evs = (ADM.d.marketerEvents || []).filter(function (e) { return e.marketer_id === m.id; }).slice(0, 3);
+          if (!evs.length) return '';
+          return '<span style="font-size:10.5px">' + evs.map(function (e) {
+            return esc(String(e.detail || e.kind)) + ' · ' + arDate(e.at);
+          }).join(' — ') + '</span>';
+        })() +
+        '</div>' +
         markStatus(m.status) +
         '<button class="adm-btn" data-adm-mk-edit="' + m.id + '">تعديل</button>' +
         '<button class="adm-btn ' + (m.status === 'suspended' ? 'go' : 'danger') + '" data-adm-mk-toggle="' + m.id + '">' +
@@ -598,7 +608,13 @@
         ' · ' + x.pct + '% من ' + money(x.base) + '</span></div>' +
         (x.status === 'paid' ? '<span class="adm-pill good">مدفوع</span>'
           : x.status === 'approved' ? '<span class="adm-pill">معتمد</span><button class="adm-btn go" data-adm-mk-paid="' + x.id + '">تم الدفع</button>'
-          : '<span class="adm-pill bad">مستني</span><button class="adm-btn go" data-adm-mk-approve="' + x.id + '">اعتمد</button>') +
+          : (function () {
+              var mk = ms.filter(function (y) { return y.id === x.marketer_id; })[0] || {};
+              var due = x.approvable_at && new Date(x.approvable_at) > new Date();
+              if (mk.status === 'suspended') return '<span class="adm-pill bad">مستني</span><span class="adm-pill">المسوّق موقوف</span>';
+              if (due) return '<span class="adm-pill bad">مستني</span><span class="adm-pill">يتعمد ' + arDate(x.approvable_at) + '</span>';
+              return '<span class="adm-pill bad">مستني</span><button class="adm-btn go" data-adm-mk-approve="' + x.id + '">اعتمد</button>';
+            })()) +
         '</div>';
     }).join('') || '<div class="adm-row"><div class="who"><span>مفيش حركة لسه</span></div></div>';
 
