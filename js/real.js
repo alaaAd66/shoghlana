@@ -416,6 +416,12 @@ async function realJoin(role) {
 /* ---------------- الأوفررايدز: الكتابة ---------------- */
 async function publishPostReal(body, type) {
   const u = state.user || {};
+  /* حساب الشركة مش بينشر غير بعد موافقة الإدارة — الرسالة بتقولها صريح */
+  if (u.role === 'company' && u.approved === false) {
+    closeSheet(); render();
+    toast('حساب الشركة لسه تحت المراجعة · مش هتقدر تنشر لحد ما نوافق عليه');
+    return;
+  }
   try {
     await API.addPost(body, u.district || null, u.name || '');
     await loadAll();

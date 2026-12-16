@@ -206,6 +206,8 @@
       return '<div class="adm-row">' +
         '<div class="who"><b>' + esc(c.name) + '</b>' +
         '<span>' + esc(c.district || '') + (own ? ' · ' + esc(own.name) : ' · مفيش حساب مرتبط') +
+        ' · ' + esc(c.phone || (own && own.phone) || 'مفيش رقم') +
+        (String(c.created_at || '').slice(0, 10) ? ' · اتسجلت ' + arDate(String(c.created_at).slice(0, 10)) : '') +
         (sub ? ' · ' + planName(sub.plan) + ' لحد ' + arDate(sub.ends_at) : ' · مش مشتركة') + '</span></div>' +
         (c.approved === false ? '<span class="adm-pill bad">مستنية موافقتك</span><button class="adm-btn go" data-adm-approve="' + c.id + '">موافقة</button>' : '') +
         (c.suspended ? '<span class="adm-pill bad">موقوفة</span>' : '<span class="adm-pill good">شغالة</span>') +
@@ -242,8 +244,30 @@
     } catch (e) { toast(e.message); }
   };
 
+  /* شركات مستنية موافقة صاحب التطبيق — باينة فوق شاشة الحسابات على طول */
+  function pendingCompanies() {
+    var cs = (ADM.d.companies || []).filter(function (c) { return c.approved === false; });
+    if (!cs.length) return '';
+    var owner = {};
+    (ADM.d.profiles || []).forEach(function (p) { owner[p.id] = p; });
+    var rows = cs.map(function (c) {
+      var own = c.owner_id ? owner[c.owner_id] : null;
+      var day = String(c.created_at || '').slice(0, 10);
+      return '<div class="adm-row">' +
+        '<div class="who"><b>' + esc(c.name) + '</b>' +
+        '<span>' + (own ? esc(own.name) : 'مفيش حساب مرتبط') +
+        ' · ' + esc(c.phone || (own && own.phone) || 'مفيش رقم') +
+        ' · ' + esc(c.district || 'من غير منطقة') +
+        (day ? ' · اتسجلت ' + arDate(day) : '') + '</span></div>' +
+        '<button class="adm-btn go" data-adm-approve="' + c.id + '">موافقة</button></div>';
+    }).join('');
+    return '<div class="sec"><h3>مستنية موافقتك</h3><span class="link">' + cs.length + '</span></div>' +
+      '<div class="card" style="padding:2px 0;border:1px solid rgba(255,75,18,.35)">' + rows + '</div>' +
+      '<p class="hint" style="margin:6px 2px 12px">دوس «موافقة» عشان الشركة تقدر تنشر فرصها ومنشوراتها. لحد ساعتها مش هتقدر تنشر حاجة.</p>';
+  }
+
   function accounts() {
-    var body = '<div class="adm-nav" style="margin-bottom:8px">' +
+    var body = pendingCompanies() + '<div class="adm-nav" style="margin-bottom:8px">' +
       '<a href="#/admin/accounts" data-adm-tab="users" class="' + (ADM.tab === 'users' ? 'on' : '') + '">الأفراد</a>' +
       '<a href="#/admin/accounts" data-adm-tab="companies" class="' + (ADM.tab === 'companies' ? 'on' : '') + '">الشركات</a>' +
       '</div>' + (ADM.tab === 'companies' ? companiesBody() : usersBody());
