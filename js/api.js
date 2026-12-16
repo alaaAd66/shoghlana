@@ -102,10 +102,36 @@
     },
 
     /* ---------- الفرص ---------- */
-    async jobs() {
+    /* الفرص · صفحات من السيرفر مع عدد حقيقي (count) بدل حد ثابت */
+    async jobs(opts) {
+      opts = opts || {};
+      const from = Math.max(0, opts.from || 0);
+      const size = Math.max(1, opts.size || 25);
+      const f = opts.filters || {};
+      let q = sb().from('jobs')
+        .select('id,title,sector,district,governorate,pay,pay_period,type,slots,created_at,company:companies(id,name,sector,district,governorate,about,vip,is_demo)', { count: 'exact' })
+        .eq('status', 'open').order('created_at', { ascending: false })
+        .range(from, from + size - 1);
+      if (f.gov && f.gov !== 'الكل') q = q.eq('governorate', f.gov);
+      if (f.sector && f.sector !== 'الكل') q = q.eq('sector', f.sector);
+      if (f.type && f.type !== 'الكل') q = q.eq('type', f.type);
+      if (f.area && f.area !== 'الكل') q = q.eq('district', f.area);
+      const term = String(opts.q || '').trim();
+      if (term) {
+        const like = '%' + term + '%';
+        let ors = 'title.ilike.' + like + ',sector.ilike.' + like + ',district.ilike.' + like;
+        const cos = await data(sb().from('companies').select('id').ilike('name', like).limit(40));
+        (cos || []).forEach(c => { ors += ',company_id.eq.' + c.id; });
+        q = q.or(ors);
+      }
+      const r = await ok(q);
+      return { rows: r.data || [], total: (r.count == null ? (r.data || []).length : r.count) };
+    },
+    /* تفاصيل فرصة واحدة · الوصف والمطلوب بييجوا هنا بس عشان البورد يفضل خفيف */
+    async job(id) {
       return data(sb().from('jobs')
         .select('id,title,sector,district,governorate,pay,pay_period,type,descr,reqs,slots,created_at,company:companies(id,name,sector,district,governorate,about,vip,is_demo)')
-        .eq('status', 'open').order('created_at', { ascending: false }).limit(200)) || [];
+        .eq('id', id).maybeSingle());
     },
     async postJob(row) {
       return data(sb().from('jobs').insert(row).select().maybeSingle());

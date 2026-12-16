@@ -61,7 +61,74 @@ function planByCode(c) { return (typeof PLANS !== 'undefined' && PLANS[c]) ? PLA
 function todayISO() { return new Date().toISOString().slice(0, 10); }
 
 /* ---------------- التحميل ---------------- */
-async function loadAll() {
+const PAGE_SIZE = 25;
+
+/* فلتر البورد اللي بيتنفذ على السيرفر */
+function boardFilters() {
+  const f = state.filters || {};
+  return { gov: f.gov, sector: f.sector, area: f.area, type: f.type };
+}
+
+/* صف فرصة واحد → شكل البورد */
+function addJobRow(j) {
+  const c = j.company || {};
+  const key = slugify(c.name || 'شركة');
+  COMPANIES[key] = {
+    id: c.id, n: c.name || 'شركة', cat: c.sector || j.sector || '',
+    area: c.district || j.district || '', about: c.about || '',
+    rate: null, reviews: 0, vip: !!c.vip, demo: !!c.is_demo
+  };
+  if (c.vip) VIP_COS[key] = true;
+  const per = j.pay_period || 'شهري';
+  const raw = Number(String(j.pay || '').replace(/[^0-9.]/g, '')) || 0;
+  const mth = raw ? (per === 'يومي' || per === 'بالحصة' ? raw * 26 : raw) : 0;
+  JOBS.push({
+    id: j.id, co: key, t: j.title, b: c.name || 'شركة',
+    cat: j.sector || '', area: j.district || '', zone: j.district || '',
+    gov: j.governorate || c.governorate || null, demo: !!c.is_demo,
+    pay: j.pay ? String(j.pay) : '', pay2: '', mth: mth,
+    unit: 'ج.م / ' + (per === 'يومي' ? 'يوم' : per === 'بالحصة' ? 'حصة' : 'شهر'),
+    period: per, mode: j.type || 'دوام كامل',
+    posted: relTime(j.created_at), apps: null, rate: null, reviews: 0,
+    shift: j.type === 'ورديات' ? 'ورديات' : '', start: '',
+    desc: j.descr || '', reqs: j.reqs || [], slots: j.slots || 1,
+    __full: j.descr !== undefined && j.reqs !== undefined,
+    created_at: j.created_at
+  });
+}
+
+/* فلتر/بحث اتغير → نرجع نجيب من السيرفر بدل ما نفلتر اللي محمّل بس */
+SH.refetchBoard = function () {
+  clearTimeout(SH._rfT);
+  SH._rfT = setTimeout(function () {
+    if (!SH.jobsLoaded) return;
+    loadJobs().then(function () { if (typeof render === 'function') render(); }).catch(function () {});
+  }, 320);
+};
+
+/* أول صفحة */
+async function loadJobs() {
+  const page = await API.jobs({ from: 0, size: PAGE_SIZE, filters: boardFilters(), q: state.q });
+  Object.keys(COMPANIES).forEach(k => { delete COMPANIES[k]; });
+  JOBS.length = 0;
+  page.rows.forEach(addJobRow);
+  SH.totalJobs = page.total;
+  SH.jobsLoaded = true;
+  state.jobs = JOBS.slice();
+  return page;
+}
+
+/* الصفحة اللي بعدها */
+async function loadMoreJobs() {
+  const page = await API.jobs({ from: JOBS.length, size: PAGE_SIZE, filters: boardFilters(), q: state.q });
+  page.rows.forEach(addJobRow);
+  SH.totalJobs = page.total;
+  state.jobs = JOBS.slice();
+  if (typeof render === 'function') render();
+}
+
+
+async function loadAll(opts) {
   const me = await API.me();
   SH.me = me;
   if (!me) { state.user = null; return; }
@@ -82,34 +149,12 @@ async function loadAll() {
   };
   if (p.district) { state.area = p.district; }
 
-  // الفرص والشركات
-  const rows = await API.jobs();
-  SH.jobs = rows;
-  Object.keys(COMPANIES).forEach(k => { delete COMPANIES[k]; });
-  JOBS.length = 0;
-  rows.forEach(j => {
-    const c = j.company || {};
-    const key = slugify(c.name || 'شركة');
-    COMPANIES[key] = {
-      id: c.id, n: c.name || 'شركة', cat: c.sector || j.sector || '',
-      area: c.district || j.district || '', about: c.about || '',
-      rate: null, reviews: 0, vip: !!c.vip, demo: !!c.is_demo
-    };
-    if (c.vip) VIP_COS[key] = true;
-    JOBS.push({
-      id: j.id, co: key, t: j.title, b: c.name || 'شركة',
-      cat: j.sector || '', area: j.district || '', zone: j.district || '',
-      gov: j.governorate || c.governorate || null, demo: !!c.is_demo,
-      pay: j.pay ? String(j.pay) : '', pay2: '',
-      unit: 'ج.م / ' + (j.pay_period === 'يومي' ? 'يوم' : j.pay_period === 'بالحصة' ? 'حصة' : 'شهر'),
-      period: j.pay_period || 'شهري', mode: j.type || 'دوام كامل',
-      posted: relTime(j.created_at), apps: null, rate: null, reviews: 0,
-      shift: j.type === 'ورديات' ? 'ورديات' : '', start: '',
-      desc: j.descr || '', reqs: j.reqs || [], slots: j.slots || 1,
-      created_at: j.created_at
-    });
-  });
-  state.jobs = JOBS.slice();
+  // الفرص والشركات — صفحة أولى من السيرفر مع العدد الحقيقي
+  if (opts && opts.skipJobs) {
+    SH.jobsLoaded = false;
+  } else {
+    await loadJobs();
+  }
   state.sort = state.area ? 'الأقرب' : state.sort;
 
   // بروفايلي كشخص (p1) — كل حاجة من قاعدة البيانات، واللي لسه مش متسجل بيفضل فاضي
@@ -606,7 +651,9 @@ async function boot() {
     }
     // لو المشروع لسه مفيهوش جداول، نقولها بصراحة بدل ما الشاشة تفضل فاضية
     const sess = await API.session();
-    await loadAll();
+    const h0 = (location.hash || '').replace(/^#\/?/, '');
+    const adminFirst = /^(admin|contract)(\/|$)/.test(h0);
+    await loadAll({ skipJobs: adminFirst });
     if (sess && !state.user) {
       if (b) b.remove();
       document.getElementById('view').innerHTML = scrNotReady();
@@ -636,8 +683,17 @@ async function boot() {
 
 /* ---------------- اعتراض الأحداث ---------------- */
 document.addEventListener('click', function (e) {
-  const el = e.target.closest('[data-apply],[data-post],[data-join],[data-adm-set],[data-adm-off],[data-addco],[data-inv-demo],[data-toseeker],[data-cv],[data-ct-accept],[data-adm-appr],[data-adm-login]');
+  const el = e.target.closest('[data-apply],[data-post],[data-join],[data-adm-set],[data-adm-off],[data-addco],[data-inv-demo],[data-toseeker],[data-cv],[data-ct-accept],[data-adm-appr],[data-adm-login],[data-morejobs]');
   if (el && el.hasAttribute('data-adm-login')) { e.preventDefault(); e.stopPropagation(); toast('لوحة الأدمن بتفتح بحساب أدمن بس'); return; }
+  if (el && el.hasAttribute('data-morejobs')) {
+    e.preventDefault(); e.stopPropagation();
+    if (SH.loadingMore) return;
+    SH.loadingMore = true;
+    el.textContent = 'بنجيب…';
+    loadMoreJobs().catch(function () { toast('مش قادر أجيب الصفحة اللي بعدها · جرب تاني'); })
+      .then(function () { SH.loadingMore = false; });
+    return;
+  }
   if (!el) return;
   // ct-accept بيتعامل معاه ctAccept الأصلي — بس بنحوّله للنسخة الحقيقية
   if (el.hasAttribute('data-ct-accept')) {
@@ -705,7 +761,28 @@ async function openApplicantCV(applicationId) {
 async function ensureRouteData() {
   const h = (location.hash || '').replace(/^#\/?/, '');
   const bits = h.split('/');
-  const name = bits[0], id = bits[1];
+  const name = bits[0] || 'board', id = bits[1];
+
+  /* البورد محتاج الوظايف — بنجيبها أول مرة بس */
+  const needsJobs = /^(board|locate|job|company|gig|posts|search|)$/.test(name);
+  if (needsJobs && !SH.jobsLoaded) {
+    try { await loadJobs(); render(); } catch (e) {}
+  }
+
+  /* تفاصيل الفرصة: البورد بيجيب العنوان بس، الوصف والمطلوب بييجوا هنا */
+  if (name === 'job' && id) {
+    const row = JOBS.find(x => x.id === id);
+    if (!row || row.__full === false) {
+      try {
+        const full = await API.job(id);
+        if (full) {
+          if (row) { row.desc = full.descr || ''; row.reqs = full.reqs || []; row.slots = full.slots || 1; row.__full = true; }
+          else { addJobRow(full); state.jobs = JOBS.slice(); }
+          render();
+        }
+      } catch (e) {}
+    }
+  }
 
   if (name === 'applicants' && SH.me && SH.me.company) {
     const mine = JOBS.filter(j => j.co === slugify(SH.me.company.name));
