@@ -6,7 +6,7 @@
    ============================================================ */
 (function () {
   var ADM = window.ADM = {};
-  ADM.d = { profiles: [], companies: [], subs: [], contracts: [], jobs: [], plans: [], settings: {} };
+  ADM.d = { profiles: [], companies: [], subs: [], contracts: [], jobs: [], plans: [], settings: {}, marketers: [], commissions: [] };
   ADM.tab = 'users';
   ADM.ready = false;
 
@@ -60,7 +60,9 @@
       sb.from('contracts').select('*').order('created_at', { ascending: false }),
       sb.from('jobs').select('*, company:companies(name,district)').order('created_at', { ascending: false }).limit(300),
       sb.from('plans').select('*').order('months'),
-      sb.from('app_settings').select('*')
+      sb.from('app_settings').select('*'),
+      sb.from('marketers').select('*').order('created_at', { ascending: false }),
+      sb.from('commissions').select('*').order('created_at', { ascending: false }).limit(500)
     ]);
     ADM.d.profiles = r[0].data || [];
     ADM.d.companies = r[1].data || [];
@@ -68,6 +70,8 @@
     ADM.d.contracts = r[3].data || [];
     ADM.d.jobs = r[4].data || [];
     ADM.d.plans = r[5].data || [];
+    ADM.d.marketers = r[7].data || [];
+    ADM.d.commissions = r[8].data || [];
     ADM.d.settings = {};
     (r[6].data || []).forEach(function (s) { ADM.d.settings[s.key] = s.value; });
     ADM.ready = true;
@@ -121,7 +125,8 @@
     ['accounts', 'الحسابات'],
     ['jobs', 'الفرص'],
     ['subs', 'الاشتراكات'],
-    ['settings', 'الإعدادات']
+    ['settings', 'الإعدادات'],
+    ['marketers', 'المسوّقين']
   ];
 
   function shell(title, body) {
@@ -412,9 +417,11 @@
       var d = new Date(start + 'T12:00:00');
       d.setMonth(d.getMonth() + months);
       var ends = d.toISOString().slice(0, 10);
+      var coRow = (ADM.d.companies || []).filter(function (c) { return c.id === co; })[0] || {};
       var r = await API.sb().from('subscriptions').insert({
         company_id: co, plan: code, price: p.price || 0, months: months,
-        starts_at: start, ends_at: ends, status: 'active'
+        starts_at: start, ends_at: ends, status: 'active',
+        ref_code: coRow.ref_code || null
       });
       if (r.error) throw new Error(r.error.message);
       // لو الشركة كان ليها اشتراك شغال تاني، بنوقفه
@@ -546,8 +553,127 @@
     } catch (e) { toast(e.message); }
   };
 
+  /* ---------- المسوّقين ---------- */
+  function money(n) { return fmt(Math.round(Number(n) || 0)) + ' ج.م'; }
+  function markStatus(s) { return s === 'suspended' ? '<span class="adm-pill bad">موقوف</span>' : '<span class="adm-pill good">شغال</span>'; }
+
+  function marketers() {
+    var ms = ADM.d.marketers || [];
+    var cs = ADM.d.commissions || [];
+    var coName = {};
+    (ADM.d.companies || []).forEach(function (c) { coName[c.id] = c.name; });
+
+    var byM = {};
+    cs.forEach(function (x) {
+      var b = byM[x.marketer_id] || (byM[x.marketer_id] = { n: 0, owed: 0, paid: 0, companies: {} });
+      b.n++;
+      if (x.status === 'paid') b.paid += Number(x.amount) || 0; else b.owed += Number(x.amount) || 0;
+      if (x.company_id) b.companies[x.company_id] = 1;
+    });
+
+    var totalOwed = cs.filter(function (x) { return x.status !== 'paid'; }).reduce(function (a, x) { return a + (Number(x.amount) || 0); }, 0);
+    var monthKey = new Date().toISOString().slice(0, 7);
+    var totalPaidMonth = cs.filter(function (x) { return x.status === 'paid' && String(x.paid_at || x.created_at || '').slice(0, 7) === monthKey; })
+      .reduce(function (a, x) { return a + (Number(x.amount) || 0); }, 0);
+
+    var rows = ms.map(function (m) {
+      var b = byM[m.id] || { n: 0, owed: 0, paid: 0, companies: {} };
+      return '<div class="adm-row">' +
+        '<div class="who"><b>' + esc(m.name) + '</b>' +
+        '<span>كود ' + esc(m.code) + (m.phone ? ' · ' + esc(m.phone) : '') +
+        ' · ' + m.pct_first + '% أول · ' + m.pct_renewal + '% تجديد</span>' +
+        '<span>' + Object.keys(b.companies).length + ' شركة · مستحق ' + money(b.owed) + ' · مدفوع ' + money(b.paid) + '</span></div>' +
+        markStatus(m.status) +
+        '<button class="adm-btn" data-adm-mk-edit="' + m.id + '">تعديل</button>' +
+        '<button class="adm-btn ' + (m.status === 'suspended' ? 'go' : 'danger') + '" data-adm-mk-toggle="' + m.id + '">' +
+          (m.status === 'suspended' ? 'تفعيل' : 'إيقاف') + '</button>' +
+        '</div>';
+    }).join('') || '<div class="adm-row"><div class="who"><span>مفيش مسوّقين لسه</span></div></div>';
+
+    var led = cs.slice().sort(function (a, b) { return (b.created_at || '') < (a.created_at || '') ? -1 : 1; }).map(function (x) {
+      var m = ms.filter(function (y) { return y.id === x.marketer_id; })[0] || {};
+      return '<div class="adm-row">' +
+        '<div class="who"><b>' + esc(m.name || 'مسوّق') + ' · ' + money(x.amount) + '</b>' +
+        '<span>' + (x.kind === 'renewal' ? 'تجديد' : 'أول اشتراك') + ' · ' + esc(coName[x.company_id] || 'شركة') +
+        ' · ' + x.pct + '% من ' + money(x.base) + '</span></div>' +
+        (x.status === 'paid' ? '<span class="adm-pill good">مدفوع</span>'
+          : x.status === 'approved' ? '<span class="adm-pill">معتمد</span><button class="adm-btn go" data-adm-mk-paid="' + x.id + '">تم الدفع</button>'
+          : '<span class="adm-pill bad">مستني</span><button class="adm-btn go" data-adm-mk-approve="' + x.id + '">اعتمد</button>') +
+        '</div>';
+    }).join('') || '<div class="adm-row"><div class="who"><span>مفيش حركة لسه</span></div></div>';
+
+    shell('المسوّقين',
+      '<div class="adm-kpis">' +
+        '<div class="adm-kpi"><b>' + ms.length + '</b><span>مسوّق</span></div>' +
+        '<div class="adm-kpi"><b>' + money(totalOwed) + '</b><span>مستحق</span></div>' +
+        '<div class="adm-kpi"><b>' + money(totalPaidMonth) + '</b><span>مدفوع الشهر</span></div>' +
+      '</div>' +
+      '<div class="sec"><h3>المسوّقين</h3><span class="link">' + ms.length + '</span></div>' +
+      '<button class="btn" data-adm-mk-new="1" style="margin:2px 0 10px">+ أضف مسوّق</button>' +
+      '<div class="card" style="padding:2px 0">' + rows + '</div>' +
+      '<div class="sec"><h3>الحركة</h3><span class="link">' + cs.length + '</span></div>' +
+      '<div class="card" style="padding:2px 0">' + led + '</div>' +
+      '<p class="hint">العمولة بتتحسب لوحدها لحظة تفعيل الاشتراك، وبتفضل «مستني» لحد ما تعتمدها، ومفيش دفع غير لما تدوس «تم الدفع». المسوّق الموقوف مش بياخد عمولة على أي اشتراك جديد.</p>');
+  }
+
+  ADM.mkSheet = function (id) {
+    var m = (ADM.d.marketers || []).filter(function (x) { return x.id === id; })[0] || {};
+    showSheet(
+      '<div class="sheeth"><b>' + (id ? 'تعديل المسوّق' : 'أضف مسوّق') + '</b></div>' +
+      '<div class="field"><label>الاسم</label><input class="input" id="mk-name" value="' + esc(m.name || '') + '"></div>' +
+      '<div class="field"><label>التليفون</label><input class="input" id="mk-phone" inputmode="numeric" value="' + esc(m.phone || '') + '"></div>' +
+      '<div class="field"><label>الكود (بالإنجليزي، من غير مسافات)</label><input class="input" id="mk-code" value="' + esc(m.code || '') + '" placeholder="AHMED10"></div>' +
+      '<div class="field"><label>عمولة أول اشتراك %</label><input class="input" id="mk-first" inputmode="numeric" value="' + (m.pct_first != null ? m.pct_first : 10) + '"></div>' +
+      '<div class="field"><label>عمولة أول تجديد %</label><input class="input" id="mk-renew" inputmode="numeric" value="' + (m.pct_renewal != null ? m.pct_renewal : 5) + '"></div>' +
+      '<button class="btn" data-adm-mk-save="' + (id || '0') + '" style="margin-top:12px">حفظ</button>' +
+      '<button class="btn ghost" data-close style="margin-top:8px">إلغاء</button>'
+    );
+  };
+
+  ADM.mkSave = async function (id) {
+    try {
+      if (id === '0') id = '';
+      var row = {
+        name: q('mk-name'), phone: q('mk-phone').replace(/[^0-9]/g, '') || null,
+        code: q('mk-code').toUpperCase().replace(/\s+/g, ''),
+        pct_first: num('mk-first'), pct_renewal: num('mk-renew')
+      };
+      if (!row.name) throw new Error('اكتب اسم المسوّق');
+      if (!row.code) throw new Error('اكتب كود');
+      var r = id ? await API.sb().from('marketers').update(row).eq('id', id)
+                 : await API.sb().from('marketers').insert(row);
+      if (r.error) throw new Error(r.error.message);
+      closeSheet();
+      await ADM.load(); ADM.paint('marketers');
+      toast(id ? 'المسوّق اتعدّل' : 'المسوّق اتضاف');
+    } catch (e) { toast(e.message); }
+  };
+
+  ADM.mkToggle = async function (id) {
+    var m = (ADM.d.marketers || []).filter(function (x) { return x.id === id; })[0];
+    if (!m) return;
+    try {
+      var r = await API.sb().from('marketers').update({ status: m.status === 'suspended' ? 'active' : 'suspended' }).eq('id', id);
+      if (r.error) throw new Error(r.error.message);
+      await ADM.load(); ADM.paint('marketers');
+      toast(m.status === 'suspended' ? 'المسوّق اتفعّل' : 'المسوّق اتوقف');
+    } catch (e) { toast(e.message); }
+  };
+
+  ADM.mkLedger = async function (id, status) {
+    try {
+      var patch = { status: status };
+      if (status === 'approved') patch.approved_at = new Date().toISOString();
+      if (status === 'paid') patch.paid_at = new Date().toISOString();
+      var r = await API.sb().from('commissions').update(patch).eq('id', id);
+      if (r.error) throw new Error(r.error.message);
+      await ADM.load(); ADM.paint('marketers');
+      toast(status === 'paid' ? 'اتسجل مدفوع' : 'العمولة اتعمدت');
+    } catch (e) { toast(e.message); }
+  };
+
   /* ---------- الرسم ---------- */
-  var SCREENS = { accounts: accounts, jobs: jobs, subs: subs, settings: settings };
+  var SCREENS = { accounts: accounts, jobs: jobs, subs: subs, settings: settings, marketers: marketers };
   ADM.paint = function (section) {
     ADM.section = section;
     if (!isAdmin()) { denied(); return; }
@@ -644,7 +770,7 @@
 
   /* ---------- أحداث ---------- */
   document.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-adm-user],[data-adm-co],[data-adm-tab],[data-adm-editjob],[data-adm-deljob],[data-adm-deljob-ok],[data-adm-savejob],[data-adm-newco],[data-adm-saveco],[data-adm-newsub],[data-adm-activate],[data-adm-seeker],[data-adm-open],[data-adm-stopsub],[data-adm-delct],[data-adm-printct],[data-adm-saveplan],[data-adm-savecopy]');
+    var t = e.target.closest('[data-adm-user],[data-adm-co],[data-adm-tab],[data-adm-editjob],[data-adm-deljob],[data-adm-deljob-ok],[data-adm-savejob],[data-adm-mk-new],[data-adm-mk-edit],[data-adm-mk-save],[data-adm-mk-toggle],[data-adm-mk-approve],[data-adm-mk-paid],[data-adm-newco],[data-adm-saveco],[data-adm-newsub],[data-adm-activate],[data-adm-seeker],[data-adm-open],[data-adm-stopsub],[data-adm-delct],[data-adm-printct],[data-adm-saveplan],[data-adm-savecopy]');
     if (!t) return;
     e.preventDefault(); e.stopPropagation();
 
@@ -680,6 +806,12 @@
     if (t.dataset.admSavejob) { ADM.saveJob(t.dataset.admSavejob); return; }
     if (t.dataset.admSeeker) { ADM.toSeeker(); return; }
     if (t.dataset.admOpen) { ADM.toPanel(); return; }
+    if (t.dataset.admMkNew) { ADM.mkSheet(''); return; }
+    if (t.dataset.admMkEdit) { ADM.mkSheet(t.dataset.admMkEdit); return; }
+    if (t.dataset.admMkSave) { ADM.mkSave(t.dataset.admMkSave); return; }
+    if (t.dataset.admMkToggle) { ADM.mkToggle(t.dataset.admMkToggle); return; }
+    if (t.dataset.admMkApprove) { ADM.mkLedger(t.dataset.admMkApprove, 'approved'); return; }
+    if (t.dataset.admMkPaid) { ADM.mkLedger(t.dataset.admMkPaid, 'paid'); return; }
     if (t.dataset.admNewco) { ADM.newCoSheet(); return; }
     if (t.dataset.admSaveco) { ADM.saveCo(); return; }
     if (t.dataset.admNewsub) { ADM.actSheet(); return; }
