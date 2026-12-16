@@ -272,7 +272,10 @@
       const row = { post_id: postId };
       if (s && s.user) row.viewer_id = s.user.id;
       else row.visitor_key = String(visitorKey || 'anon');
-      return data(sb().from('post_views').insert(row).select('id').maybeSingle());
+      /* بنكتب من غير ما نرجّع الصف: صلاحية الكتابة للساكن نفسه بس، والقراءة لصاحب البوست والأدمن */
+      const r = await sb().from('post_views').insert(row);
+      if (r.error) throw r.error;
+      return true;
     },
     /* القايمة بترجع لصاحب البوست أو الأدمن بس — القفل في RLS */
     async postViews(postId) {
