@@ -212,6 +212,7 @@
       '<div class="adm-kpi"><b>' + cs.filter(function (c) { return c.suspended; }).length + '</b><span>موقوفة</span></div>' +
       '</div>' +
       '<div class="sec"><h3>الشركات</h3><span class="link">' + cs.length + '</span></div>' +
+      '<button class="btn" data-adm-newco="1" style="margin:2px 0 10px">+ أضف شركة</button>' +
       '<div class="card" style="padding:2px 0">' + list + '</div>' +
       '<p class="hint" style="margin-top:10px">إيقاف شركة بيقفل فرصها المفتوحة كمان. لما ترجّعها، الفرص تفضل مقفولة لحد ما تفتحها من شاشة الفرص.</p>';
   }
@@ -223,6 +224,46 @@
       '</div>' + (ADM.tab === 'companies' ? companiesBody() : usersBody());
     shell('الحسابات', body);
   }
+
+  /* ---------- إضافة شركة ---------- */
+  ADM.newCoSheet = function () {
+    var secs = (typeof SECTORS !== 'undefined' ? SECTORS : []).map(function (x) {
+      return '<option value="' + esc(x) + '">';
+    }).join('');
+    showSheet(
+      '<div class="sheeth"><b>أضف شركة</b></div>' +
+      '<p class="sheetp">بتتكتب في الداتابيز على طول، وبتظهر للباحثين كشركة حقيقية مش تجريبية.</p>' +
+      '<div class="field"><label>اسم الشركة</label><input class="input" id="nc-name" placeholder="مثال: APEX SYSTEMS"></div>' +
+      '<div class="field"><label>المجال</label><input class="input" id="nc-sector" list="nc-sectors" placeholder="برمجة وتطبيقات">' +
+        '<datalist id="nc-sectors">' + secs + '</datalist></div>' +
+      '<div class="field"><label>المنطقة</label><input class="input" id="nc-area" placeholder="القاهرة"></div>' +
+      '<div class="field"><label>تليفون الشركة</label><input class="input" id="nc-phone" inputmode="numeric" placeholder="01xxxxxxxxx"></div>' +
+      '<div class="field"><label>نبذة (اختياري)</label><textarea class="area" id="nc-about" placeholder="سطرين عن الشركة"></textarea></div>' +
+      '<button class="btn" data-adm-saveco="1" style="margin-top:12px">أضف الشركة</button>' +
+      '<button class="btn ghost" data-close style="margin-top:8px">إلغاء</button>'
+    );
+  };
+
+  ADM.saveCo = async function () {
+    try {
+      var name = q('nc-name');
+      if (!name) throw new Error('اكتب اسم الشركة');
+      var r = await API.sb().from('companies').insert({
+        name: name,
+        sector: q('nc-sector') || null,
+        district: q('nc-area') || null,
+        phone: q('nc-phone').replace(/[^0-9]/g, '') || null,
+        about: q('nc-about') || null,
+        is_demo: false
+      });
+      if (r.error) throw new Error(r.error.message);
+      closeSheet();
+      await ADM.load();
+      ADM.tab = 'companies';
+      ADM.paint('accounts');
+      toast('الشركة اتضافت');
+    } catch (e) { toast(e.message); }
+  };
 
   /* ---------- الفرص ---------- */
   function jobs() {
@@ -603,7 +644,7 @@
 
   /* ---------- أحداث ---------- */
   document.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-adm-user],[data-adm-co],[data-adm-tab],[data-adm-editjob],[data-adm-deljob],[data-adm-deljob-ok],[data-adm-savejob],[data-adm-newsub],[data-adm-activate],[data-adm-seeker],[data-adm-open],[data-adm-stopsub],[data-adm-delct],[data-adm-printct],[data-adm-saveplan],[data-adm-savecopy]');
+    var t = e.target.closest('[data-adm-user],[data-adm-co],[data-adm-tab],[data-adm-editjob],[data-adm-deljob],[data-adm-deljob-ok],[data-adm-savejob],[data-adm-newco],[data-adm-saveco],[data-adm-newsub],[data-adm-activate],[data-adm-seeker],[data-adm-open],[data-adm-stopsub],[data-adm-delct],[data-adm-printct],[data-adm-saveplan],[data-adm-savecopy]');
     if (!t) return;
     e.preventDefault(); e.stopPropagation();
 
@@ -639,6 +680,8 @@
     if (t.dataset.admSavejob) { ADM.saveJob(t.dataset.admSavejob); return; }
     if (t.dataset.admSeeker) { ADM.toSeeker(); return; }
     if (t.dataset.admOpen) { ADM.toPanel(); return; }
+    if (t.dataset.admNewco) { ADM.newCoSheet(); return; }
+    if (t.dataset.admSaveco) { ADM.saveCo(); return; }
     if (t.dataset.admNewsub) { ADM.actSheet(); return; }
     if (t.dataset.admActivate) { ADM.activate(); return; }
     if (t.dataset.admStopsub) { ADM.stopSub(t.dataset.admStopsub); return; }
