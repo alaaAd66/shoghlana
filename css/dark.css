@@ -257,3 +257,9 @@ html.dark .cvpaper .cvchips span{background:#F4F4F2;color:rgba(10,10,11,.75)}
 html.dark .cttick i{background:#fff;border-color:rgba(16,16,20,.22)}
 html.dark .ctpad{background:#fff;border-color:rgba(16,16,20,.28)}
 html.dark .ctsigmini{background:#fff;border-color:rgba(16,16,20,.1)}
+
+/* زرار «إنشاء بوست» في الهيدر: نص غامق على البرتقالي أوضح */
+html.dark .topcta{color:#14100E}
+html.dark .topcta svg{color:#14100E}
+/* عناوين جوه ورق السيرة: برتقالي أغمق على الأبيض */
+html.dark .cvpaper h4{color:#B4360C}
