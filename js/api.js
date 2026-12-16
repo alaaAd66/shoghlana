@@ -104,7 +104,7 @@
     /* ---------- الفرص ---------- */
     async jobs() {
       return data(sb().from('jobs')
-        .select('id,title,sector,district,pay,pay_period,type,descr,reqs,slots,created_at,company:companies(id,name,sector,district,about,vip)')
+        .select('id,title,sector,district,governorate,pay,pay_period,type,descr,reqs,slots,created_at,company:companies(id,name,sector,district,governorate,about,vip)')
         .eq('status', 'open').order('created_at', { ascending: false }).limit(200)) || [];
     },
     async postJob(row) {

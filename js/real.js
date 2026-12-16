@@ -99,6 +99,7 @@ async function loadAll() {
     JOBS.push({
       id: j.id, co: key, t: j.title, b: c.name || 'شركة',
       cat: j.sector || '', area: j.district || '', zone: j.district || '',
+      gov: j.governorate || c.governorate || null,
       pay: j.pay ? String(j.pay) : '', pay2: '',
       unit: 'ج.م / ' + (j.pay_period === 'يومي' ? 'يوم' : j.pay_period === 'بالحصة' ? 'حصة' : 'شهر'),
       period: j.pay_period || 'شهري', mode: j.type || 'دوام كامل',
@@ -395,13 +396,14 @@ async function publishJob() {
   const pay = String((document.getElementById('f-pay') || {}).value || '').replace(/[^0-9]/g, '');
   const desc = String((document.getElementById('f-desc') || {}).value || '').trim();
   const cat = (document.querySelector('[data-pick="cat"].on') || {}).textContent || 'مطاعم وكافيهات';
-  const area = (document.querySelector('[data-pick="area"].on') || {}).textContent || u.district;
+  const area = state.draftDistrict || u.district || 'وسط البلد';
+  const gov = state.draftGov || SHOGHLANA_AREAS.govOfDistrict(area) || null;
   const mode = (document.querySelector('[data-pick="mode"].on') || {}).textContent || 'دوام كامل';
   if (title.length < 3) { toast('اكتب المسمى الوظيفي'); return; }
   if (desc.length < 10) { toast('اكتب وصف بسيط للفرصة'); return; }
   try {
     await API.postJob({
-      company_id: SH.me.company.id, title: title, sector: cat, district: area,
+      company_id: SH.me.company.id, title: title, sector: cat, district: area, governorate: gov,
       pay: pay ? Number(pay) : null, pay_period: 'شهري', type: mode,
       descr: desc, reqs: [], slots: 1
     });
@@ -448,7 +450,8 @@ async function adminAddCompanyReal() {
   if (!n) { toast('اكتب اسم الشركة'); return; }
   if (phone.length < 10) { toast('رقم الموبايل ناقص'); return; }
   try {
-    await API.adminAddCompany({ name: n, district: area || 'القاهرة', phone: phone, sector: state.addSector || SECTORS[0] });
+    const gov = state.addGov || SHOGHLANA_AREAS.govOfDistrict(area) || 'القاهرة';
+    await API.adminAddCompany({ name: n, district: area || 'القاهرة', governorate: gov, phone: phone, sector: state.addSector || SECTORS[0] });
     SH.admin = await API.adminOverview();
     location.hash = '#/admin'; render();
     toast('الشركة اتضافت · ' + n);

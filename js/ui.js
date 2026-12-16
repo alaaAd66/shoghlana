@@ -344,7 +344,7 @@ const SAVED = [
 const state = {
   applied:{}, gigApplied:{}, todayOnly:false, todayEmpty:false,
   reveals:0, adminOk:false, payPlan:'m', adminSubs:{},
-  filters:{sector:'الكل', area:'الكل', type:'الكل', pay:'الكل'}, q:'',
+  filters:{sector:'الكل', area:'الكل', gov:'الكل', type:'الكل', pay:'الكل'}, q:'',
   jobs:JOBS.slice(), posts:POSTS.slice(), posted:false, sort:'الأحدث',
   msgs:JSON.parse(JSON.stringify(MSGS)), thread:'t1',
   area:(function(){ try { return localStorage.getItem('app-area'); } catch(e){ return null; } })(),
@@ -356,9 +356,9 @@ if (state.area) state.sort = 'الأقرب';
 const LOGO='assets/logo-icon.png';
 const APEX_A='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MDcuMiA2MDcuMiIgd2lkdGg9IjYwNy4yIiBoZWlnaHQ9IjYwNy4yIj48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg2MC43Miw5OC4xMCkiIGZpbGw9IiNGRjRCMTIiPjxwYXRoIGQ9Ik0yNTMuMDAsMC4wMCBMMC4wMCw0MTEuMDAgTDU2LjAwLDQxMS4wMCBMMjUzLjAwLDkxLjAwIEw0NTAuMDAsNDExLjAwIEw1MDYuMDAsNDExLjAwIFoiLz48cGF0aCBkPSJNMjUzLjAwLDI4OS4wMCBMNzYuMDAsNDExLjAwIEwxMzMuMDAsNDExLjAwIEwyNTMuMDAsMzI4LjAwIEwzNzMuMDAsNDExLjAwIEw0MzAuMDAsNDExLjAwIFoiLz48L2c+PC9zdmc+';
 const APEX_EMBLEM='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjAwIiB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCI+PHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBmaWxsPSIjMTAxMDE0IiBkPSJNMS4wMCwxMDAuMDAgYTk5LjAwLDk5LjAwIDAgMSwwIDE5OC4wMCwwIGE5OS4wMCw5OS4wMCAwIDEsMCAtMTk4LjAwLDAgTTUuNTAsMTAwLjAwIGE5NC41MCw5NC41MCAwIDEsMCAxODkuMDAsMCBhOTQuNTAsOTQuNTAgMCAxLDAgLTE4OS4wMCwwIi8+PHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBmaWxsPSIjMTAxMDE0IiBkPSJNMTEuNDAsMTAwLjAwIGE4OC42MCw4OC42MCAwIDEsMCAxNzcuMjAsMCBhODguNjAsODguNjAgMCAxLDAgLTE3Ny4yMCwwIE0xMi40MCwxMDAuMDAgYTg3LjYwLDg3LjYwIDAgMSwwIDE3NS4yMCwwIGE4Ny42MCw4Ny42MCAwIDEsMCAtMTc1LjIwLDAiLz48ZyBmaWxsPSIjRkY0QjEyIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzNS4wMCwyNC4wMCkgc2NhbGUoMC4yNTY5MikiPjxwYXRoIGQ9Ik0yNTMuMDAsMC4wMCBMMC4wMCw0MTEuMDAgTDU2LjAwLDQxMS4wMCBMMjUzLjAwLDkxLjAwIEw0NTAuMDAsNDExLjAwIEw1MDYuMDAsNDExLjAwIFoiLz48cGF0aCBkPSJNMjUzLjAwLDI4OS4wMCBMNzYuMDAsNDExLjAwIEwxMzMuMDAsNDExLjAwIEwyNTMuMDAsMzI4LjAwIEwzNzMuMDAsNDExLjAwIEw0MzAuMDAsNDExLjAwIFoiLz48L2c+PHBhdGggZmlsbD0iIzEwMTAxNCIgZD0iTTUzLjQxNzk2ODc1IC0xMy4yODEyNUgyNC4wMjM0Mzc1TDE5LjM4NDc2NTYyNSAwLjBIMC40ODgyODEyNUwyNy40OTAyMzQzNzUgLTcyLjkwMDM5MDYyNUg0OS45MDIzNDM3NUw3Ni45MDQyOTY4NzUgMC4wSDU4LjAwNzgxMjVaTTI4LjcxMDkzNzUgLTI2LjgwNjY0MDYyNUg0OC42ODE2NDA2MjVMMzguNzIwNzAzMTI1IC01NS44MTA1NDY4NzVaIE0xMTYuNTcyMjY1NjI1IC03Mi45MDAzOTA2MjVIMTQ3Ljc3MzQzNzVRMTYxLjY4OTQ1MzEyNSAtNzIuOTAwMzkwNjI1IDE2OS4xMzU3NDIxODc1IC02Ni43MjM2MzI4MTI1UTE3Ni41ODIwMzEyNSAtNjAuNTQ2ODc1IDE3Ni41ODIwMzEyNSAtNDkuMTIxMDkzNzVRMTc2LjU4MjAzMTI1IC0zNy42NDY0ODQzNzUgMTY5LjEzNTc0MjE4NzUgLTMxLjQ2OTcyNjU2MjVRMTYxLjY4OTQ1MzEyNSAtMjUuMjkyOTY4NzUgMTQ3Ljc3MzQzNzUgLTI1LjI5Mjk2ODc1SDEzNS4zNzEwOTM3NVYwLjBIMTE2LjU3MjI2NTYyNVpNMTM1LjM3MTA5Mzc1IC01OS4yNzczNDM3NVYtMzguOTE2MDE1NjI1SDE0NS43NzE0ODQzNzVRMTUxLjI0MDIzNDM3NSAtMzguOTE2MDE1NjI1IDE1NC4yMTg3NSAtNDEuNTc3MTQ4NDM3NVExNTcuMTk3MjY1NjI1IC00NC4yMzgyODEyNSAxNTcuMTk3MjY1NjI1IC00OS4xMjEwOTM3NVExNTcuMTk3MjY1NjI1IC01NC4wMDM5MDYyNSAxNTQuMjE4NzUgLTU2LjY0MDYyNVExNTEuMjQwMjM0Mzc1IC01OS4yNzczNDM3NSAxNDUuNzcxNDg0Mzc1IC01OS4yNzczNDM3NVogTTIxOS44NjMyODEyNSAtNzIuOTAwMzkwNjI1SDI3MC41OTU3MDMxMjVWLTU4LjY5MTQwNjI1SDIzOC42NjIxMDkzNzVWLTQ1LjExNzE4NzVIMjY4LjY5MTQwNjI1Vi0zMC45MDgyMDMxMjVIMjM4LjY2MjEwOTM3NVYtMTQuMjA4OTg0Mzc1SDI3MS42Njk5MjE4NzVWMC4wSDIxOS44NjMyODEyNVogTTM1OC43OTg4MjgxMjUgLTM3LjIwNzAzMTI1IDM4NC4wOTE3OTY4NzUgMC4wSDM2NC41MTE3MTg3NUwzNDcuNDcwNzAzMTI1IC0yNC45MDIzNDM3NUwzMzAuNTc2MTcxODc1IDAuMEgzMTAuODk4NDM3NUwzMzYuMTkxNDA2MjUgLTM3LjIwNzAzMTI1TDMxMS44NzUgLTcyLjkwMDM5MDYyNUgzMzEuNTAzOTA2MjVMMzQ3LjQ3MDcwMzEyNSAtNDkuNDE0MDYyNUwzNjMuMzg4NjcxODc1IC03Mi45MDAzOTA2MjVIMzgzLjExNTIzNDM3NVoiIHRyYW5zZm9ybT0ibWF0cml4KDAuMjA1NzYsMC4wMDAwMCwwLjAwMDAwLDAuMjA1NzYsNjAuNDMsMTU1LjAwKSIvPjxwYXRoIGZpbGw9IiMxMDEwMTQiIGQ9Ik01OS45MTIxMDkzNzUgLTcwLjYwNTQ2ODc1Vi01NS4xNzU3ODEyNVE1My45MDYyNSAtNTcuODYxMzI4MTI1IDQ4LjE5MzM1OTM3NSAtNTkuMjI4NTE1NjI1UTQyLjQ4MDQ2ODc1IC02MC41OTU3MDMxMjUgMzcuNDAyMzQzNzUgLTYwLjU5NTcwMzEyNVEzMC42NjQwNjI1IC02MC41OTU3MDMxMjUgMjcuNDQxNDA2MjUgLTU4Ljc0MDIzNDM3NVEyNC4yMTg3NSAtNTYuODg0NzY1NjI1IDI0LjIxODc1IC01Mi45Nzg1MTU2MjVRMjQuMjE4NzUgLTUwLjA0ODgyODEyNSAyNi4zOTE2MDE1NjI1IC00OC40MTMwODU5Mzc1UTI4LjU2NDQ1MzEyNSAtNDYuNzc3MzQzNzUgMzQuMjc3MzQzNzUgLTQ1LjYwNTQ2ODc1TDQyLjI4NTE1NjI1IC00My45OTQxNDA2MjVRNTQuNDQzMzU5Mzc1IC00MS41NTI3MzQzNzUgNTkuNTcwMzEyNSAtMzYuNTcyMjY1NjI1UTY0LjY5NzI2NTYyNSAtMzEuNTkxNzk2ODc1IDY0LjY5NzI2NTYyNSAtMjIuNDEyMTA5Mzc1UTY0LjY5NzI2NTYyNSAtMTAuMzUxNTYyNSA1Ny41NDM5NDUzMTI1IC00LjQ2Nzc3MzQzNzVRNTAuMzkwNjI1IDEuNDE2MDE1NjI1IDM1LjY5MzM1OTM3NSAxLjQxNjAxNTYyNVEyOC43NTk3NjU2MjUgMS40MTYwMTU2MjUgMjEuNzc3MzQzNzUgMC4wOTc2NTYyNVExNC43OTQ5MjE4NzUgLTEuMjIwNzAzMTI1IDcuODEyNSAtMy44MDg1OTM3NVYtMTkuNjc3NzM0Mzc1UTE0Ljc5NDkyMTg3NSAtMTUuOTY2Nzk2ODc1IDIxLjMxMzQ3NjU2MjUgLTE0LjA4NjkxNDA2MjVRMjcuODMyMDMxMjUgLTEyLjIwNzAzMTI1IDMzLjg4NjcxODc1IC0xMi4yMDcwMzEyNVE0MC4wMzkwNjI1IC0xMi4yMDcwMzEyNSA0My4zMTA1NDY4NzUgLTE0LjI1NzgxMjVRNDYuNTgyMDMxMjUgLTE2LjMwODU5Mzc1IDQ2LjU4MjAzMTI1IC0yMC4xMTcxODc1UTQ2LjU4MjAzMTI1IC0yMy41MzUxNTYyNSA0NC4zNjAzNTE1NjI1IC0yNS4zOTA2MjVRNDIuMTM4NjcxODc1IC0yNy4yNDYwOTM3NSAzNS40OTgwNDY4NzUgLTI4LjcxMDkzNzVMMjguMjIyNjU2MjUgLTMwLjMyMjI2NTYyNVExNy4yODUxNTYyNSAtMzIuNjY2MDE1NjI1IDEyLjIzMTQ0NTMxMjUgLTM3Ljc5Mjk2ODc1UTcuMTc3NzM0Mzc1IC00Mi45MTk5MjE4NzUgNy4xNzc3MzQzNzUgLTUxLjYxMTMyODEyNVE3LjE3NzczNDM3NSAtNjIuNSAxNC4yMDg5ODQzNzUgLTY4LjM1OTM3NVEyMS4yNDAyMzQzNzUgLTc0LjIxODc1IDM0LjQyMzgyODEyNSAtNzQuMjE4NzVRNDAuNDI5Njg3NSAtNzQuMjE4NzUgNDYuNzc3MzQzNzUgLTczLjMxNTQyOTY4NzVRNTMuMTI1IC03Mi40MTIxMDkzNzUgNTkuOTEyMTA5Mzc1IC03MC42MDU0Njg3NVogTTEyNi4wNDQ5MjE4NzUgLTcyLjkwMDM5MDYyNUgxNDYuNjAxNTYyNUwxNjMuMjAzMTI1IC00Ni45MjM4MjgxMjVMMTc5LjgwNDY4NzUgLTcyLjkwMDM5MDYyNUgyMDAuNDEwMTU2MjVMMTcyLjYyNjk1MzEyNSAtMzAuNzEyODkwNjI1VjAuMEgxNTMuODI4MTI1Vi0zMC43MTI4OTA2MjVaIE0zMTQuMzQ1NzAzMTI1IC03MC42MDU0Njg3NVYtNTUuMTc1NzgxMjVRMzA4LjMzOTg0Mzc1IC01Ny44NjEzMjgxMjUgMzAyLjYyNjk1MzEyNSAtNTkuMjI4NTE1NjI1UTI5Ni45MTQwNjI1IC02MC41OTU3MDMxMjUgMjkxLjgzNTkzNzUgLTYwLjU5NTcwMzEyNVEyODUuMDk3NjU2MjUgLTYwLjU5NTcwMzEyNSAyODEuODc1IC01OC43NDAyMzQzNzVRMjc4LjY1MjM0Mzc1IC01Ni44ODQ3NjU2MjUgMjc4LjY1MjM0Mzc1IC01Mi45Nzg1MTU2MjVRMjc4LjY1MjM0Mzc1IC01MC4wNDg4MjgxMjUgMjgwLjgyNTE5NTMxMjUgLTQ4LjQxMzA4NTkzNzVRMjgyLjk5ODA0Njg3NSAtNDYuNzc3MzQzNzUgMjg4LjcxMDkzNzUgLTQ1LjYwNTQ2ODc1TDI5Ni43MTg3NSAtNDMuOTk0MTQwNjI1UTMwOC44NzY5NTMxMjUgLTQxLjU1MjczNDM3NSAzMTQuMDAzOTA2MjUgLTM2LjU3MjI2NTYyNVEzMTkuMTMwODU5Mzc1IC0zMS41OTE3OTY4NzUgMzE5LjEzMDg1OTM3NSAtMjIuNDEyMTA5Mzc1UTMxOS4xMzA4NTkzNzUgLTEwLjM1MTU2MjUgMzExLjk3NzUzOTA2MjUgLTQuNDY3NzczNDM3NVEzMDQuODI0MjE4NzUgMS40MTYwMTU2MjUgMjkwLjEyNjk1MzEyNSAxLjQxNjAxNTYyNVEyODMuMTkzMzU5Mzc1IDEuNDE2MDE1NjI1IDI3Ni4yMTA5Mzc1IDAuMDk3NjU2MjVRMjY5LjIyODUxNTYyNSAtMS4yMjA3MDMxMjUgMjYyLjI0NjA5Mzc1IC0zLjgwODU5Mzc1Vi0xOS42Nzc3MzQzNzVRMjY5LjIyODUxNTYyNSAtMTUuOTY2Nzk2ODc1IDI3NS43NDcwNzAzMTI1IC0xNC4wODY5MTQwNjI1UTI4Mi4yNjU2MjUgLTEyLjIwNzAzMTI1IDI4OC4zMjAzMTI1IC0xMi4yMDcwMzEyNVEyOTQuNDcyNjU2MjUgLTEyLjIwNzAzMTI1IDI5Ny43NDQxNDA2MjUgLTE0LjI1NzgxMjVRMzAxLjAxNTYyNSAtMTYuMzA4NTkzNzUgMzAxLjAxNTYyNSAtMjAuMTE3MTg3NVEzMDEuMDE1NjI1IC0yMy41MzUxNTYyNSAyOTguNzkzOTQ1MzEyNSAtMjUuMzkwNjI1UTI5Ni41NzIyNjU2MjUgLTI3LjI0NjA5Mzc1IDI4OS45MzE2NDA2MjUgLTI4LjcxMDkzNzVMMjgyLjY1NjI1IC0zMC4zMjIyNjU2MjVRMjcxLjcxODc1IC0zMi42NjYwMTU2MjUgMjY2LjY2NTAzOTA2MjUgLTM3Ljc5Mjk2ODc1UTI2MS42MTEzMjgxMjUgLTQyLjkxOTkyMTg3NSAyNjEuNjExMzI4MTI1IC01MS42MTEzMjgxMjVRMjYxLjYxMTMyODEyNSAtNjIuNSAyNjguNjQyNTc4MTI1IC02OC4zNTkzNzVRMjc1LjY3MzgyODEyNSAtNzQuMjE4NzUgMjg4Ljg1NzQyMTg3NSAtNzQuMjE4NzVRMjk0Ljg2MzI4MTI1IC03NC4yMTg3NSAzMDEuMjEwOTM3NSAtNzMuMzE1NDI5Njg3NVEzMDcuNTU4NTkzNzUgLTcyLjQxMjEwOTM3NSAzMTQuMzQ1NzAzMTI1IC03MC42MDU0Njg3NVogTTM4MS45NDMzNTkzNzUgLTcyLjkwMDM5MDYyNUg0NDkuMTMwODU5Mzc1Vi01OC42OTE0MDYyNUg0MjQuOTYwOTM3NVYwLjBINDA2LjE2MjEwOTM3NVYtNTguNjkxNDA2MjVIMzgxLjk0MzM1OTM3NVogTTUxMy44NDc2NTYyNSAtNzIuOTAwMzkwNjI1SDU2NC41ODAwNzgxMjVWLTU4LjY5MTQwNjI1SDUzMi42NDY0ODQzNzVWLTQ1LjExNzE4NzVINTYyLjY3NTc4MTI1Vi0zMC45MDgyMDMxMjVINTMyLjY0NjQ4NDM3NVYtMTQuMjA4OTg0Mzc1SDU2NS42NTQyOTY4NzVWMC4wSDUxMy44NDc2NTYyNVogTTYzNy4xNTgyMDMxMjUgLTcyLjkwMDM5MDYyNUg2NjEuMDgzOTg0Mzc1TDY3Ny42ODU1NDY4NzUgLTMzLjg4NjcxODc1TDY5NC4zODQ3NjU2MjUgLTcyLjkwMDM5MDYyNUg3MTguMjYxNzE4NzVWMC4wSDcwMC40ODgyODEyNVYtNTMuMzIwMzEyNUw2ODMuNjkxNDA2MjUgLTE0LjAxMzY3MTg3NUg2NzEuNzc3MzQzNzVMNjU0Ljk4MDQ2ODc1IC01My4zMjAzMTI1VjAuMEg2MzcuMTU4MjAzMTI1WiBNODQyLjQwMjM0Mzc1IC03MC42MDU0Njg3NVYtNTUuMTc1NzgxMjVRODM2LjM5NjQ4NDM3NSAtNTcuODYxMzI4MTI1IDgzMC42ODM1OTM3NSAtNTkuMjI4NTE1NjI1UTgyNC45NzA3MDMxMjUgLTYwLjU5NTcwMzEyNSA4MTkuODkyNTc4MTI1IC02MC41OTU3MDMxMjVRODEzLjE1NDI5Njg3NSAtNjAuNTk1NzAzMTI1IDgwOS45MzE2NDA2MjUgLTU4Ljc0MDIzNDM3NVE4MDYuNzA4OTg0Mzc1IC01Ni44ODQ3NjU2MjUgODA2LjcwODk4NDM3NSAtNTIuOTc4NTE1NjI1UTgwNi43MDg5ODQzNzUgLTUwLjA0ODgyODEyNSA4MDguODgxODM1OTM3NSAtNDguNDEzMDg1OTM3NVE4MTEuMDU0Njg3NSAtNDYuNzc3MzQzNzUgODE2Ljc2NzU3ODEyNSAtNDUuNjA1NDY4NzVMODI0Ljc3NTM5MDYyNSAtNDMuOTk0MTQwNjI1UTgzNi45MzM1OTM3NSAtNDEuNTUyNzM0Mzc1IDg0Mi4wNjA1NDY4NzUgLTM2LjU3MjI2NTYyNVE4NDcuMTg3NSAtMzEuNTkxNzk2ODc1IDg0Ny4xODc1IC0yMi40MTIxMDkzNzVRODQ3LjE4NzUgLTEwLjM1MTU2MjUgODQwLjAzNDE3OTY4NzUgLTQuNDY3NzczNDM3NVE4MzIuODgwODU5Mzc1IDEuNDE2MDE1NjI1IDgxOC4xODM1OTM3NSAxLjQxNjAxNTYyNVE4MTEuMjUgMS40MTYwMTU2MjUgODA0LjI2NzU3ODEyNSAwLjA5NzY1NjI1UTc5Ny4yODUxNTYyNSAtMS4yMjA3MDMxMjUgNzkwLjMwMjczNDM3NSAtMy44MDg1OTM3NVYtMTkuNjc3NzM0Mzc1UTc5Ny4yODUxNTYyNSAtMTUuOTY2Nzk2ODc1IDgwMy44MDM3MTA5Mzc1IC0xNC4wODY5MTQwNjI1UTgxMC4zMjIyNjU2MjUgLTEyLjIwNzAzMTI1IDgxNi4zNzY5NTMxMjUgLTEyLjIwNzAzMTI1UTgyMi41MjkyOTY4NzUgLTEyLjIwNzAzMTI1IDgyNS44MDA3ODEyNSAtMTQuMjU3ODEyNVE4MjkuMDcyMjY1NjI1IC0xNi4zMDg1OTM3NSA4MjkuMDcyMjY1NjI1IC0yMC4xMTcxODc1UTgyOS4wNzIyNjU2MjUgLTIzLjUzNTE1NjI1IDgyNi44NTA1ODU5Mzc1IC0yNS4zOTA2MjVRODI0LjYyODkwNjI1IC0yNy4yNDYwOTM3NSA4MTcuOTg4MjgxMjUgLTI4LjcxMDkzNzVMODEwLjcxMjg5MDYyNSAtMzAuMzIyMjY1NjI1UTc5OS43NzUzOTA2MjUgLTMyLjY2NjAxNTYyNSA3OTQuNzIxNjc5Njg3NSAtMzcuNzkyOTY4NzVRNzg5LjY2Nzk2ODc1IC00Mi45MTk5MjE4NzUgNzg5LjY2Nzk2ODc1IC01MS42MTEzMjgxMjVRNzg5LjY2Nzk2ODc1IC02Mi41IDc5Ni42OTkyMTg3NSAtNjguMzU5Mzc1UTgwMy43MzA0Njg3NSAtNzQuMjE4NzUgODE2LjkxNDA2MjUgLTc0LjIxODc1UTgyMi45MTk5MjE4NzUgLTc0LjIxODc1IDgyOS4yNjc1NzgxMjUgLTczLjMxNTQyOTY4NzVRODM1LjYxNTIzNDM3NSAtNzIuNDEyMTA5Mzc1IDg0Mi40MDIzNDM3NSAtNzAuNjA1NDY4NzVaIiB0cmFuc2Zvcm09Im1hdHJpeCgwLjA5Nzg0LDAuMDAwMDAsMC4wMDAwMCwwLjA5Nzg0LDU4LjIxLDE2Ny4yNikiLz48cmVjdCB4PSI1OCIgeT0iMTc4LjIiIHdpZHRoPSIzNCIgaGVpZ2h0PSIxLjYiIGZpbGw9IiMxMDEwMTQiLz48cmVjdCB4PSIxMDgiIHk9IjE3OC4yIiB3aWR0aD0iMzQiIGhlaWdodD0iMS42IiBmaWxsPSIjMTAxMDE0Ii8+PGNpcmNsZSBjeD0iMTAwIiBjeT0iMTc5IiByPSIxLjkiIGZpbGw9IiNGRjRCMTIiLz48L3N2Zz4=';
-const APP_VERSION='0.9.4';
+const APP_VERSION='0.9.5';
 const APP_BUILD_AR='16 ديسمبر 2026';
-const SUP_WA='2010.9.43093', SUP_WA_SHOW='0101 913 3093', SUP_MAIL='alaaadelsaad88@gmail.com';
+const SUP_WA='2010.9.53093', SUP_WA_SHOW='0101 913 3093', SUP_MAIL='alaaadelsaad88@gmail.com';
 const SUP_WA_LINK='https://wa.me/'+SUP_WA+'?text='+encodeURIComponent('أنا من تطبيق شغلانة ومحتاج مساعدة');
 const SUP_MAIL_LINK='mailto:'+SUP_MAIL+'?subject='+encodeURIComponent('مساعدة · شغلانة');
 const LOGO_LG='assets/logo-lockup.png';
@@ -422,9 +422,16 @@ function seg(active){
     '<a href="#/posts" class="'+(active==='posts'?'on':'')+'">منشورات</a></div>';
 }
 function locChip(){
-  if (!state.area) return '<button class="locchip" data-loc>'+ic('pin',14)+'<span>بتشوف:</span> <b>كل القاهرة</b>'+
+  const f = state.filters;
+  const on = f.gov !== 'الكل' || f.area !== 'الكل';
+  if (on) {
+    const label = f.area !== 'الكل' ? SHOGHLANA_AREAS.label(f.area, f.gov) : (f.gov === 'الكل' ? 'كل المحافظات' : 'كل ' + f.gov);
+    return '<button class="locchip on" data-loc>'+ic('pin',14)+'<span>بتشوف:</span> <b>'+esc(label)+'</b>'+
+      '<span class="ch">تغيير</span></button>';
+  }
+  if (!state.area) return '<button class="locchip" data-loc>'+ic('pin',14)+'<span>بتشوف:</span> <b>كل المحافظات</b>'+
     '<span class="ch">اختار منطقتك</span></button>';
-  return '<button class="locchip" data-loc>'+ic('pin',14)+'<span>قريب منك:</span> <b>'+esc(state.area)+'</b>'+
+  return '<button class="locchip" data-loc>'+ic('pin',14)+'<span>قريب منك:</span> <b>'+esc(SHOGHLANA_AREAS.label(state.area, state.gov))+'</b>'+
     '<span class="ch">تغيير</span></button>';
 }
 
@@ -484,7 +491,7 @@ function jobCard(j){
   return '<a class="card job" href="#/job/'+j.id+'">'+
     '<div class="jr1">'+coMark(j.co,38)+
       '<div class="grow"><h3 class="jt">'+esc(j.t)+'</h3>'+
-      '<p class="jb">'+esc(j.b)+(isVipCo(j.co)?vipBadge('sm'):'')+' · '+esc(j.area)+'</p></div>'+
+      '<p class="jb">'+esc(j.b)+(isVipCo(j.co)?vipBadge('sm'):'')+' · '+esc(SHOGHLANA_AREAS.label(j.area, j.gov))+'</p></div>'+
       '<span class="chev">'+ic('chevL',17)+'</span></div>'+
     '<div class="jmeta">'+
       '<span class="tag">'+esc(j.mode)+'</span>'+
@@ -512,13 +519,13 @@ function scrJob(id){
         '<div class="herostats">'+
           (j.apps==null?'':'<div><b>'+j.apps+'</b><span>متقدم</span></div>')+
           '<div><b>'+esc(j.posted)+'</b><span>وقت النشر</span></div>'+
-          '<div><b>'+esc(j.area)+'</b><span>المنطقة</span></div>'+
+          '<div><b>'+esc(SHOGHLANA_AREAS.label(j.area, j.gov))+'</b><span>المنطقة</span></div>'+
         '</div>'+
       '</section>'+
       '<div class="facts">'+
         '<div class="card fact"><span class="fl">'+ic('money',13)+'الأجر</span><b>'+esc(j.pay)+(j.pay2?' – '+esc(j.pay2):'')+' <span class="fu">'+esc(j.unit)+'</span></b></div>'+
         (j.shift?'<div class="card fact"><span class="fl">'+ic('clock',13)+'الدوام</span><b>'+esc(j.shift)+'</b></div>':'')+
-        '<div class="card fact"><span class="fl">'+ic('pin',13)+'المنطقة</span><b>'+esc(j.area)+'</b><span class="fu">'+esc(nearLabel(j))+'</span></div>'+
+        '<div class="card fact"><span class="fl">'+ic('pin',13)+'المنطقة</span><b>'+esc(SHOGHLANA_AREAS.label(j.area, j.gov))+'</b><span class="fu">'+esc(nearLabel(j))+'</span></div>'+
         (j.start?'<div class="card fact"><span class="fl">'+ic('trend',13)+'البدء</span><b>'+esc(j.start)+'</b></div>':'')+
       '</div>'+
       '<section class="card block"><h3>عن الفرصة</h3><p>'+esc(j.desc)+'</p></section>'+
@@ -696,10 +703,8 @@ function scrBizPost(){
           '<input class="input" id="f-title" value="كاشير"></div>'+
         '<div class="field"><label>المجال</label><div class="chips">'+
           SECTORS.map((c,i)=>'<span class="chip '+(i===0?'on':'')+'" data-pick="cat">'+c+'</span>').join('')+'</div></div>'+
-        '<div class="field"><label>المنطقة</label><div class="chips">'+
-          (function(){ const base=['مدينة نصر','المعادي','مصر الجديدة','وسط البلد','شبرا','حلوان','المهندسين','الدقي','العباسية','عين شمس','المقطم','6 أكتوبر'];
-            const list=[coArea].concat(base.filter(a=>a!==coArea));
-            return list.map(a=>'<span class="chip '+(a===coArea?'on':'')+'" data-pick="area">'+a+'</span>').join(''); })()+'</div></div>'+
+        '<div class="field"><label>المحافظة والمنطقة</label>'+
+          '<button class="pickbtn" data-locform>'+esc(SHOGHLANA_AREAS.label(state.draftDistrict || coArea, state.draftGov) || 'اختار المحافظة والمنطقة')+ic('chevD',15)+'</button></div>'+
         '<div class="field"><label>الأجر</label><div class="two">'+
           '<input class="input" id="f-pay" value="650">'+
           '<div class="input" style="display:flex;align-items:center;justify-content:center;color:var(--ink2)">ج.م / يوم</div></div></div>'+
@@ -860,7 +865,7 @@ function scrSearches(){
 }
 
 /* ================= auth + onboarding ================= */
-const GGL='<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.5 2.4 30.1 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.2 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-2.8-.4-4.1H24v8.5h12.5c-.3 2.1-1.6 5.2-4.6 7.3l7.6 5.9c4.4-4.1 6.6-10.1 6.6-17.6z"/><path fill="#FBBC05" d="M10.4 28.7a14.6 14.6 0 0 1 0-9.4l-7.8-6.1a24 24 0 0 0 0 21.6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2 1.4-4.7 2.4-8.3 2.4-6.4 0-11.7-3.7-13.6-8.9l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/></svg>';
+const GGL='<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.5 2.4 30.1 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.2 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-2.8-.4-4.1H24v8.5h12.5c-.3 2.1-1.6 5.2-4.6 7.3l7.6 5.9c4.4-4.1 6.6-10.1 6.6-17.6z"/><path fill="#FBBC05" d="M10.4 28.7a14.6 14.6 0 0 1 0.9.5l-7.8-6.1a24 24 0 0 0 0 21.6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2 1.4-4.7 2.4-8.3 2.4-6.4 0-11.7-3.7-13.6-8.9l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/></svg>';
 function saveUser(u){
   state.user = u;
   try { localStorage.setItem('app-user', JSON.stringify(u)); } catch(e){}
@@ -1181,12 +1186,14 @@ function inBand(m, band){
 function norm(s){ return String(s||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim(); }
 function visibleJobs(){
   const f = state.filters, q = norm(state.q);
+  const govOf = j => j.gov || SHOGHLANA_AREAS.govOfDistrict(j.area) || null;
   const list = state.jobs.filter(j =>
     (f.sector==='الكل' || j.cat===f.sector) &&
+    (!f.gov || f.gov==='الكل' || govOf(j)===f.gov) &&
     (f.area==='الكل' || j.area===f.area) &&
     (f.type==='الكل' || j.mode===f.type) &&
     (f.pay==='الكل' || inBand(j.mth, f.pay)) &&
-    (!q || norm(j.t+' '+j.b+' '+j.cat).indexOf(q) > -1));
+    (!q || norm(j.t+' '+j.b+' '+j.cat+' '+(j.gov||'')).indexOf(q) > -1));
   const money = j => Number(String(j.pay).replace(/[^0-9.]/g,'')) || 0;
   if (state.sort==='الأقرب') list.sort((a,b)=>{
     const ka=kmOf(a), kb=kmOf(b);
@@ -1305,13 +1312,18 @@ function setArea(a){
     return;
   }
   state.area = a;
+  state.gov = state.locGov || SHOGHLANA_AREAS.govOfDistrict(a) || null;
   try { localStorage.setItem('app-area', a); } catch(e){}
+  try { localStorage.setItem('app-gov', state.gov || ''); } catch(e){}
   state.sort = 'الأقرب';
   closeSheet(); render();
-  toast('منطقتك: ' + a + ' · الفرص مرتبة بالأقرب');
+  toast('منطقتك: ' + SHOGHLANA_AREAS.label(a, state.gov) + ' · الفرص مرتبة بالأقرب');
 }
 function setAreaFilter(a){
-  state.filters.area = (!a || a==='__all' || a==='كل القاهرة') ? 'الكل' : a;
+  const gov = state.locGov || state.filters.gov || 'الكل';
+  if (!a || a==='__all') { state.filters.gov='الكل'; state.filters.area='الكل'; }
+  else if (a==='__gov') { state.filters.gov = gov; state.filters.area = 'الكل'; }
+  else { state.filters.gov = gov; state.filters.area = a; }
   closeSheet(); render();
 }
 function useMyLocation(){
@@ -1351,23 +1363,42 @@ function openSheet(kind){
 }
 function openLocSheet(mode){
   state.locMode = (mode==='filter' || mode==='form') ? mode : 'area';
+  const g = (mode==='filter') ? state.filters.gov : (mode==='form' ? state.draftGov : state.gov);
+  if (g && g!=='الكل') { openLocStep2(g); return; }
+  openLocStep1();
+}
+function openLocStep1(){
   const isFilter = state.locMode==='filter';
   const isForm = state.locMode==='form';
-  const cur = isFilter ? state.filters.area : state.area;
-  const groups = ZGROUPS.map(function(g){
-    const chips = ZONES.filter(function(z){ return z.g===g; }).map(function(z){
-      return '<span class="chip zc'+(z.n===cur?' on':'')+'" data-zone="'+esc(z.n)+'" data-name="'+esc(z.n)+'">'+esc(z.n)+'</span>';
-    }).join('');
-    return '<div class="zgroup" data-g="'+esc(g)+'"><div class="zgh">'+esc(g)+'</div><div class="grid">'+chips+'</div></div>';
+  const curGov = isFilter ? state.filters.gov : (isForm ? state.draftGov : state.gov);
+  const chips = SHOGHLANA_AREAS.govs.map(function(g){
+    return '<span class="chip zc'+(g.n===curGov?' on':'')+'" data-gov="'+esc(g.n)+'" data-name="'+esc(g.n)+'">'+esc(g.n)+'</span>';
   }).join('');
-  const allOn = isFilter ? (state.filters.area==='الكل') : (!isForm && !state.area);
+  const allOn = isFilter ? (state.filters.area==='الكل' && state.filters.gov==='الكل') : (!isForm && !state.area);
   showSheet(
-    '<div class="hd"><h4>'+(isFilter?'المنطقة':(isForm?'منطقتك':'حدد منطقتك'))+'</h4><span class="skip" data-close>'+(isFilter?'إلغاء':(isForm?'إلغاء':'بعدين'))+'</span></div>'+
-    '<p class="lead">'+(isFilter?'كل مناطق القاهرة والقاهرة الكبرى. اختار منطقة، أو سيبها كل القاهرة.':(isForm?'اختار المنطقة اللي ساكن فيها. بتظهر للشركة بس، وبتحدد المسافات في التطبيق.':'كل القاهرة قدامك. اختار منطقتك عشان نحسب المسافة ونرتب الفرص بالأقرب. مرة واحدة بس، ومفيش تتبع في الخلفية.'))+'</p>'+
+    '<div class="hd"><h4>'+(isFilter?'المحافظة':(isForm?'محافظتك':'حدد محافظتك'))+'</h4><span class="skip" data-close>'+(isFilter?'إلغاء':(isForm?'إلغاء':'بعدين'))+'</span></div>'+
+    '<p class="lead">'+(isFilter?'اختار المحافظة الأول، وبعدين المنطقة جواها. أو سيبها كل المحافظات.':(isForm?'اختار المحافظة الأول، وبعدين المنطقة جواها.':(isForm?'':'اختار محافظتك، وبعدين منطقتك، عشان نرتب الفرص بالأقرب.')))+'</p>'+
+    '<div class="zsearch">'+ic('search',16)+'<input id="zq" placeholder="دوّر على محافظة…" autocomplete="off"></div>'+
+    (isForm?'':'<div class="grid" style="margin-top:10px"><span class="chip zc wide'+(allOn?' on':'')+'" data-zone="__all">كل المحافظات</span></div>')+
+    '<div class="zlist"><div class="zgroup"><div class="grid">'+chips+'</div></div></div>');
+  const q = document.getElementById('zq');
+  if (q) q.addEventListener('input', function(){ filterZones(q.value); });
+}
+function openLocStep2(gov){
+  const isFilter = state.locMode==='filter';
+  const isForm = state.locMode==='form';
+  const cur = isFilter ? state.filters.area : (isForm ? state.draftDistrict : state.area);
+  const ds = SHOGHLANA_AREAS.districtsOf(gov);
+  const chips = ds.map(function(d){
+    return '<span class="chip zc'+(d===cur?' on':'')+'" data-zone="'+esc(d)+'" data-name="'+esc(d)+'">'+esc(d)+'</span>';
+  }).join('');
+  showSheet(
+    '<div class="hd"><h4>'+esc(gov)+'</h4><span class="skip" data-govback>غيّر المحافظة</span></div>'+
+    '<p class="lead">'+(isFilter?'اختار المنطقة اللي عايز تشوف فرصها في '+esc(gov)+'.':'اختار منطقتك في '+esc(gov)+'.')+'</p>'+
     '<div class="zsearch">'+ic('search',16)+'<input id="zq" placeholder="دوّر على منطقة…" autocomplete="off"></div>'+
-    (isFilter?'':'<button class="btn ghost big" data-useloc style="margin-top:10px">'+ic('pin',17)+'استخدم موقعي</button>')+
-    (isForm?'':'<div class="grid" style="margin-top:10px"><span class="chip zc wide'+(allOn?' on':'')+'" data-zone="__all">كل القاهرة</span></div>')+
-    '<div class="zlist">'+groups+'</div>');
+    (isFilter?'<div class="grid" style="margin-top:10px"><span class="chip zc wide on" data-zone="__gov">كل '+esc(gov)+'</span></div>':'')+
+    (isForm?'':'<button class="btn ghost big" data-useloc style="margin-top:10px">'+ic('pin',17)+'استخدم موقعي</button>')+
+    '<div class="zlist"><div class="zgroup"><div class="grid">'+chips+'</div></div></div>');
   const q = document.getElementById('zq');
   if (q) q.addEventListener('input', function(){ filterZones(q.value); });
 }
@@ -1449,7 +1480,7 @@ document.addEventListener('input', function(e){
   if (el) { el.focus(); try { el.setSelectionRange(pos,pos); } catch(err){} }
 });
 document.addEventListener('click', e => {
-  const el = e.target.closest('[data-filter],[data-set],[data-close],[data-apply],[data-post],[data-send],[data-back],[data-toast],[data-pick],[data-loc],[data-area],[data-useloc],[data-zone],[data-compose],[data-publish],[data-google],[data-gdemo],[data-role],[data-join],[data-logout],[data-locform],[data-tologin],[data-tosignup],[data-login],[data-signup],[data-eye],[data-forgot],[data-faq],[data-today],[data-gig],[data-qclr],[data-print],[data-sub],[data-plan],[data-adm-login],[data-adm-edit],[data-adm-set],[data-adm-off],[data-adm-appr],[data-addco],[data-addco-open],[data-addsector],[data-reveal],[data-admin],[data-ct-tick],[data-ct-accept],[data-ct-print],[data-ct-clearpad],[data-copy],[data-inv-demo]');
+  const el = e.target.closest('[data-filter],[data-set],[data-close],[data-apply],[data-post],[data-send],[data-back],[data-toast],[data-pick],[data-loc],[data-area],[data-useloc],[data-zone],[data-gov],[data-govback],[data-compose],[data-publish],[data-google],[data-gdemo],[data-role],[data-join],[data-logout],[data-locform],[data-tologin],[data-tosignup],[data-login],[data-signup],[data-eye],[data-forgot],[data-faq],[data-today],[data-gig],[data-qclr],[data-print],[data-sub],[data-plan],[data-adm-login],[data-adm-edit],[data-adm-set],[data-adm-off],[data-adm-appr],[data-addco],[data-addco-open],[data-addsector],[data-reveal],[data-admin],[data-ct-tick],[data-ct-accept],[data-ct-print],[data-ct-clearpad],[data-copy],[data-inv-demo]');
   if (!el) return;
   if (el.hasAttribute('data-sub')) { subSheet(); return; }
   if (el.hasAttribute('data-ct-tick')) {
@@ -1579,8 +1610,23 @@ document.addEventListener('click', e => {
   if (el.hasAttribute('data-locform')) { openLocSheet('form'); return; }
   if (el.dataset.zone) {
     if (state.locMode==='filter') setAreaFilter(el.dataset.zone);
-    else if (state.locMode==='form') { state.draftDistrict = (el.dataset.zone==='__all'?null:el.dataset.zone); closeSheet(); render(); }
+    else if (state.locMode==='form') {
+      if (el.dataset.zone==='__all') { state.draftDistrict = null; state.draftGov = null; }
+      else { state.draftDistrict = el.dataset.zone; state.draftGov = state.locGov || null; }
+      closeSheet(); render();
+    }
     else setArea(el.dataset.zone);
+    return;
+  }
+  if (el.dataset.gov) {
+    state.locGov = el.dataset.gov;
+    if (state.locMode==='filter') state.filters.gov = el.dataset.gov;
+    openLocStep2(el.dataset.gov);
+    return;
+  }
+  if (el.hasAttribute('data-govback')) {
+    state.locGov = '';
+    openLocStep1();
     return;
   }
   if (el.hasAttribute('data-useloc')) { useMyLocation(); return; }
@@ -1605,8 +1651,9 @@ document.addEventListener('click', e => {
     const title = (document.getElementById('f-title')||{}).value || 'كاشير';
     const pay = (document.getElementById('f-pay')||{}).value || '650';
     const desc = (document.getElementById('f-desc')||{}).value || '';
-    const areaEl = document.querySelector('[data-pick="area"].on');
-    const area = ((areaEl && areaEl.textContent) || '').trim() || state.area || 'وسط البلد';
+    const areaEl = null;
+    const area = state.draftDistrict || state.area || 'وسط البلد';
+    const gov = state.draftGov || SHOGHLANA_AREAS.govOfDistrict(area) || null;
     const modeEl = document.querySelector('[data-pick="mode"].on');
     const catEl = document.querySelector('[data-pick="cat"].on');
     if (!isSub()) bumpFreePost();
@@ -2115,7 +2162,7 @@ function subSheet(){
 }
 
 /* ---- subscribe: plans + a direct WhatsApp / email handoff to APEX ---- */
-const SUB_WA = '2010.9.43093';
+const SUB_WA = '2010.9.53093';
 const SUB_MAIL = 'alaaadelsaad88@gmail.com';
 function coName(){ return (state.user && state.user.company) || 'كافيه الواحة'; }
 function subMsg(p){
