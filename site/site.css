@@ -155,19 +155,21 @@ footer a:hover{color:var(--accent)}
 .contact-txt{flex:1 1 230px;min-width:0}
 .contact-mail{flex:1 1 330px;min-width:0;border:1px solid var(--line);border-radius:14px;padding:13px 15px;background:var(--paper)}
 .cm-label{font-size:11px;font-weight:800;color:var(--ink3);letter-spacing:.3px}
-.cm-row{display:flex;gap:10px;align-items:center;margin-top:6px;flex-wrap:wrap}
+.cm-row{display:flex;gap:10px;align-items:center;margin-top:6px;flex-wrap:nowrap}
 .cm-addr{font-size:15.5px;font-weight:700;direction:ltr;unicode-bidi:isolate;word-break:break-all;
   flex:1 1 auto;min-width:0;color:var(--ink);-webkit-user-select:text;user-select:text}
 .cm-addr:hover{color:var(--accent)}
-.cm-copy{height:40px;padding:0 16px;font-size:13px;border-radius:11px;flex:none;box-shadow:none}
+.cm-copy{height:38px;padding:0 14px;font-size:12.5px;border-radius:10px;flex:none;box-shadow:none;
+  background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.cm-copy:hover{border-color:rgba(255,75,18,.45);color:var(--accent);transform:none}
 .cm-item + .cm-item{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 .cm-hint{font-size:11.5px;color:var(--ink3);margin-top:10px;line-height:1.7}
 .contact-cta{margin:0;flex:0 0 auto}
 @media(max-width:520px){
   .contact{padding:20px}
   .contact-cta{width:100%}
-  .cm-copy{width:100%}
-  .cm-addr{font-size:14.5px}
+  .cm-addr{font-size:14px}
+  .cm-copy{height:36px;padding:0 12px;font-size:12px}
 }
 
 @media(max-width:860px){
