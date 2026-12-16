@@ -13,6 +13,7 @@ var SH = {
   admin: null,
   invites: 0,
   contracts: [],     // عقود الشركة أو كل العقود للأدمن
+  notifs: { rows: [], unread: 0 },   // إشعارات المستخدم الحالي
   busy: false
 };
 
@@ -149,6 +150,7 @@ async function loadAll(opts) {
   };
   if (p.district) { state.area = p.district; }
   try { SH.myPosts = await API.myPostCount(); } catch (e) { SH.myPosts = 0; }
+  try { await loadNotifs(); } catch (e) {}
 
   // الفرص والشركات — صفحة أولى من السيرفر مع العدد الحقيقي
   if (opts && opts.skipJobs) {
@@ -778,6 +780,61 @@ async function openApplicantCV(applicationId) {
   else toast('مش قادر أفتح الملف · جرب تاني');
 }
 
+/* ---------------- الإشعارات ---------------- */
+async function loadNotifs() {
+  if (!(state.user && state.user.signed)) { SH.notifs = { rows: [], unread: 0 }; return SH.notifs; }
+  try { SH.notifs = await API.notifications(60); }
+  catch (e) { if (!SH.notifs) SH.notifs = { rows: [], unread: 0 }; }
+  return SH.notifs;
+}
+
+/* فتح إشعار: يتعلم مقروء الأول وبعدين يمشي على اللينك بتاعه */
+async function notifOpen(id) {
+  const N = SH.notifs || (SH.notifs = { rows: [], unread: 0 });
+  const n = (N.rows || []).find(function (x) { return x.id === id; });
+  if (!n) return;
+  if (!n.read) {
+    n.read = true;
+    N.unread = Math.max(0, (N.unread || 1) - 1);
+    render();
+    try { await API.readNotification(id); }
+    catch (e) {
+      n.read = false; N.unread = (N.unread || 0) + 1; render();
+      toast('مش قادر أعلّم الإشعار كمقروء · جرب تاني');
+      return;
+    }
+  }
+  if (n.link) { location.hash = n.link; render(); }
+}
+
+async function notifReadAll() {
+  const N = SH.notifs || (SH.notifs = { rows: [], unread: 0 });
+  if (!(N.unread > 0)) return;
+  const before = (N.rows || []).map(function (r) { return r.read; });
+  (N.rows || []).forEach(function (r) { r.read = true; });
+  N.unread = 0;
+  render();
+  try { await API.readAllNotifications(); }
+  catch (e) {
+    (N.rows || []).forEach(function (r, i) { r.read = before[i]; });
+    N.unread = before.filter(function (x) { return !x; }).length;
+    render();
+    toast('مش قادر أعلّمهم كمقروءين · جرب تاني');
+  }
+}
+
+/* تحديث شارة الجرس في مكانها من غير ما نعيد رسم الشاشة */
+async function refreshNotifBadge() {
+  await loadNotifs();
+  const btn = document.querySelector('.iconbtn[data-notifs]');
+  if (!btn) return;
+  let b = btn.querySelector('.nbadge');
+  const n = (SH.notifs && SH.notifs.unread) || 0;
+  if (!n) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement('span'); b.className = 'nbadge'; btn.appendChild(b); }
+  b.textContent = n > 9 ? '9+' : String(n);
+}
+
 /* لما نفتح شاشة محتاجة بيانات زيادة (متقدمين / شات)، بنجيبها */
 async function ensureRouteData() {
   const h = (typeof hashPath === 'function') ? hashPath() : (location.hash || '').replace(/^#\/?/, '');
@@ -826,6 +883,12 @@ async function ensureRouteData() {
       state.thread = id;
       render();
     } catch (e) {}
+  }
+  if (name === 'notifs') {
+    await loadNotifs();
+    render();
+  } else if (name === 'board') {
+    refreshNotifBadge();
   }
 }
 

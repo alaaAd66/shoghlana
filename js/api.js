@@ -276,6 +276,32 @@
       return r.count || 0;
     },
 
+    /* ---------- الإشعارات ---------- */
+    /* الجدول محمي بـ RLS: كل واحد بيشوف إشعاراته بس، والتعديل على read بس */
+    async notifications(limit) {
+      const s = await API.session();
+      if (!s) return { rows: [], unread: 0 };
+      const rows = await data(sb().from('notifications')
+        .select('id,kind,title,body,link,read,created_at')
+        .order('created_at', { ascending: false })
+        .limit(Math.max(1, limit || 60))) || [];
+      const c = await sb().from('notifications').select('id', { count: 'exact', head: true }).eq('read', false);
+      const unread = (c && !c.error && typeof c.count === 'number')
+        ? c.count : rows.filter(function (r) { return !r.read; }).length;
+      return { rows: rows, unread: unread };
+    },
+    async readNotification(id) {
+      const s = await API.session();
+      if (!s || !id) return null;
+      return data(sb().from('notifications').update({ read: true })
+        .eq('id', id).select('id,read').maybeSingle());
+    },
+    async readAllNotifications() {
+      const s = await API.session();
+      if (!s) return null;
+      return data(sb().from('notifications').update({ read: true }).eq('read', false));
+    },
+
     /* ---------- لوحة APEX ---------- */
     async adminOverview() {
       const companies = await data(sb().from('companies').select('*').order('created_at', { ascending: false })) || [];
