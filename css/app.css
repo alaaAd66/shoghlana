@@ -1227,6 +1227,6 @@ body.pulling,body.pulling *{-webkit-user-select:none;user-select:none}
   background:none;border:0;padding:4px 2px;cursor:pointer;text-decoration:underline}
 
 /* ===== نص صفحة الفرصة (وصف/مطلوب) — ألوان من متغيرات الثيم ===== */
-.block p{color:var(--ink2)}
+.block p{color:rgba(16,16,20,.78)}
 .req{color:var(--ink)}
 .reqempty{font-size:12.5px;line-height:1.9;color:var(--ink2);margin:0}
