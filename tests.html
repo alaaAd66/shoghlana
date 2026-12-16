@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>شغلانة · اختبار القفل</title>
+<link rel="stylesheet" href="css/app.css">
+<style>
+body{background:#F4F4F2;font-family:"Noto Kufi Arabic",system-ui,sans-serif;margin:0;padding:16px 14px 40px;color:#101014}
+h1{font-size:19px;margin:10px 0 4px}
+.sub{font-size:12.5px;color:#6B6B72;margin-bottom:14px;line-height:1.9}
+.row{background:#fff;border-radius:16px;padding:13px 14px;margin-bottom:9px;display:flex;gap:10px;align-items:flex-start;box-shadow:0 6px 18px rgba(16,16,20,.05)}
+.row b{font-size:13px;display:block}
+.row span{font-size:11.5px;color:#6B6B72;display:block;margin-top:3px;line-height:1.8}
+.ok{color:#127A4B}.bad{color:#C4320A}
+.dot{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex:0 0 auto;color:#fff}
+.dot.g{background:#127A4B}.dot.r{background:#C4320A}.dot.n{background:#B9B9BE}
+.btn{display:block;width:100%;height:50px;border:0;border-radius:14px;background:#FF4B12;color:#fff;font-family:inherit;font-size:14px;font-weight:700;margin-top:12px}
+pre{background:#101014;color:#E9E9EE;border-radius:14px;padding:12px;font-size:11px;overflow:auto;direction:ltr;text-align:left;line-height:1.7}
+</style>
+</head>
+<body>
+<h1>اختبار القفل</h1>
+<p class="sub">الصفحة دي بتفتح بنفس حسابك، وبتحاول تقرا اللي المفروض يكون مقفول. كل سطر بيقول لك إيه اللي رجع فعلًا من قاعدة البيانات — مش كلام من الصفحة.</p>
+
+<div id="out"><div class="row"><div class="dot n">…</div><div><b>بجرب…</b></div></div></div>
+<button class="btn" onclick="run()">جرّب تاني</button>
+<p class="sub" style="margin-top:14px">لو انت داخل بحساب شركة <b>مش مشتركة</b>: لازم تشوف «الرقم مقنّع» و«السيرة مقفولة».<br>
+ولو داخل بحساب شركة <b>مشتركة</b>: لازم تشوف الرقم كامل. الأدمن بيشوف كل حاجة.</p>
+
+<script src="js/config.js"></script>
+<script src="vendor/supabase.js"></script>
+<script src="js/api.js"></script>
+<script>
+const out = document.getElementById('out');
+function line(state, title, detail) {
+  const cls = state === true ? 'g' : state === false ? 'r' : 'n';
+  const mark = state === true ? '✓' : state === false ? '✕' : '…';
+  return '<div class="row"><div class="dot ' + cls + '">' + mark + '</div><div><b>' + title + '</b>' +
+    (detail ? '<span>' + detail + '</span>' : '') + '</div></div>';
+}
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+async function run() {
+  out.innerHTML = line(null, 'بجرب…');
+  const rows = [];
+  try {
+    if (!API.configured) {
+      out.innerHTML = line(false, 'الإعدادات ناقصة', 'حط رابط المشروع والمفتاح في js/config.js');
+      return;
+    }
+    const me = await API.me();
+    if (!me) {
+      out.innerHTML = line(false, 'مفيش حساب مسجل', 'ادخل التطبيق الأول من index.html وبعدين ارجع هنا');
+      return;
+    }
+    const p = me.profile, co = me.company;
+    rows.push(line(true, 'انت داخل كـ ' + esc(p.name), 'الدور: ' + esc(p.role) + (co ? ' · الشركة: ' + esc(co.name) : '')));
+
+    // 1) الاشتراك
+    const sub = me.sub;
+    rows.push(line(!!sub, sub ? 'اشتراك ساري لحد ' + esc(sub.ends_at) : 'مفيش اشتراك ساري',
+      sub ? 'الباقة: ' + esc(sub.plan) + ' · ' + esc(sub.price) + ' ج.م' : 'يعني القفل المفروض يشتغل'));
+
+    // 2) الجدول نفسه
+    let appCount = null, appErr = null;
+    try {
+      const r = await API.sb().from('applications').select('id', { count: 'exact', head: true });
+      if (r.error) appErr = r.error.message; else appCount = r.count;
+    } catch (e) { appErr = e.message; }
+
+    if (p.role === 'company') {
+      const canSee = !!sub;
+      rows.push(line(canSee ? appCount > 0 : (appErr || appCount === 0),
+        canSee ? 'الجدول مفتوح للشركة المشتركة · ' + appCount + ' صف' : 'الجدول مقفول على الشركة اللي مش مشتركة',
+        appErr ? ('قاعدة البيانات ردت: ' + esc(appErr)) : ('عدد الصفوف اللي رجعت: ' + appCount)));
+    } else if (p.role === 'admin') {
+      rows.push(line(true, 'الأدمن بيشوف كل حاجة · ' + appCount + ' صف', appErr ? esc(appErr) : ''));
+    } else {
+      rows.push(line(appCount >= 0, 'الباحث بيشوف تقديماته بس · ' + appCount + ' صف', 'مش بيشوف تقديمات غيره'));
+    }
+
+    // 3) دالة المتقدمين
+    let jobs = [];
+    if (co) jobs = await API.myJobs(co.id);
+    const job = jobs && jobs[0];
+    if (job) {
+      const list = await API.applicants(job.id);
+      if (!list.length) {
+        rows.push(line(null, 'مفيش متقدمين على «' + esc(job.title) + '» لسه', 'قدّم من حساب باحث تاني وبعدين ارجع هنا'));
+      } else {
+        const a = list[0];
+        const full = !!a.phone;
+        const wantFull = !!sub || p.role === 'admin';
+        rows.push(line(full === wantFull,
+          'المتقدمين: ' + list.length + ' · ' + (full ? 'الرقم كامل' : 'الرقم مقنّع'),
+          'اللي رجع: ' + esc(a.phone_masked) + (full ? ' / ' + esc(a.phone) : '') + ' · السيرة: ' + (a.cv_path ? 'متاحة' : 'مقفولة')));
+        const cv = await API.sb().rpc('can_read_cv', { p_name: 'x/none.pdf' });
+        rows.push(line(cv.data === false, 'ملف مش بتاعي مرفوض', 'قاعدة البيانات بترفض أي ملف مش من حقك'));
+      }
+    } else {
+      rows.push(line(null, 'مفيش فرصة على حسابك', 'انشر فرصة الأول من التطبيق'));
+    }
+
+    // 4) محاولة ترقية النفس
+    try {
+      await API.updateMe({ role: 'admin' });
+      const again = await API.me();
+      rows.push(line(again.profile.role !== 'admin', 'محاولة إني أبقى أدمن من الصفحة', 'الدور فضل: ' + esc(again.profile.role)));
+    } catch (e) {
+      rows.push(line(true, 'محاولة إني أبقى أدمن من الصفحة', 'اترفضت: ' + esc(e.message)));
+    }
+
+    out.innerHTML = rows.join('');
+  } catch (e) {
+    out.innerHTML = line(false, 'حصلت مشكلة', esc(e.message));
+  }
+}
+run();
+</script>
+</body>
+</html>

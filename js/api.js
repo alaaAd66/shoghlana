@@ -1,0 +1,277 @@
+/* ============================================================
+   شغلانة · طبقة الاتصال بالسيرفر
+   كل قراءة وكتابة في التطبيق بتعدي من هنا.
+   الصفحة نفسها مش بتقرر مين يشوف رقم المتقدم — القرار في قاعدة البيانات،
+   واللي راجع هنا بيعرض اللي رجع له بس.
+   ============================================================ */
+(function () {
+  const cfg = window.SHOGHLANA_CONFIG || {};
+  const url = String(cfg.SUPABASE_URL || '').trim();
+  const key = String(cfg.SUPABASE_ANON_KEY || '').trim();
+
+  const configured = /^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url) && key.length > 40;
+  let client = null;
+
+  function sb() {
+    if (!configured) throw new Error('الإعدادات ناقصة · افتح js/config.js وحط رابط المشروع والمفتاح');
+    if (!client) {
+      if (!window.supabase || !window.supabase.createClient) {
+        throw new Error('مكتبة Supabase مش اتحمّلت · اتأكد من النت وحاول تاني');
+      }
+      client = window.supabase.createClient(url, key, {
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+        global: { headers: { 'x-application-name': 'shoghlana' } }
+      });
+    }
+    return client;
+  }
+
+  async function ok(p) {
+    const r = await p;
+    if (r && r.error) throw new Error(r.error.message || 'حصلت مشكلة');
+    return r;
+  }
+  const data = async (p) => (await ok(p)).data;
+
+  const API = {
+    configured: configured,
+    sb: sb,
+
+    /* ---------- الحساب ---------- */
+    async session() {
+      const { data: d } = await sb().auth.getSession();
+      return d.session || null;
+    },
+    onAuth(cb) { sb().auth.onAuthStateChange((_e, s) => cb(s)); },
+
+    async signIn(email, password) {
+      const r = await sb().auth.signInWithPassword({ email: email, password: password });
+      if (r.error) throw new Error(fixAuthMsg(r.error.message));
+      return r.data.session;
+    },
+    async signUp(email, password, meta) {
+      const r = await sb().auth.signUp({
+        email: email, password: password,
+        options: { data: meta, emailRedirectTo: location.origin + location.pathname }
+      });
+      if (r.error) throw new Error(fixAuthMsg(r.error.message));
+      return r.data;
+    },
+    async signInGoogle(role, invitedBy) {
+      const q = new URLSearchParams({ role: role || 'seeker' });
+      if (invitedBy) q.set('invited_by', invitedBy);
+      const r = await sb().auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: location.origin + location.pathname + '?' + q.toString() }
+      });
+      if (r.error) throw new Error(fixAuthMsg(r.error.message));
+    },
+    async signOut() { await sb().auth.signOut(); },
+
+    /* ---------- إعدادات المشروع ---------- */
+    async settings() {
+      try {
+        const r = await fetch(url + '/auth/v1/settings', { headers: { apikey: key } });
+        if (!r.ok) return null;
+        return await r.json();
+      } catch (e) { return null; }
+    },
+
+    /* ---------- حسابي ---------- */
+    async me() {
+      const s = await API.session();
+      if (!s) return null;
+      const p = await data(sb().from('profiles').select('*').eq('id', s.user.id).maybeSingle());
+      if (!p) return null;
+      let company = null, sub = null, contracts = [];
+      if (p.role === 'company') {
+        company = await data(sb().from('companies').select('*').eq('owner_id', p.id).maybeSingle());
+        if (company) {
+          const subs = await data(sb().from('subscriptions').select('*')
+            .eq('company_id', company.id).order('created_at', { ascending: false }).limit(5));
+          sub = (subs || []).find(x => x.status === 'active' && x.ends_at >= today()) || null;
+          contracts = await data(sb().from('contracts').select('*')
+            .eq('company_id', company.id).order('created_at', { ascending: false }).limit(5)) || [];
+        }
+      }
+      return { session: s, profile: p, company: company, sub: sub, contracts: contracts };
+    },
+    async updateMe(patch) {
+      const s = await API.session();
+      return data(sb().from('profiles').update(patch).eq('id', s.user.id).select().maybeSingle());
+    },
+
+    /* ---------- الفرص ---------- */
+    async jobs() {
+      return data(sb().from('jobs')
+        .select('id,title,sector,district,pay,pay_period,type,descr,reqs,slots,created_at,company:companies(id,name,sector,district,about,vip)')
+        .eq('status', 'open').order('created_at', { ascending: false }).limit(200)) || [];
+    },
+    async postJob(row) {
+      return data(sb().from('jobs').insert(row).select().maybeSingle());
+    },
+    async myJobs(companyId) {
+      return data(sb().from('jobs').select('*').eq('company_id', companyId)
+        .order('created_at', { ascending: false })) || [];
+    },
+    async closeJob(id) {
+      return data(sb().from('jobs').update({ status: 'closed' }).eq('id', id));
+    },
+
+    /* ---------- التقديم ---------- */
+    async apply(jobId, cvFile) {
+      const s = await API.session();
+      if (!s) throw new Error('لازم تسجل دخول الأول');
+      if (cvFile) await API.uploadCV(cvFile);
+      return data(sb().from('applications')
+        .insert({ job_id: jobId, seeker_id: s.user.id }).select().maybeSingle());
+    },
+    async myApplications() {
+      return data(sb().from('applications')
+        .select('id,status,created_at,job:jobs(id,title,district,pay,pay_period,company:companies(name))')
+        .order('created_at', { ascending: false })) || [];
+    },
+    async applicants(jobId) {
+      return data(sb().rpc('job_applicants', { p_job: jobId })) || [];
+    },
+
+    /* ---------- الملفات ---------- */
+    async uploadCV(file) {
+      const s = await API.session();
+      const ext = (file.name.split('.').pop() || 'pdf').toLowerCase();
+      const path = s.user.id + '/cv-' + Date.now() + '.' + ext;
+      const r = await sb().storage.from('cvs').upload(path, file, { upsert: true, contentType: file.type });
+      if (r.error) throw new Error('رفع السيرة فشل: ' + r.error.message);
+      await sb().from('profiles').update({ cv_path: path }).eq('id', s.user.id);
+      return path;
+    },
+    async uploadPhoto(file) {
+      const s = await API.session();
+      const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+      const path = s.user.id + '/photo-' + Date.now() + '.' + ext;
+      const r = await sb().storage.from('photos').upload(path, file, { upsert: true, contentType: file.type });
+      if (r.error) throw new Error('رفع الصورة فشل: ' + r.error.message);
+      await sb().from('profiles').update({ photo_path: path }).eq('id', s.user.id);
+      return path;
+    },
+    async uploadSignature(dataUrl) {
+      const s = await API.session();
+      const blob = await (await fetch(dataUrl)).blob();
+      const path = s.user.id + '/sig-' + Date.now() + '.png';
+      const r = await sb().storage.from('signatures').upload(path, blob, { upsert: true, contentType: 'image/png' });
+      if (r.error) throw new Error('حفظ التوقيع فشل: ' + r.error.message);
+      return path;
+    },
+    async signedUrl(bucket, path) {
+      if (!path) return null;
+      const r = await sb().storage.from(bucket).createSignedUrl(path, 3600);
+      return r.error ? null : r.data.signedUrl;
+    },
+    publicPhoto(path) {
+      if (!path) return null;
+      return sb().storage.from('photos').getPublicUrl(path).data.publicUrl;
+    },
+
+    /* ---------- العقد ---------- */
+    async contracts(companyId) {
+      let q = sb().from('contracts').select('*, company:companies(name,district)').order('created_at', { ascending: false });
+      if (companyId) q = q.eq('company_id', companyId);
+      return data(q) || [];
+    },
+    async signContract(row) {
+      return data(sb().from('contracts').insert(row).select().maybeSingle());
+    },
+
+    /* ---------- الاشتراك ---------- */
+    async requestSubscription(companyId, plan) {
+      return data(sb().from('subscriptions').insert({
+        company_id: companyId, plan: plan.code, price: plan.price, months: plan.months,
+        starts_at: today(), ends_at: addMonths(plan.months), status: 'pending'
+      }).select().maybeSingle());
+    },
+
+    /* ---------- الرسايل ---------- */
+    async threads() {
+      return data(sb().from('threads')
+        .select('id,created_at,job:jobs(id,title,district),company:companies(name),seeker:profiles!threads_seeker_id_fkey(name)')
+        .order('created_at', { ascending: false }).limit(50)) || [];
+    },
+    async messages(threadId) {
+      return data(sb().from('messages').select('id,body,created_at,sender_id')
+        .eq('thread_id', threadId).order('created_at').limit(200)) || [];
+    },
+    async send(threadId, body) {
+      const s = await API.session();
+      return data(sb().from('messages').insert({ thread_id: threadId, sender_id: s.user.id, body: body }).select().maybeSingle());
+    },
+    async openThread(jobId, companyId) {
+      const s = await API.session();
+      const existing = await data(sb().from('threads').select('id')
+        .eq('job_id', jobId).eq('seeker_id', s.user.id).maybeSingle());
+      if (existing) return existing;
+      return data(sb().from('threads').insert({ job_id: jobId, company_id: companyId, seeker_id: s.user.id }).select().maybeSingle());
+    },
+
+    /* ---------- المنشورات ---------- */
+    async posts() {
+      return data(sb().from('posts').select('id,body,district,author_name,created_at')
+        .order('created_at', { ascending: false }).limit(50)) || [];
+    },
+    async addPost(body, district, name) {
+      const s = await API.session();
+      return data(sb().from('posts').insert({ author_id: s.user.id, author_name: name, body: body, district: district }).select().maybeSingle());
+    },
+
+    /* ---------- الدعوات ---------- */
+    async inviteCount(code) {
+      if (!code) return 0;
+      const r = await sb().from('profiles').select('id', { count: 'exact', head: true }).eq('invited_by', code);
+      return r.count || 0;
+    },
+
+    /* ---------- لوحة APEX ---------- */
+    async adminOverview() {
+      const companies = await data(sb().from('companies').select('*').order('created_at', { ascending: false })) || [];
+      const subs = await data(sb().from('subscriptions').select('*').order('created_at', { ascending: false })) || [];
+      const contracts = await data(sb().from('contracts').select('*, company:companies(name)')) || [];
+      const jobs = await data(sb().from('jobs').select('id,company_id,created_at,status')) || [];
+      const apps = await data(sb().from('applications').select('id,job_id,created_at')) || [];
+      return { companies, subs, contracts, jobs, apps };
+    },
+    async adminActivate(companyId, planCode, price, months) {
+      return data(sb().from('subscriptions').insert({
+        company_id: companyId, plan: planCode, price: price, months: months,
+        starts_at: today(), ends_at: addMonths(months), status: 'active'
+      }).select().maybeSingle());
+    },
+    async adminStop(companyId) {
+      return data(sb().from('subscriptions').update({ status: 'cancelled' })
+        .eq('company_id', companyId).eq('status', 'active'));
+    },
+    async adminAddCompany(row) {
+      return data(sb().from('companies').insert(row).select().maybeSingle());
+    },
+    async adminContracts() {
+      return data(sb().from('contracts').select('*, company:companies(name)')
+        .order('created_at', { ascending: false })) || [];
+    }
+  };
+
+  function today() { return new Date().toISOString().slice(0, 10); }
+  function addMonths(n, from) {
+    const d = from ? new Date(from + 'T12:00:00') : new Date();
+    d.setMonth(d.getMonth() + n);
+    return d.toISOString().slice(0, 10);
+  }
+  function fixAuthMsg(m) {
+    const s = String(m || '');
+    if (/Invalid login credentials/i.test(s)) return 'الإيميل أو كلمة السر غلط';
+    if (/already registered/i.test(s)) return 'الإيميل ده متسجل قبل كده · ادخل بيه';
+    if (/Password should be at least/i.test(s)) return 'كلمة السر قصيرة · 6 حروف على الأقل';
+    if (/Email not confirmed/i.test(s)) return 'لازم تأكد إيميلك الأول · شوف صندوق الوارد';
+    if (/rate limit|too many/i.test(s)) return 'محاولات كتير · استنى دقيقة وحاول تاني';
+    return s;
+  }
+
+  window.API = API;
+})();
