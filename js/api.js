@@ -130,7 +130,8 @@
       const term = String(opts.q || '').trim();
       if (term) {
         const like = '%' + term + '%';
-        let ors = 'title.ilike.' + like + ',sector.ilike.' + like + ',district.ilike.' + like;
+        let ors = 'title.ilike.' + like + ',sector.ilike.' + like + ',district.ilike.' + like +
+          ',governorate.ilike.' + like + ',descr.ilike.' + like + ',type.ilike.' + like;
         const cos = await data(sb().from('companies').select('id').ilike('name', like).limit(40));
         (cos || []).forEach(c => { ors += ',company_id.eq.' + c.id; });
         q = q.or(ors);

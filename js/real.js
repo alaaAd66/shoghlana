@@ -388,32 +388,53 @@ async function afterAuth() {
 async function realJoin(role) {
   const me = SH.me;
   if (!me) { toast('سجل دخول الأول'); return; }
-  const d = state.draftDistrict;
-  if (!d) { toast('اختار المنطقة الأول'); openLocSheet('form'); return; }
+  /* المحافظة كفاية — المدينة اختياري */
+  const d = state.draftDistrict || null;
+  const gov = state.draftGov || null;
+  if (!d && !gov) { toast('اختار محافظتك الأول'); openLocSheet('form'); return; }
+  const where = d ? SHOGHLANA_AREAS.label(d, gov) : gov;
+
+  if (role === 'client') {
+    const ph = String((document.getElementById('j-phone') || {}).value || '').replace(/[^0-9]/g, '');
+    if (ph.length < 10) { toast('رقم الموبايل مطلوب'); return; }
+    const want = String((document.getElementById('j-want') || {}).value || '').trim();
+    if (!want) { toast('اكتب محتاج حد يعمل إيه'); return; }
+    await API.updateMe({
+      role: 'seeker', intent: 'client', phone: ph, district: d, governorate: gov,
+      headline: want
+    });
+    state.area = d || gov; state.sort = 'الأقرب';
+    await afterAuth();
+    location.hash = '#/posts'; render();
+    toast('جاهز · اكتب تفاصيل طلبك وانشره');
+    return;
+  }
 
   if (role === 'seeker') {
     const ph = String((document.getElementById('j-phone') || {}).value || '').replace(/[^0-9]/g, '');
     if (ph.length < 10) { toast('رقم الموبايل مطلوب'); return; }
+    const wantIn = document.getElementById('j-want');
     const wantEl = document.querySelector('[data-pick="want"].on');
+    const headline = String((wantIn && wantIn.value) || '').trim() || (wantEl && wantEl.textContent) || 'باحث عن شغل';
     await API.updateMe({
-      role: 'seeker', phone: ph, district: d,
-      headline: (wantEl && wantEl.textContent) || 'باحث عن شغل'
+      role: 'seeker', intent: 'seeker', phone: ph, district: d, governorate: gov,
+      headline: headline
     });
-    state.area = d; state.sort = 'الأقرب';
+    state.area = d || gov; state.sort = 'الأقرب';
     await afterAuth();
     location.hash = '#/board'; render();
-    toast('حسابك جاهز · ' + d);
+    toast('حسابك جاهز · ' + where);
     return;
   }
 
   const co = (document.getElementById('c-name') || {}).value || '';
   if (!co.trim()) { toast('اكتب اسم الشركة'); return; }
-  await API.updateMe({ role: 'company', district: d });
+  await API.updateMe({ role: 'company', intent: 'company', district: d, governorate: gov });
   const exists = (SH.me && SH.me.company) || null;
   if (!exists) {
     try {
       await API.sb().from('companies').insert({
-        owner_id: SH.me.profile.id, name: co.trim(), district: d, phone: SH.me.profile.phone
+        owner_id: SH.me.profile.id, name: co.trim(), district: d, governorate: gov, phone: SH.me.profile.phone
       });
     } catch (e) { toast('مشكلة في إنشاء الشركة: ' + e.message); return; }
   }
