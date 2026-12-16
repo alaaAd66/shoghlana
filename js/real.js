@@ -706,7 +706,17 @@ async function boot() {
 
 /* ---------------- اعتراض الأحداث ---------------- */
 document.addEventListener('click', function (e) {
-  const el = e.target.closest('[data-apply],[data-post],[data-join],[data-adm-set],[data-adm-off],[data-addco],[data-inv-demo],[data-toseeker],[data-cv],[data-ct-accept],[data-adm-appr],[data-adm-login],[data-morejobs]');
+  const el = e.target.closest('[data-apply],[data-post],[data-join],[data-adm-set],[data-adm-off],[data-addco],[data-inv-demo],[data-toseeker],[data-cv],[data-ct-accept],[data-adm-appr],[data-adm-login],[data-morejobs],[data-send],[data-openchat]');
+  if (el && el.hasAttribute('data-openchat')) {
+    e.preventDefault(); e.stopPropagation();
+    openChatForJob(el.getAttribute('data-openchat'));
+    return;
+  }
+  if (el && el.hasAttribute('data-send')) {
+    e.preventDefault(); e.stopPropagation();
+    sendMessageReal();
+    return;
+  }
   if (el && el.hasAttribute('data-adm-login')) { e.preventDefault(); e.stopPropagation(); toast('لوحة الأدمن بتفتح بحساب أدمن بس'); return; }
   if (el && el.hasAttribute('data-morejobs')) {
     e.preventDefault(); e.stopPropagation();
