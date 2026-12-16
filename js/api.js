@@ -90,13 +90,18 @@
     async me() {
       const s = await API.session();
       if (!s) return null;
-      const p = await data(sb().from('profiles').select('*').eq('id', s.user.id).maybeSingle());
+      /* البروفايل والشركة مالهمش علاقة ببعض في القراءة — بنجيبهم مع بعض */
+      const first = await Promise.all([
+        data(sb().from('profiles').select('*').eq('id', s.user.id).maybeSingle()),
+        data(sb().from('companies').select('*').eq('owner_id', s.user.id).maybeSingle()).catch(function () { return null; })
+      ]);
+      const p = first[0];
       if (!p) return null;
       let company = null, sub = null, contracts = [];
       /* المطوّر (admin) ممكن يكون مالك شركة من companies.owner_id ·
          لازم الشركة تتحمّل له عشان فورم النشر يفتح */
       if (p.role === 'company' || p.role === 'admin') {
-        company = await data(sb().from('companies').select('*').eq('owner_id', p.id).maybeSingle());
+        company = first[1] || null;
         if (company) {
           /* الاشتراك والعقود مش محتاجين بعض — بنجيبهم مع بعض بدل واحد ورا التاني */
           const both = await Promise.all([

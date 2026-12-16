@@ -132,7 +132,17 @@ async function loadMoreJobs() {
 }
 
 
+/* تحميل واحد بس في نفس الوقت، ومش بنعيده لو لسه حاصل قبل ٤ ثواني */
+let _loadAllP = null, _loadAllAt = 0;
 async function loadAll(opts) {
+  const force = !!(opts && opts.force);
+  if (_loadAllP) return _loadAllP;
+  if (!force && (Date.now() - _loadAllAt) < 4000) return;
+  _loadAllP = _loadAllInner(opts).then(function (v) { _loadAllAt = Date.now(); _loadAllP = null; return v; },
+                                         function (e) { _loadAllP = null; throw e; });
+  return _loadAllP;
+}
+async function _loadAllInner(opts) {
   const me = await API.me();
   SH.me = me;
   if (!me) { state.user = null; return; }
@@ -389,7 +399,7 @@ async function signOut() {
 }
 
 async function afterAuth() {
-  await loadAll();
+  await loadAll({ force: true });
   if (!state.user) return;
   // لو جاي من جوجل ومحتاج يكمل بياناته
   if (!state.user.district) {
