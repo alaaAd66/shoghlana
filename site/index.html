@@ -206,8 +206,7 @@
       </div>
       <div class="cta contact-cta">
         <a class="btn" id="wa-btn" href="https://wa.me/201019133093" target="_blank" rel="noopener">كلّمنا على واتساب</a>
-        <a class="btn ghost" id="gmail-btn" href="https://mail.google.com/mail/?view=cm&fs=1&to=alaaadelsaad88@gmail.com&su=%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%B9%D9%86%20%D8%B4%D8%BA%D9%84%D8%A7%D9%86%D8%A9" target="_blank" rel="noopener">اكتب إيميل على جيميل</a>
-        <a class="mailto-alt" id="mail-btn" href="mailto:alaaadelsaad88@gmail.com?subject=%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%B9%D9%86%20%D8%B4%D8%BA%D9%84%D8%A7%D9%86%D8%A9">عندك برنامج إيميل على جهازك؟ افتحه من هنا</a>
+        <a class="btn ghost" id="mail-btn" href="mailto:alaaadelsaad88@gmail.com?subject=%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%B9%D9%86%20%D8%B4%D8%BA%D9%84%D8%A7%D9%86%D8%A9" data-gmail="https://mail.google.com/mail/?view=cm&fs=1&to=alaaadelsaad88@gmail.com&su=%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%B9%D9%86%20%D8%B4%D8%BA%D9%84%D8%A7%D9%86%D8%A9">ابعت إيميل</a>
       </div>
     </div>
   </div>
@@ -287,6 +286,26 @@
     entries.forEach(function(e){ if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
   }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
   Array.prototype.forEach.call(els, function(el){ io.observe(el); });
+})();
+</script>
+<script>
+/* زرار الإيميل: mailto الأول، ولو مفيش برنامج إيميل على الجهاز بيفتح جيميل ويب */
+(function(){
+  var btn = document.getElementById('mail-btn');
+  if (!btn) return;
+  var gmail = btn.getAttribute('data-gmail');
+  if (!gmail) return;
+  btn.addEventListener('click', function(){
+    var cancelled = false;
+    var t = setTimeout(function(){
+      if (!cancelled && !document.hidden && document.hasFocus()) {
+        window.open(gmail, '_blank', 'noopener');
+      }
+    }, 1000);
+    function cancel(){ cancelled = true; clearTimeout(t); }
+    window.addEventListener('blur', cancel, { once: true });
+    document.addEventListener('visibilitychange', function(){ if (document.hidden) cancel(); }, { once: true });
+  });
 })();
 </script>
 </body>
