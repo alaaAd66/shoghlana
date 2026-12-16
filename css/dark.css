@@ -313,3 +313,16 @@ html.dark .rolechosen .rcl{color:var(--ink2)}
 
 /* ===== أول شاشة في الدارك: شريط «مجاني بالكامل» كان أبيض على غامق ===== */
 html.dark .wfree{background:rgba(52,168,83,.14);border-color:rgba(52,168,83,.34);color:#7FE0A6}
+
+/* ===== صفحة الفرصة في الدارك: الوصف والمطلوب كانوا أسود على غامق ===== */
+html.dark .block p{color:rgba(246,242,239,.88)}
+html.dark .block h3{color:var(--ink)}
+html.dark .req{color:rgba(246,242,239,.92)}
+html.dark .req svg{color:#7FE0A6}
+html.dark .reqempty{color:rgba(246,242,239,.7)}
+html.dark .bizline{color:var(--ink2)}
+html.dark .herostats b{color:var(--ink)}
+html.dark .herostats span{color:var(--ink2)}
+html.dark .fact b{color:var(--ink)}
+html.dark .fact .fl, html.dark .fact .fu{color:var(--ink2)}
+html.dark .bizcard .bs{color:var(--ink2)}
