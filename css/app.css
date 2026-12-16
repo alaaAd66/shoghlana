@@ -1174,9 +1174,9 @@ body.pulling,body.pulling *{-webkit-user-select:none;user-select:none}
 .viewrow .vwt{font-size:10.5px;color:var(--ink3)}
 
 /* ===== شارة الحساب و VIP (بيد الأدمن) ===== */
-.abadge{display:inline-flex;align-items:center;gap:3px;margin-inline-start:6px;padding:2px 7px;border-radius:999px;
-  font-size:10.5px;font-weight:800;color:#7a4a00;background:linear-gradient(135deg,#ffe6b8,#ffd08a);
-  border:1px solid #f0bf72;vertical-align:middle}
+.abadge{display:inline-flex!important;align-items:center;gap:3px;margin-inline-start:6px;padding:2px 7px;border-radius:999px;
+  width:auto;max-width:max-content;font-size:10.5px;font-weight:800;color:#7a4a00;
+  background:linear-gradient(135deg,#ffe6b8,#ffd08a);border:1px solid #f0bf72;vertical-align:middle}
 .abadge.sm{font-size:9.5px;padding:1px 6px;margin-inline-start:4px}
 .vippill{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:999px;font-size:10px;
   font-weight:800;color:#fff;background:linear-gradient(135deg,#ff8a3d,#e2580f);vertical-align:middle}
