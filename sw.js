@@ -1,7 +1,8 @@
 /* شغلانة · service worker
    بيخزن هيكل التطبيق عشان يفتح من غير نت.
    أي طلب على Supabase (دومين تاني) بيعدي زي ما هو — مفيش تخزين لبيانات المستخدمين. */
-const VER = 'shoghlana-v3';
+const VER = 'shoghlana-v4';   // كل نشر بيغيّر الرقم ده، فالنسخة الجديدة بتاخد مكان القديمة على طول
+const BUILD = '2026-12-16T07:10';
 const SHELL = [
   './',
   './index.html',
@@ -23,6 +24,9 @@ const SHELL = [
   './assets/icon-maskable-512.png',
   './assets/apple-touch-icon.png'
 ];
+
+// النسخة الجديدة بتاخد المكان على طول، من غير ما نستنى كل التابات تتقفل
+self.addEventListener('message', e => { if (e.data === 'skip-waiting') self.skipWaiting(); });
 
 self.addEventListener('install', e => {
   e.waitUntil(
@@ -57,7 +61,22 @@ self.addEventListener('fetch', e => {
     return;
   }
 
-  // ملفات: المخزّن الأول، وبعدين نت
+  // الكود والستايل: نت الأول عشان أي نشر جديد يوصل على طول، والمخزّن شبكة أمان لو النت قطع
+  const isCode = /\.(js|css|webmanifest)$/.test(url.pathname);
+  if (isCode) {
+    e.respondWith(
+      fetch(req).then(r => {
+        if (r && r.ok) {
+          const copy = r.clone();
+          caches.open(VER).then(c => c.put(req, copy)).catch(() => {});
+        }
+        return r;
+      }).catch(() => caches.match(req))
+    );
+    return;
+  }
+
+  // صور وباقي الملفات: المخزّن الأول، وبعدين نت
   e.respondWith(
     caches.match(req).then(hit => hit || fetch(req).then(r => {
       if (r && r.ok && r.type === 'basic') {

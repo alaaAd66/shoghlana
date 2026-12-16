@@ -645,7 +645,14 @@ function scrProfile(key, mode){
 }
 
 function scrPosts(){
-  const cards = state.posts.map(p=>{
+  const cards = state.posts.map(p0=>{
+    // المنشورات الحقيقية جاية من الداتابيز بحقول مختلفة — بنوحّدها هنا بدل ما تطلع undefined
+    const p = Object.assign({}, p0);
+    if (!p.x) p.x = p0.body || '';
+    if (p.replies == null) p.replies = p0.comments || 0;
+    if (p.src == null) p.src = '';
+    if (p.type == null) p.type = '';
+    if (p.pay == null) p.pay = '';
     const who = p.key ? avatar(p.key,'sm') : initialAvatar(p.who,'sm');
     return '<article class="card post" data-post="'+esc(p.id||'')+'" data-author="'+esc(p.author_id||'')+'">'+
       '<div class="ph">'+who+
@@ -654,7 +661,7 @@ function scrPosts(){
         (p.type?'<span class="ptype '+(p.type==='عرض شغلانة صغيرة'?'job':'')+'">'+esc(p.type)+'</span>':'')+'</div>'+
       '<p class="ptext">'+esc(p.x)+'</p>'+
       '<div class="pf">'+(distLabel(p)?'<span class="meta">'+ic('pin',13)+esc(distLabel(p))+'</span>':'')+
-        '<span class="src">'+esc(p.src)+'</span>'+
+        (p.src?'<span class="src">'+esc(p.src)+'</span>':'')+
         (p.pay?'<span class="money" style="gap:3px"><b style="font-size:13px">'+esc(p.pay)+'</b></span>':'')+
         '<span class="grow"></span>'+
         '<button class="reply" data-toast="اتفتح شات مع '+esc(p.who)+'">'+ic('chat',13)+p.replies+' ردود</button></div>'+
