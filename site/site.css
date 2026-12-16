@@ -365,3 +365,5 @@ h2 + .sub{margin-top:12px;max-width:56ch}
 @media(max-width:860px){ .hero-apex h1{font-size:clamp(28px,7.4vw,38px)} }
 
 @media(max-width:520px){ .hero-apex h1{font-size:clamp(21px,5.9vw,26px);letter-spacing:-.6px} }
+
+@media(max-width:860px){ .hero-apex h1{font-size:clamp(26px,7vw,34px)} .hero-apex h1 br{display:none} .hero-apex h1{text-wrap:balance} }
