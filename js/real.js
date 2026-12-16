@@ -21,6 +21,8 @@ var SH = {
 try {
   JOBS.length = 0; POSTS.length = 0; THREADS.length = 0;
   APPLICANTS.length = 0; state.jobs = []; state.applied = {};
+  state.posts = POSTS;
+  CERTS.length = 0; GIGS.length = 0; SAVED.length = 0;
   Object.keys(COMPANIES).forEach(function (k) { delete COMPANIES[k]; });
   Object.keys(MSGS).forEach(function (k) { delete MSGS[k]; });
   Object.keys(PEOPLE).forEach(function (k) { delete PEOPLE[k]; });
@@ -91,7 +93,7 @@ async function loadAll() {
     COMPANIES[key] = {
       id: c.id, n: c.name || 'شركة', cat: c.sector || j.sector || '',
       area: c.district || j.district || '', about: c.about || '',
-      rate: '4.6', reviews: 0, vip: !!c.vip
+      rate: null, reviews: 0, vip: !!c.vip
     };
     if (c.vip) VIP_COS[key] = true;
     JOBS.push({
@@ -100,20 +102,21 @@ async function loadAll() {
       pay: j.pay ? String(j.pay) : '', pay2: '',
       unit: 'ج.م / ' + (j.pay_period === 'يومي' ? 'يوم' : j.pay_period === 'بالحصة' ? 'حصة' : 'شهر'),
       period: j.pay_period || 'شهري', mode: j.type || 'دوام كامل',
-      posted: relTime(j.created_at), apps: 0, rate: '4.6', reviews: 0,
-      shift: j.type === 'ورديات' ? 'ورديات' : '8 ساعات', start: 'بكرة',
-      desc: j.descr || '', reqs: j.reqs || [], slots: j.slots || 1
+      posted: relTime(j.created_at), apps: null, rate: null, reviews: 0,
+      shift: j.type === 'ورديات' ? 'ورديات' : '', start: '',
+      desc: j.descr || '', reqs: j.reqs || [], slots: j.slots || 1,
+      created_at: j.created_at
     });
   });
   state.jobs = JOBS.slice();
   state.sort = state.area ? 'الأقرب' : state.sort;
 
-  // بروفايلي كشخص (p1)
+  // بروفايلي كشخص (p1) — كل حاجة من قاعدة البيانات، واللي لسه مش متسجل بيفضل فاضي
   PEOPLE.p1 = {
-    name: p.name, age: 26, head: p.headline || 'باحث عن شغل',
-    area: (p.district || 'القاهرة') + '، القاهرة', rating: '5.0', reviews: 0,
+    name: p.name || '', age: null, head: p.headline || '',
+    area: p.district || '', rating: null, reviews: 0,
     skills: p.skills || [], exp: [],
-    stats: [['0', 'تقديم'], ['0', 'ردود'], ['0', 'شغل خلص']],
+    stats: [],
     link: siteBase() + '/#/person/' + (p.invite_code || ''), phone: p.phone || '', tone: 0,
     photo: p.photo_path || null
   };
@@ -132,6 +135,7 @@ async function loadAll() {
     apps.forEach(a => { if (a.job) state.applied[a.job.id] = true; });
     SH.myApps = apps;
   } catch (e) { SH.myApps = []; }
+  if (PEOPLE.p1) PEOPLE.p1.stats = [[String((SH.myApps || []).length), 'تقديم']];
 
   // لوحة الأدمن
   state.adminOk = (p.role === 'admin');
@@ -163,7 +167,7 @@ async function loadAll() {
 /* شغل النهاردة في البروتوتيب كان بيانات عرض. في الحقيقي بييجي من الفرص اللي
    الشركات نشرتها النهاردة، ولو مفيش مفيش. */
 function todayGigs() {
-  return (SH.jobs || []).filter(function (j) {
+  return JOBS.filter(function (j) {
     return (j.created_at || '').slice(0, 10) === todayISO();
   });
 }
@@ -361,6 +365,16 @@ async function realJoin(role) {
 }
 
 /* ---------------- الأوفررايدز: الكتابة ---------------- */
+async function publishPostReal(body, type) {
+  const u = state.user || {};
+  try {
+    await API.addPost(body, u.district || null, u.name || '');
+    await loadAll();
+    closeSheet(); render();
+    toast('المنشور اتنشر');
+  } catch (e) { toast(e.message); }
+}
+
 async function applyToJob(jobId) {
   if (!state.user) { location.hash = '#/welcome'; render(); return; }
   try {

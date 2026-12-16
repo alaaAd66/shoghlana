@@ -454,7 +454,7 @@ function scrBoard(id){
   if (state.todayOnly) {
     const gs = todayGigs();
     html += '<div class="sec"><h3>متاح النهاردة</h3><span class="link">'+(gs.length?gs.length+' فرصة':'مفيش')+'</span></div>';
-    html += gs.length ? gs.map(gigWide).join('') : emptyToday();
+    html += gs.length ? gs.map(jobCard).join('') : emptyToday();
   } else if (!list.length) {
     html += '<div class="card" style="padding:26px 18px;text-align:center;margin-top:14px">'+
       '<div class="tile" style="margin:0 auto 12px">'+ic('search',20)+'</div>'+
@@ -489,9 +489,9 @@ function jobCard(j){
     '<div class="jmeta">'+
       '<span class="tag">'+esc(j.mode)+'</span>'+
       '<span class="meta">'+ic('clock',14)+esc(j.posted)+'</span>'+
-      '<span class="meta">'+ic('user',14)+j.apps+' متقدم</span></div>'+
+      (j.apps==null?'':'<span class="meta">'+ic('user',14)+j.apps+' متقدم</span>')+'</div>'+
     '<div class="jpay"><div class="money"><b>'+esc(j.pay)+(j.pay2?' – '+esc(j.pay2):'')+'</b><span>'+esc(j.unit)+'</span></div>'+
-      '<div class="rate">'+starFill(12)+esc(j.rate)+'</div></div></a>';
+      ((Number(j.reviews)>0&&j.rate)?'<div class="rate">'+starFill(12)+esc(j.rate)+'</div>':'')+'</div></a>';
 }
 
 function scrJob(id){
@@ -505,19 +505,21 @@ function scrJob(id){
           '<div style="flex:1;min-width:0">'+
             '<h1 class="h1 sm">'+esc(j.t)+'</h1>'+
             '<p class="bizline">'+esc(j.b)+' · '+esc(j.cat)+'</p></div></div>'+
-        '<div class="rate-row">'+stars(j.rate,12)+'<b>'+esc(j.rate)+'</b><span>('+j.reviews+' تقييم)</span>'+
-          '<span class="tag" style="margin-inline-start:auto">'+esc(j.mode)+'</span></div>'+
+        ((Number(j.reviews)>0&&j.rate)
+          ? '<div class="rate-row">'+stars(j.rate,12)+'<b>'+esc(j.rate)+'</b><span>('+j.reviews+' تقييم)</span>'+
+            '<span class="tag" style="margin-inline-start:auto">'+esc(j.mode)+'</span></div>'
+          : '<div class="rate-row"><span class="tag">'+esc(j.mode)+'</span></div>')+
         '<div class="herostats">'+
-          '<div><b>'+j.apps+'</b><span>متقدم</span></div>'+
+          (j.apps==null?'':'<div><b>'+j.apps+'</b><span>متقدم</span></div>')+
           '<div><b>'+esc(j.posted)+'</b><span>وقت النشر</span></div>'+
           '<div><b>'+esc(j.area)+'</b><span>المنطقة</span></div>'+
         '</div>'+
       '</section>'+
       '<div class="facts">'+
         '<div class="card fact"><span class="fl">'+ic('money',13)+'الأجر</span><b>'+esc(j.pay)+(j.pay2?' – '+esc(j.pay2):'')+' <span class="fu">'+esc(j.unit)+'</span></b></div>'+
-        '<div class="card fact"><span class="fl">'+ic('clock',13)+'الدوام</span><b>'+esc(j.shift)+'</b></div>'+
+        (j.shift?'<div class="card fact"><span class="fl">'+ic('clock',13)+'الدوام</span><b>'+esc(j.shift)+'</b></div>':'')+
         '<div class="card fact"><span class="fl">'+ic('pin',13)+'المنطقة</span><b>'+esc(j.area)+'</b><span class="fu">'+esc(nearLabel(j))+'</span></div>'+
-        '<div class="card fact"><span class="fl">'+ic('trend',13)+'البدء</span><b>'+esc(j.start)+'</b></div>'+
+        (j.start?'<div class="card fact"><span class="fl">'+ic('trend',13)+'البدء</span><b>'+esc(j.start)+'</b></div>':'')+
       '</div>'+
       '<section class="card block"><h3>عن الفرصة</h3><p>'+esc(j.desc)+'</p></section>'+
       '<section class="card block"><h3>المطلوب</h3><div class="reqs">'+reqs+'</div></section>'+
@@ -535,17 +537,22 @@ function scrJob(id){
 }
 
 function scrProfile(key, mode){
-  const p = PEOPLE[key] || ME;
+  const p = PEOPLE[key];
   const mine = mode !== 'viewer';
-  const stats = (p.stats||[]).map(s=>'<div class="stat"><b>'+s[0]+'</b><span>'+s[1]+'</span></div>').join('');
-  const exp = p.exp.map(e=>'<div class="exp"><div class="tile sm">'+ic('brief',17)+'</div>'+
+  if (!p) {
+    return topbar(mine ? 'حسابي' : 'بروفايل المتقدم', {back:!mine})+
+      '<div class="scroll"><div class="card" style="padding:26px;text-align:center;margin-top:14px">'+
+      '<div style="font-size:14px;font-weight:700">البروفايل مش موجود</div>'+
+      '<p style="font-size:12px;color:var(--ink2);margin-top:6px;line-height:1.9">البروفايلات بتتفتح من تقديمات الشركات، مش من لينك مباشر.</p></div></div>';
+  }
+  const muted = function(t){ return '<p style="font-size:12px;color:var(--ink2);margin:0;line-height:1.9">'+t+'</p>'; };
+  const age = p.age ? p.age : null;
+  const rating = (Number(p.reviews) > 0 && p.rating) ? p.rating : null;
+  const certs = certsOf(key);
+  const stats = (p.stats||[]).map(s=>'<div class="stat"><b>'+esc(s[0])+'</b><span>'+esc(s[1])+'</span></div>').join('');
+  const exp = (p.exp||[]).map(e=>'<div class="exp"><div class="tile sm">'+ic('brief',17)+'</div>'+
     '<div class="grow"><b>'+esc(e.r)+' · '+esc(e.b)+'</b><div class="es">'+esc(e.s)+'</div>'+
     '<div class="ed">'+esc(e.d)+'</div></div></div>').join('');
-  const revs = [
-    {n:'سارة م.', r:5, x:'أحمد دقيق في الكاش وبيتعامل مع الناس بهدوء. اشتغل معانا 6 شهور ومفيش يوم اتأخر.'},
-    {n:'محمود ع.', r:4, x:'شغل مرتب وسريع، ومحتاج بس يظبط مواعيد التقفيل.'}
-  ].map(v=>'<div class="review"><div class="rh"><b>'+v.n+'</b>'+stars(v.r,11)+'</div>'+
-    '<p>'+v.x+'</p></div>').join('');
 
   const head = mine
     ? topbar('حسابي', {big:true, action:'gear', sub:'بروفايلك ظاهر للشركات اللي بتشوف تقديماتك'})
@@ -562,14 +569,16 @@ function scrProfile(key, mode){
     '<div class="scroll'+(mine?'':' hasdock')+'">'+
       '<section class="card phead">'+
         '<div class="prow">'+avatar(key,'lg')+
-          '<div class="grow"><div class="pname">'+esc(p.name)+(isVipPerson(key)?vipBadge():'')+'</div>'+
-            '<div class="head">'+esc(p.head)+'</div>'+
-            '<div class="head" style="margin-top:3px;color:var(--ink3)">'+esc(p.area)+' · '+p.age+' سنة</div></div>'+
+          '<div class="grow"><div class="pname">'+esc(p.name||'من غير اسم')+(isVipPerson(key)?vipBadge():'')+'</div>'+
+            (p.head?'<div class="head">'+esc(p.head)+'</div>':'')+
+            '<div class="head" style="margin-top:3px;color:var(--ink3)">'+(p.area?esc(p.area):'المنطقة مش متسجلة')+(age?' · '+age+' سنة':'')+'</div></div>'+
         '</div>'+
-        '<div style="display:flex;align-items:center;gap:7px;margin-top:13px">'+
-          '<b style="font-size:20px;font-weight:700">'+esc(p.rating)+'</b>'+stars(p.rating,13)+
-          '<span style="font-size:11.5px;color:var(--ink2)">'+p.reviews+' تقييم من شركات</span></div>'+
-        '<div class="stats">'+stats+'</div>'+
+        (rating
+          ? '<div style="display:flex;align-items:center;gap:7px;margin-top:13px">'+
+              '<b style="font-size:20px;font-weight:700">'+esc(rating)+'</b>'+stars(rating,13)+
+              '<span style="font-size:11.5px;color:var(--ink2)">'+p.reviews+' تقييم من شركات</span></div>'
+          : '<div style="margin-top:13px;font-size:11.5px;color:var(--ink2)">لسه مفيش تقييمات من شركات</div>')+
+        (stats?'<div class="stats">'+stats+'</div>':'')+
         (mine ? '' : '<div class="contactbox">'+
           '<div class="cbhead">'+ic('user',14)+'<span>بيانات التواصل</span>'+
           (isSub()?'<b class="cbok">مفتوح · مشترك</b>':'<b class="cblock">'+ic('lock',11)+'مقفول</b>')+'</div>'+
@@ -579,14 +588,17 @@ function scrProfile(key, mode){
           '<button class="mini" data-toast="اتنسخ رابط بروفايلك">'+ic('copy',14)+'نسخ</button></div>' : '')+
       '</section>'+
       (mine ? vipStrip() : '')+
-      '<section class="card block"><h3>المهارات</h3><div class="chips">'+
-        p.skills.map(s=>'<span class="chip">'+esc(s)+'</span>').join('')+'</div></section>'+
-      '<section class="card block"><h3>الخبرة</h3>'+exp+'</section>'+
-      '<section class="card block"><h3>صور من شغلي</h3>'+
-        '<div class="photos">'+PHOTOS.map(photoTile).join('')+'</div></section>'+
-      '<section class="card block"><h3>شهادات الخبرة</h3>'+certsOf(key).slice(0,2).map(certRow).join('')+
-        '<a class="cvmore" href="#/certs/'+key+'">شوف الـ'+certsOf(key).length+' شهادات كلهم</a></section>'+
-      '<section class="card block"><h3>التقييمات</h3>'+revs+'</section>'+
+      '<section class="card block"><h3>المهارات</h3>'+
+        ((p.skills||[]).length
+          ? '<div class="chips">'+p.skills.map(s=>'<span class="chip">'+esc(s)+'</span>').join('')+'</div>'
+          : muted('لسه مضفتش مهارات · دي أول حاجة الشركة بتدور عليها'))+'</section>'+
+      '<section class="card block"><h3>الخبرة</h3>'+(exp||muted('لسه مضفتش خبرة'))+'</section>'+
+      '<section class="card block"><h3>صور من شغلي</h3>'+muted('لسه مفيش صور على حسابك')+'</section>'+
+      '<section class="card block"><h3>شهادات الخبرة</h3>'+
+        (certs.length
+          ? certs.slice(0,2).map(certRow).join('')+'<a class="cvmore" href="#/certs/'+key+'">شوف الـ'+certs.length+' شهادات كلهم</a>'
+          : muted('لسه مفيش شهادات · بتتنزلك لما شغل يخلص والشركة تأكده'))+'</section>'+
+      '<section class="card block"><h3>التقييمات</h3>'+muted('لسه مفيش تقييمات من شركات')+'</section>'+
       (mine ? '<div class="card" style="margin-top:10px;padding:4px 0">'+
         '<div class="row" style="cursor:default">'+'<div class="tile sm">'+ic('user',17)+'</div>'+
         '<div class="grow"><b>حساب باحث عن شغل</b><div class="rs">مفيش نشر فرص على حسابك · تقديم بس</div></div>'+
@@ -595,7 +607,7 @@ function scrProfile(key, mode){
         '<div class="grow"><b>سيرتك الذاتية</b><div class="rs">جاهزة من بياناتك · نزّلها PDF</div></div>'+
         '<span class="chev">'+ic('chevL',17)+'</span></a>'+
         '<a class="row" href="#/certs"><div class="tile sm">'+ic('star',17)+'</div>'+
-        '<div class="grow"><b>شهادات الخبرة</b><div class="rs">'+certsOf('p1').length+' شهادات موثّقة من شغلانة</div></div>'+
+        '<div class="grow"><b>شهادات الخبرة</b><div class="rs">'+(certs.length?certs.length+' شهادات موثّقة من شغلانة':'لسه مفيش شهادات')+'</div></div>'+
         '<span class="chev">'+ic('chevL',17)+'</span></a>'+
         '<a class="row" href="#/vip"><div class="tile sm">'+ic('star',17)+'</div>'+
         '<div class="grow"><b>كارت VIP</b><div class="rs">'+
@@ -605,7 +617,7 @@ function scrProfile(key, mode){
         '<div class="grow"><b>ادعي أصحابك</b><div class="rs">'+invCount()+' من '+VIP_TARGET+' · '+(invLeft()?'فاضل '+invLeft():'كملت')+'</div></div>'+
         '<span class="chev">'+ic('chevL',17)+'</span></a>'+
         '<a class="row" href="#/searches">'+'<div class="tile sm">'+ic('bell',17)+'</div>'+
-        '<div class="grow"><b>تنبيهات البحث</b><div class="rs">3 عمليات بحث محفوظة</div></div>'+
+        '<div class="grow"><b>تنبيهات البحث</b><div class="rs">لسه مفيش عمليات بحث محفوظة</div></div>'+
         '<span class="chev">'+ic('chevL',17)+'</span></a>'+
         '<a class="row" href="#/support">'+'<div class="tile sm">'+ic('help',17)+'</div>'+
         '<div class="grow"><b>الدعم والمساعدة</b><div class="rs">واتساب، إيميل، وأسئلة متكررة</div></div>'+
@@ -639,7 +651,7 @@ function scrPosts(){
       '<div class="ph">'+who+
         '<div class="grow"><div class="pn">'+esc(p.who)+'</div>'+
           '<div class="pt">'+esc(p.area)+' · '+esc(p.time)+'</div></div>'+
-        '<span class="ptype '+(p.type==='عرض شغلانة صغيرة'?'job':'')+'">'+esc(p.type)+'</span></div>'+
+        (p.type?'<span class="ptype '+(p.type==='عرض شغلانة صغيرة'?'job':'')+'">'+esc(p.type)+'</span>':'')+'</div>'+
       '<p class="ptext">'+esc(p.x)+'</p>'+
       '<div class="pf">'+(distLabel(p)?'<span class="meta">'+ic('pin',13)+esc(distLabel(p))+'</span>':'')+
         '<span class="src">'+esc(p.src)+'</span>'+
@@ -831,13 +843,14 @@ function scrSearches(){
     '<div class="scroll">'+
       '<div class="input" style="display:flex;align-items:center;gap:9px;color:var(--ink3);margin-top:2px">'+
         ic('search',17)+'<span style="font-size:13px">دوّر على شغل، محل، أو مهارة</span></div>'+
-      '<div class="sec"><h3>محفوظ</h3><span class="link">3</span></div>'+rows+
-      '<div class="sec"><h3>الأكثر بحثًا في القاهرة</h3></div>'+
-      '<div class="chips">'+['كاشير','مندوب مبيعات','باريستا','سائق توصيل','مصمم','سباك','أمين مخزن']
-        .map(s=>'<span class="chip">'+s+'</span>').join('')+'</div>'+
+      (SAVED.length
+        ? '<div class="sec"><h3>محفوظ</h3><span class="link">'+SAVED.length+'</span></div>'+rows
+        : '<div class="card" style="padding:26px;text-align:center;margin-top:14px">'+
+            '<div class="tile" style="margin:0 auto 12px">'+ic('search',20)+'</div>'+
+            '<b style="font-size:14px">لسه مفيش عمليات بحث محفوظة</b>'+
+            '<p style="margin-top:6px;font-size:12px;color:var(--ink2);line-height:1.9">حفظ البحث والتنبيهات لسه مش متاحين في النسخة دي. تقدر تدوّر على الفرص من تاب الفرص.</p></div>')+
     '</div>';
 }
-
 
 /* ================= auth + onboarding ================= */
 const GGL='<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.5 2.4 30.1 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.2 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-2.8-.4-4.1H24v8.5h12.5c-.3 2.1-1.6 5.2-4.6 7.3l7.6 5.9c4.4-4.1 6.6-10.1 6.6-17.6z"/><path fill="#FBBC05" d="M10.4 28.7a14.6 14.6 0 0 1 0-9.4l-7.8-6.1a24 24 0 0 0 0 21.6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2 1.4-4.7 2.4-8.3 2.4-6.4 0-11.7-3.7-13.6-8.9l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/></svg>';
@@ -1089,9 +1102,9 @@ function scrCompanyMe(){
     '<div class="scroll">'+
       '<section class="card phead">'+
         '<div class="prow"><div class="tile lg">'+ic('cup',24)+'</div>'+
-          '<div class="grow"><div class="pname">'+esc(u.company||'كافيه الواحة')+(isVipUser()?vipBadge():'')+'</div>'+
-            '<div class="head">'+esc(u.district||'مدينة نصر')+' · حساب شركة</div>'+
-            '<div class="head" style="margin-top:3px;color:var(--ink3);direction:ltr;text-align:right">'+esc(u.email2||'oasis.cafe@gmail.com')+'</div></div></div>'+
+          '<div class="grow"><div class="pname">'+esc(u.company||'من غير اسم')+(isVipUser()?vipBadge():'')+'</div>'+
+            '<div class="head">'+esc(u.district||'المنطقة مش متسجلة')+' · حساب شركة</div>'+
+            (u.email?'<div class="head" style="margin-top:3px;color:var(--ink3);direction:ltr;text-align:right">'+esc(u.email)+'</div>':'')+'</div></div>'+
         (approved
           ? '<div class="statusrow" style="background:rgba(16,16,20,.05);border-color:rgba(16,16,20,.10);color:var(--ink2)">'+ic('check',15,2.4)+'<b>الحساب متأكد</b><span>النشر مفتوح</span></div>'
           : '<div class="statusrow">'+ic('lock',15)+'<b>قيد المراجعة</b><span>النشر مقفول لحد ما نوافق</span></div>')+
@@ -1112,7 +1125,7 @@ function scrCompanyMe(){
           (approved?'<span class="chev">'+ic('chevL',17)+'</span>':'<span class="tag">مقفول</span>')+'</a>'+
 
         '<a class="row" href="#/applicants"><div class="tile sm">'+ic('user',17)+'</div>'+
-          '<div class="grow"><b>المتقدمين</b><div class="rs">4 متقدمين على كاشير</div></div>'+
+          '<div class="grow"><b>المتقدمين</b><div class="rs">شوف المتقدمين على فرصك</div></div>'+
           '<span class="chev">'+ic('chevL',17)+'</span></a>'+
         (function(){
           const r = ctOf(u.company || 'كافيه الواحة');
@@ -1193,8 +1206,8 @@ function scrCompany(key){
           '<p class="bizline">'+esc(c.cat)+' · '+esc(c.area)+'</p></div></div>'+
       '<div class="costats">'+
         '<div><b>'+jobs.length+'</b><span>وظيفة مفتوحة</span></div>'+
-        '<div><b>'+esc(c.rate)+'</b><span>'+c.reviews+' تقييم</span></div>'+
-        '<div><b>'+esc(c.since)+'</b><span>على شغلانة من</span></div>'+
+        (Number(c.reviews)>0&&c.rate?'<div><b>'+esc(c.rate)+'</b><span>'+c.reviews+' تقييم</span></div>':'')+
+        (c.since?'<div><b>'+esc(c.since)+'</b><span>على شغلانة من</span></div>':'')+
       '</div>'+
       (c.about?'<p class="coabout">'+esc(c.about)+'</p>':'')+
     '</section>'+
@@ -1229,7 +1242,7 @@ function render(){
   else if (name==='posts') html = scrPosts();
   else if (name==='locate') html = scrBoard();
   else if (name==='me') html = (state.user && state.user.role==='company') ? scrCompanyMe() : scrProfile('p1','me');
-  else if (name==='person') html = scrProfile(id||'p1','viewer');
+  else if (name==='person') html = scrProfile(((state.user && id && id === state.user.invite_code) ? 'p1' : (id||'p1')),'viewer');
   else if (name==='company') html = scrCompany(id);
   else if (name==='biz') html = (state.user && state.user.role==='company') ? scrBizPost() : scrProfile('p1','me');
   else if (name==='applicants') html = scrApplicants();
@@ -1569,9 +1582,7 @@ document.addEventListener('click', e => {
     const v = (ta && ta.value || '').trim();
     if (!v) { toast('اكتب المنشور الأول'); return; }
     const picked = document.querySelector('#sheet [data-pick="ptype"].on');
-    state.posts.unshift({id:'n', who:'أحمد سمير', key:'p1', type:picked?picked.textContent:'بيدور على شغل',
-      x:v, area:state.area||'كل القاهرة', zone:state.area||null, time:'من دلوقتي', pay:'', replies:0});
-    closeSheet(); render(); toast('المنشور اتنشر · ظاهر في القاهرة'); return;
+    publishPostReal(v, picked?picked.textContent:''); return;
   }
   if (el.dataset.apply) {
     state.applied[el.dataset.apply] = true; render();
@@ -1707,8 +1718,8 @@ function arCount(n, one, two, few, many){
 }
 function certOwnerName(c){
   const who = (c && c.who) || 'p1';
-  const p = PEOPLE[who] || ME;
-  if (who === 'p1' && state.user && state.user.role === 'seeker' && state.user.name) return state.user.name;
+  const p = PEOPLE[who] || {name:'—'};
+  if (who === 'p1' && state.user && state.user.name) return state.user.name;
   return p.name;
 }
 
@@ -1755,68 +1766,48 @@ function todayStrip(){
 }
 
 function scrGig(id){
-  state.gigApplied = state.gigApplied || {};
-  const g = GIGS.find(x=>x.id===id) || GIGS[0];
-  const done = !!state.gigApplied[g.id];
-  const reqs = g.reqs.map(r=>'<div class="req"><i>'+ic('check',13,2.4)+'</i>'+esc(r)+'</div>').join('');
-  return topbar('شغلانة النهاردة', {back:true, action:'share'})+
-  '<div class="scroll hasdock">'+
-    '<section class="gighero">'+
-      '<div class="gtop"><span class="gbadge lg">النهاردة</span>'+
-        '<span class="ghneed">مطلوب '+g.need+' أفراد</span></div>'+
-      '<h1 class="gh1">'+esc(g.t)+'</h1>'+
-      '<p class="ghb">'+esc(g.biz)+' · '+esc(g.zone)+'</p>'+
-      '<div class="ghpay"><b>'+g.pay+'</b><i>ج.م</i><span>للوردية · كاش آخر اليوم</span></div>'+
-      '<div class="ghgrid">'+
-        '<div class="ghcell">'+ic('clock',16)+'<b>'+esc(g.start)+'</b><span>البداية</span></div>'+
-        '<div class="ghcell">'+ic('trend',16)+'<b>'+esc(g.dur)+'</b><span>المدة</span></div>'+
-        '<div class="ghcell">'+ic('user',16)+'<b>'+g.need+' أفراد</b><span>العدد</span></div>'+
-      '</div>'+
-    '</section>'+
-    '<section class="card block"><h3>الشغل إيه؟</h3><p class="gx">'+esc(g.x)+'</p></section>'+
-    '<section class="card block"><h3>قبل ما تروح</h3>'+reqs+'</section>'+
-    '<section class="card block"><h3>مين اللي بيدفع</h3>'+
-      '<div class="row" style="cursor:default;padding:4px 0">'+
-        '<div class="tile sm">'+ic(g.icon||'brief',17)+'</div>'+
-        '<div class="grow"><b>'+esc(g.biz)+'</b>'+
-        '<div class="rs">'+esc(g.zone)+' · الدفع كاش في آخر الوردية</div></div>'+
-        '<span class="rate">'+starFill(12)+'4.7</span></div></section>'+
-  '</div>'+
-  '<div class="dock"><button class="btn'+(done?' done':'')+'" data-gig="'+g.id+'">'+
-    (done?'اتقدّمت · مستني رد':'قدّم النهاردة')+'</button>'+
-    '<div class="docknote">'+(done?'الشركة عندها رقمك وهتكلّمك':'التقديم بياخد ثانية · الشركة بتشوف بروفايلك ورقمك بس')+'</div></div>';
+  if (state.jobs && state.jobs.some(function(j){ return j.id === id; })) return scrJob(id);
+  return topbar('شغلانة النهاردة', {back:true})+
+    '<div class="scroll"><div class="card" style="padding:26px;text-align:center;margin-top:14px">'+
+    '<div style="font-size:14px;font-weight:700">الشغلانة مش موجودة</div>'+
+    '<p style="font-size:12px;color:var(--ink2);margin-top:6px">يمكن تكون اتقفلت أو اتشالت. شوف الفرص المتاحة من تاب الفرص.</p></div></div>';
 }
 
 /* ---------- السيرة الذاتية ---------- */
-const PERSON_MAIL = {p1:'ahmed.samir@gmail.com', p2:'mahmoud.ab@gmail.com',
-                     p3:'sara.i@gmail.com', p4:'youssef.h@gmail.com'};
+const PERSON_MAIL = {};
 function cvPhone(){
   const u = state.user || {};
-  return u.phone ? String(u.phone) : '01098765432';
+  return u.phone ? String(u.phone) : '';
 }
 function cvMail(){
   const u = state.user || {};
-  return u.email || u.mail || 'ahmed.samir@gmail.com';
+  return u.email || u.mail || '';
 }
 function scrCV(key){
   const k = key || 'p1';
-  const p = PEOPLE[k] || ME;
+  const p = PEOPLE[k];
   const companyView = !!(state.user && state.user.role === 'company');
   const open = companyView ? isSub() : true;
+  if (!p) {
+    return topbar(companyView ? 'سيرة المتقدم' : 'سيرتك الذاتية', {back:true})+
+      '<div class="scroll"><div class="card" style="padding:26px;text-align:center;margin-top:14px">'+
+      '<div style="font-size:14px;font-weight:700">مفيش سيرة على الحساب ده</div>'+
+      '<p style="font-size:12px;color:var(--ink2);margin-top:6px">السيرة بتتعمل لوحدها من بيانات البروفايل.</p></div></div>';
+  }
   if (companyView && !open) {
     return subGate('ملف المتقدم', 'ملف المتقدم متاح للمشتركين',
       '<div class="gwho">'+avatar(k,'sm')+'<div><b>'+esc(p.name)+'</b>'+
       '<span>'+esc(p.head)+' · '+esc(String(p.area).split('،')[0])+'</span></div></div>');
   }
   const ph = personPhone(k);
-  const mail = PERSON_MAIL[k] || 'ahmed.samir@gmail.com';
-  const share = 'سيرة ' + p.name + ' — ' + p.head + '، ' + String(p.area).split('،')[0] +
+  const mail = (k === 'p1') ? cvMail() : '';
+  const share = 'سيرة ' + p.name + (p.head?' — '+p.head:'') + (p.area?'، '+String(p.area).split('،')[0]:'') +
     '. شوفها على شغلانة: ' + p.link;
-  const exp = p.exp.map(e=>'<div class="cvexp"><b>'+esc(e.r)+' · '+esc(e.b)+'</b>'+
+  const exp = (p.exp||[]).map(e=>'<div class="cvexp"><b>'+esc(e.r)+' · '+esc(e.b)+'</b>'+
     '<span>'+esc(e.d)+'</span><i>'+esc(e.s)+'</i></div>').join('');
-  const phoneCell = open
+  const phoneCell = !ph ? '<b>مش متسجل</b>' : (open
     ? '<b dir="ltr">'+esc(ph)+'</b>'
-    : '<b dir="ltr" class="cvlocked">'+esc(maskPhone(ph))+' '+ic('lock',10)+'</b>';
+    : '<b dir="ltr" class="cvlocked">'+esc(maskPhone(ph))+' '+ic('lock',10)+'</b>');
   const note = companyView
     ? '<div class="cvnote">'+ic(open?'check':'lock',13,2.4)+
       '<span>'+(open ? 'السيرة كاملة لأن اشتراك الشركة شغال.'
@@ -1825,7 +1816,7 @@ function scrCV(key){
       '<span>السيرة دي بتتعمل لوحدها من بيانات بروفايلك. عدّل بياناتك من حسابي وهيبتدي يتحدّث هنا.</span></div>';
   const dock = companyView
     ? '<div class="dock"><button class="btn ghost" data-print>نزّل PDF</button>'+
-      (open
+      (open && ph
         ? '<a class="btn" href="https://wa.me/2'+digitsOf(ph)+'" target="_blank" rel="noopener" data-reveal>واتساب للمتقدم</a>'
         : '<button class="btn" data-sub>افتح رقم المتقدم</button>')+'</div>'
     : '<div class="dock"><button class="btn ghost" data-print>نزّل PDF</button>'+
@@ -1836,21 +1827,26 @@ function scrCV(key){
     note+
     '<div class="cvpaper">'+
       '<div class="cvhead"><img src="'+LOGO+'" alt="شغلانة">'+(isVipPerson(k)?'<span class="cvseal">VIP</span>':'')+
-        '<div class="cvt"><b>'+esc(p.name)+'</b><span>'+esc(p.head)+'</span></div></div>'+
+        '<div class="cvt"><b>'+esc(p.name)+'</b>'+(p.head?'<span>'+esc(p.head)+'</span>':'')+'</div></div>'+
       '<div class="cvmeta">'+
-        '<div><span>المنطقة</span><b>'+esc(p.area)+'</b></div>'+
+        '<div><span>المنطقة</span><b>'+(p.area?esc(p.area):'مش متسجلة')+'</b></div>'+
         '<div><span>الموبايل</span>'+phoneCell+'</div>'+
-        '<div><span>الإيميل</span><b dir="ltr" class="small">'+esc(mail)+'</b></div>'+
-        '<div><span>السن</span><b>'+p.age+' سنة</b></div>'+
+        (mail?'<div><span>الإيميل</span><b dir="ltr" class="small">'+esc(mail)+'</b></div>':'')+
+        (p.age?'<div><span>السن</span><b>'+p.age+' سنة</b></div>':'')+
       '</div>'+
-      '<div class="cvsec"><h4>بدور على</h4><p>'+esc(p.head)+'</p></div>'+
-      '<div class="cvsec"><h4>الخبرة</h4>'+exp+'</div>'+
-      '<div class="cvsec"><h4>المهارات</h4><div class="cvchips">'+
-        p.skills.map(s=>'<span>'+esc(s)+'</span>').join('')+'</div></div>'+
-      '<div class="cvsec"><h4>التقييم</h4><div class="cvrate">'+stars(p.rating,13)+
-        '<b>'+esc(p.rating)+'</b><span>'+p.reviews+' تقييم من شركات</span></div></div>'+
-      '<div class="cvsec"><h4>شهادات الخبرة</h4><div class="cvrate">'+ic('star',13)+
-        '<b>'+certsOf(k).length+' شهادات</b><span>موثّقة من شغلانة</span></div></div>'+
+      '<div class="cvsec"><h4>بدور على</h4><p>'+(p.head?esc(p.head):'لسه مش متسجل')+'</p></div>'+
+      '<div class="cvsec"><h4>الخبرة</h4>'+(exp||'<p style="font-size:12px;color:var(--ink2);margin:0">لسه مفيش خبرة متسجلة</p>')+'</div>'+
+      '<div class="cvsec"><h4>المهارات</h4>'+((p.skills||[]).length
+        ? '<div class="cvchips">'+p.skills.map(s=>'<span>'+esc(s)+'</span>').join('')+'</div>'
+        : '<p style="font-size:12px;color:var(--ink2);margin:0">لسه مفيش مهارات متسجلة</p>')+'</div>'+
+      ((Number(p.reviews)>0&&p.rating)
+        ? '<div class="cvsec"><h4>التقييم</h4><div class="cvrate">'+stars(p.rating,13)+
+          '<b>'+esc(p.rating)+'</b><span>'+p.reviews+' تقييم من شركات</span></div></div>'
+        : '')+
+      (certsOf(k).length
+        ? '<div class="cvsec"><h4>شهادات الخبرة</h4><div class="cvrate">'+ic('star',13)+
+          '<b>'+certsOf(k).length+' شهادات</b><span>موثّقة من شغلانة</span></div></div>'
+        : '')+
       '<div class="cvfoot"><span>اتعملت بشغلانة</span><i></i><span class="mk"><img src="'+APEX_A+'" alt="">من APEX SYSTEMS</span></div>'+
     '</div>'+
   '</div>'+
@@ -1873,13 +1869,14 @@ function scrCerts(key){
   const bizCount = new Set(list.map(c=>c.biz)).size;
   return topbar('شهادات الخبرة', {back:true, action:'share'})+
   '<div class="scroll">'+
-    '<section class="card certsum">'+
+    (list.length ? '<section class="card certsum">'+
       '<div class="csumtop"><div class="seal lg">'+ic('star',22)+'</div>'+
         '<div class="grow"><b>'+arCount(list.length,'شهادة واحدة موثّقة','شهادتين موثّقتين','شهادات موثّقة','شهادة موثّقة')+'</b>'+
         '<span>لـ '+esc(who)+' · من '+arCount(bizCount,'شركة واحدة','شركتين','شركات','شركة')+'</span></div></div>'+
       '<p>كل شهادة بتتأكد من شغلانة إن الشغل خلص فعلاً وإن الشركة قيّمتك. أي شركة بتفتحها بتعرف إنها حقيقية من الكود اللي عليها.</p>'+
-    '</section>'+
-    list.map(certRow).join('')+
+    '</section>' : '')+
+    (list.length ? list.map(certRow).join('')
+      : '<div class="card" style="padding:22px;text-align:center;font-size:12.5px;color:var(--ink2);margin-top:10px;line-height:1.9">لسه مفيش شهادات خبرة على الحساب</div>')+
     '<section class="card block" style="margin-top:12px"><h3>إزاي بتاخد شهادة؟</h3>'+
       '<div class="howto"><b>1</b><span>بتقدّم على شغلانة وتتفق مع الشركة.</span></div>'+
       '<div class="howto"><b>2</b><span>لما الشغل يخلص، الشركة بتأكد إنك خلّصته.</span></div>'+
@@ -1888,7 +1885,13 @@ function scrCerts(key){
   '</div>';
 }
 function scrCert(id){
-  const c = allCerts().find(x=>x.id===id) || CERTS[0];
+  const c = allCerts().find(x=>x.id===id);
+  if (!c) {
+    return topbar('الشهادة', {back:true})+
+      '<div class="scroll"><div class="card" style="padding:26px;text-align:center;margin-top:14px">'+
+      '<div style="font-size:14px;font-weight:700">الشهادة مش موجودة</div>'+
+      '<p style="font-size:12px;color:var(--ink2);margin-top:6px">الكود اللي في اللينك مش متسجل عندنا.</p></div></div>';
+  }
   return topbar('الشهادة', {back:true, action:'share'})+
   '<div class="scroll hasdock">'+
     '<div class="certdoc">'+
@@ -2047,6 +2050,9 @@ function setSub(plan, method){
 /* ---- the phone line used on applicant cards and the applicant profile ---- */
 function phoneLine(key, wide){
   const ph = personPhone(key), d = digitsOf(ph), open = isSub();
+  if (!ph) {
+    return '<div class="phoneline'+(wide?' wide':'')+'"><span class="ph">الرقم مش متسجل</span></div>';
+  }
   if (open) {
     return '<div class="phoneline on'+(wide?' wide':'')+'">'+
       '<span class="ph" dir="ltr">'+ph+'</span>'+
@@ -3011,7 +3017,7 @@ function vipLink(){ return 'shoghlana.link/i/' + vipCode(); }
 function vipCardNo(){ return vipCode() + ' · 26'; }
 function vipHolder(){
   const u = state.user || {};
-  return myRole()==='company' ? (u.company || 'كافيه الواحة') : (u.name || 'أحمد سمير');
+  return myRole()==='company' ? (u.company || 'شركة') : (u.name || '—');
 }
 function vipSubline(){
   const u = state.user || {};
