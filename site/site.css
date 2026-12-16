@@ -357,3 +357,9 @@ h2 + .sub{margin-top:12px;max-width:56ch}
 }
 
 .pv-body{padding-bottom:34px}
+
+/* هيرو APEX: عنوان في سطرين */
+.hero-apex h1{font-size:clamp(27px,3.5vw,47px);letter-spacing:-1.4px;line-height:1.12}
+.hero-apex .wrap{grid-template-columns:1.05fr .95fr;gap:34px}
+.hero-apex .lede{max-width:38ch}
+@media(max-width:860px){ .hero-apex h1{font-size:clamp(28px,7.4vw,38px)} }
