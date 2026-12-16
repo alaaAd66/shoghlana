@@ -115,6 +115,9 @@ async function loadJobs() {
   page.rows.forEach(addJobRow);
   SH.totalJobs = page.total;
   SH.jobsLoaded = true;
+  /* البحث نفسه اتعمل على السيرفر (عنوان/شركة/وصف/نوع) — البورد مش بيجيب الوصف
+     مع القايمة الخفيفة، فمش نفلتر بكلمة البحث تاني محليًا ونضيّع نتايج صح */
+  SH.searchActive = !!String(state.q||'').trim();
   state.jobs = JOBS.slice();
   return page;
 }
