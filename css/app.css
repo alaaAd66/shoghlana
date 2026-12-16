@@ -1148,3 +1148,15 @@ body.pulling,body.pulling *{-webkit-user-select:none;user-select:none}
   background:rgba(255,75,18,.08);border:1px solid rgba(255,75,18,.22);
 }
 .nall{font:inherit;font-size:12px;font-weight:600;color:var(--ink2);background:none;border:0;padding:0;cursor:pointer}
+
+/* ================= زرار نشر وظيفة على البورد ================= */
+.pubfab{
+  position:fixed;left:14px;bottom:calc(86px + env(safe-area-inset-bottom,0px));
+  z-index:40;display:flex;align-items:center;gap:7px;
+  padding:12px 16px;border-radius:16px;text-decoration:none;
+  background:var(--accent);color:#14100E;font-family:inherit;font-size:13.5px;font-weight:800;
+  box-shadow:0 16px 30px -14px rgba(255,75,18,.75),inset 0 1px 0 rgba(255,255,255,.35);
+  transition:transform .15s ease;
+}
+.pubfab:active{transform:scale(.97)}
+.pubfab svg{flex:none}

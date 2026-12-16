@@ -196,3 +196,64 @@ html.dark .updbar{background:#2A2A31;color:#fff}
 html.dark .demochip{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.14);color:rgba(255,255,255,.72)}
 html.dark .demoline{background:rgba(255,107,56,.12);border-color:rgba(255,107,56,.28);color:rgba(255,255,255,.72)}
 html.dark .demoline b{color:#fff}
+
+/* ============================================================
+   0.9.26 · تباين الوضع الليلي: خلفيات فاتحة كانت بتخلي الكلام مايتقريش
+   ============================================================ */
+
+/* شاشة التحميل */
+html.dark #boot .b{color:#F6F2EF}
+html.dark #boot p{color:rgba(246,242,239,.6)}
+
+/* الشرائح اللي كانت بتفضل بخلفية فاتحة في الفلاتر */
+html.dark .filters .pill.on,
+html.dark .filters .chip.on{background:var(--accent);border-color:var(--accent);color:#14100E}
+html.dark .pill.todaypill.on{color:#14100E}
+
+/* إحصائيات البروفايل */
+html.dark .stat{background:rgba(255,255,255,.06);border-color:var(--line);box-shadow:none}
+html.dark .stat b{color:var(--ink)}
+html.dark .stat span{color:var(--ink3)}
+
+/* لينك البروفايل وزرار النسخ */
+html.dark .linkrow{background:rgba(255,255,255,.05);border-color:var(--line)}
+html.dark .linkrow .mini{background:rgba(255,255,255,.1);border-color:var(--line);color:var(--ink)}
+
+/* بحث المحافظات جوه الشيت */
+html.dark .zsearch{background:rgba(255,255,255,.06);border-color:var(--line);color:var(--ink3)}
+html.dark .zsearch input{color:var(--ink)}
+html.dark .zsearch input::placeholder{color:rgba(246,242,239,.4)}
+
+/* المنشورات */
+html.dark .pcompose{background:rgba(255,255,255,.06);border-color:var(--line);color:var(--ink2)}
+html.dark .post .reply{background:rgba(255,255,255,.07);border-color:var(--line);color:var(--ink)}
+
+/* الأزرار والعروض اللي كانت بيضاء */
+html.dark .btn.done{background:rgba(255,255,255,.08);color:var(--ink);border-color:var(--line);box-shadow:none}
+html.dark .offerbar{background:linear-gradient(150deg,rgba(255,75,18,.16),rgba(255,255,255,.05));border-color:rgba(255,75,18,.3)}
+html.dark .offerbar .obt b{color:var(--ink)}
+html.dark .offerbar .obt span{color:var(--ink2)}
+html.dark .offerbar .chev{color:var(--ink3)}
+html.dark .statusrow{background:rgba(255,75,18,.14);border-color:rgba(255,75,18,.3);color:#FF9B72}
+html.dark .statusrow b{color:#FFB79A}
+html.dark .statusrow span{color:var(--ink2)}
+html.dark .freebar{background:rgba(31,157,85,.14);border-color:rgba(31,157,85,.3);color:#5FD79B}
+html.dark .iconbtn.solid,html.dark .iconbtn.solid *{color:#12100F}
+html.dark .pubfab{color:#14100E}
+
+/* ورق المستندات (السيرة، الشهادة، العقد) بيفضل أبيض — والنص جواه أسود */
+html.dark .cvpaper,
+html.dark .certdoc,
+html.dark .ctdoc{
+  --ink:#101014;
+  --ink2:rgba(10,10,11,.68);
+  --ink3:rgba(10,10,11,.45);
+  --hair:rgba(10,10,11,.12);
+  --stroke:rgba(10,10,11,.12);
+  --line:rgba(10,10,11,.12);
+  color:#101014;
+}
+html.dark .cvpaper .cvchips span{background:#F4F4F2;color:rgba(10,10,11,.75)}
+html.dark .cttick i{background:#fff;border-color:rgba(16,16,20,.22)}
+html.dark .ctpad{background:#fff;border-color:rgba(16,16,20,.28)}
+html.dark .ctsigmini{background:#fff;border-color:rgba(16,16,20,.1)}
