@@ -292,3 +292,9 @@ html.dark .rolecard{background:linear-gradient(160deg,rgba(255,255,255,.10),rgba
 html.dark .rolecard b{color:var(--ink)}
 html.dark .rolecard .rs{color:var(--ink2)}
 html.dark .rolecard .chev{color:var(--ink2)}
+
+/* ===== أزرار اختيار المكان في التسجيل ===== */
+html.dark .pickbtn{background:rgba(255,255,255,.08);border-color:var(--line);color:var(--ink)}
+html.dark .pickbtn svg{color:var(--ink2)}
+html.dark .chip{background:rgba(255,255,255,.08);border-color:var(--line);color:var(--ink)}
+html.dark .chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
