@@ -285,3 +285,10 @@ html.dark .post .reply{background:rgba(255,255,255,.08);border-color:var(--line)
 html.dark .post .pf .meta, html.dark .post .meta{color:var(--ink2)}
 html.dark .post .money b{color:var(--ink)}
 html.dark .vipcard .ptext{color:rgba(246,242,239,.92)}
+
+/* ===== كروت اختيار النوع في التسجيل (كانت بيضاء على غامق) ===== */
+html.dark .rolecard{background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.045));
+  border-color:var(--line);box-shadow:0 18px 34px -26px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.06)}
+html.dark .rolecard b{color:var(--ink)}
+html.dark .rolecard .rs{color:var(--ink2)}
+html.dark .rolecard .chev{color:var(--ink2)}
