@@ -173,9 +173,15 @@
       const j = await data(sb().from('jobs').select('id,company:companies(is_demo)').eq('id', jobId).maybeSingle());
       if (j && j.company && j.company.is_demo) { const err = new Error('demo_job'); err.demo = true; throw err; }
       if (cvFile) await API.uploadCV(cvFile);
+      /* لازم التقديم يشيل مسار السيرة، وإلا الشركة مش هتقدر تفتحها */
+      let cvPath = null;
+      try {
+        const me = await data(sb().from('profiles').select('cv_path').eq('id', s.user.id).maybeSingle());
+        cvPath = (me && me.cv_path) || null;
+      } catch (e) { cvPath = null; }
       try {
         return await data(sb().from('applications')
-          .insert({ job_id: jobId, seeker_id: s.user.id })
+          .insert({ job_id: jobId, seeker_id: s.user.id, cv_path: cvPath })
           .select('id,job_id,seeker_id,status,created_at').maybeSingle());
       } catch (e) {
         if (/demo_job|وظيفة مثال/i.test(e && e.message || '')) { const err = new Error('demo_job'); err.demo = true; throw err; }
@@ -214,13 +220,18 @@
     },
 
     /* ---------- الملفات ---------- */
+    /* مسار ثابت لكل حساب: لو رفع سيرة تانية بنفس الصيغة، الملف القديم بيتستبدل
+       في مكانه — يعني أي لينك قديم بيبطل يفتح السيرة القديمة. */
     async uploadCV(file) {
       const s = await API.session();
-      const ext = (file.name.split('.').pop() || 'pdf').toLowerCase();
-      const path = s.user.id + '/cv-' + Date.now() + '.' + ext;
-      const r = await sb().storage.from('cvs').upload(path, file, { upsert: true, contentType: file.type });
+      const rawExt = (String(file.name || '').split('.').pop() || '').toLowerCase();
+      const ext = /^(pdf|jpg|jpeg|png|webp)$/.test(rawExt) ? rawExt : (file.type === 'application/pdf' ? 'pdf' : 'jpg');
+      const path = s.user.id + '/cv.' + ext;
+      const r = await sb().storage.from('cvs').upload(path, file, { upsert: true, contentType: file.type || 'application/octet-stream' });
       if (r.error) throw new Error('رفع السيرة فشل: ' + r.error.message);
       await sb().from('profiles').update({ cv_path: path }).eq('id', s.user.id);
+      /* تقديماته القديمة بتشاور على السيرة الجديدة، والقديمة مبقتش مقروءة لحد */
+      try { await sb().from('applications').update({ cv_path: path }).eq('seeker_id', s.user.id); } catch (e) {}
       return path;
     },
     async uploadPhoto(file) {
