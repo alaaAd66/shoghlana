@@ -50,7 +50,7 @@
       var r = await API.sb().from('posts').delete().eq('id', id);
       if (r.error) throw new Error(r.error.message);
       if (typeof closeSheet === 'function') closeSheet();
-      if (typeof loadAll === 'function') { await loadAll(); }
+      if (typeof loadAll === 'function') { await loadAll({ force: true }); }
       if (typeof render === 'function') render();
       if (typeof toast === 'function') toast('المنشور اتحذف');
     } catch (e) {

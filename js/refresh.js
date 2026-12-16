@@ -111,7 +111,7 @@
     var ok = false;
     try {
       if (typeof loadAll === 'function') {
-        await loadAll();
+        await loadAll({ force: true });
         if (typeof render === 'function') render();
         if (typeof ensureRouteData === 'function') await ensureRouteData();
         ok = true;
