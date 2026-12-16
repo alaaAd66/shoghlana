@@ -1,0 +1,663 @@
+/* ============================================================
+   شغلانة · لوحة المطور (APEX)
+   كل حاجة هنا بتتكتب في قاعدة البيانات فعلًا.
+   والقفل على السيرفر: أي حد مش أدمن بيترفض من قاعدة البيانات نفسها،
+   مش من الشاشة.
+   ============================================================ */
+(function () {
+  var ADM = window.ADM = {};
+  ADM.d = { profiles: [], companies: [], subs: [], contracts: [], jobs: [], plans: [], settings: {} };
+  ADM.tab = 'users';
+  ADM.ready = false;
+
+  /* ---------- ستايل صغير خاص باللوحة ---------- */
+  var css = document.createElement('style');
+  css.textContent = [
+    '.adm-nav{display:flex;gap:6px;padding:5px;border-radius:16px;background:rgba(255,255,255,.6);border:1px solid var(--hair);margin:10px 0 2px;overflow-x:auto}',
+    '.adm-nav a{flex:1;text-align:center;font-size:11.5px;font-weight:700;padding:9px 8px;border-radius:12px;color:var(--ink2);white-space:nowrap}',
+    '.adm-nav a.on{background:var(--accent);color:#14100E}',
+    '.adm-row{display:flex;align-items:center;gap:10px;padding:12px 13px;border-bottom:1px solid var(--hair)}',
+    '.adm-row:last-child{border-bottom:0}',
+    '.adm-row .who{flex:1;min-width:0}',
+    '.adm-row .who b{font-size:13px;display:block}',
+    '.adm-row .who span{font-size:11px;color:var(--ink3);display:block;margin-top:3px}',
+    '.adm-pill{font-size:10px;font-weight:700;padding:4px 8px;border-radius:9px;background:rgba(16,16,20,.06);color:var(--ink2);white-space:nowrap}',
+    '.adm-pill.bad{background:rgba(196,50,10,.12);color:#C4320A}',
+    '.adm-pill.good{background:rgba(31,157,85,.14);color:#127A4B}',
+    '.adm-btn{font-size:11px;font-weight:700;padding:7px 11px;border-radius:11px;background:rgba(16,16,20,.06);color:var(--ink);border:1px solid transparent;white-space:nowrap}',
+    '.adm-btn.danger{background:rgba(196,50,10,.1);color:#C4320A;border-color:rgba(196,50,10,.18)}',
+    '.adm-btn.go{background:rgba(31,157,85,.12);color:#127A4B;border-color:rgba(31,157,85,.2)}',
+    '.adm-kpis{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0 4px}',
+    '.adm-kpi{background:rgba(255,255,255,.75);border:1px solid var(--stroke);border-radius:16px;padding:11px 10px;text-align:center}',
+    '.adm-kpi b{font-size:17px;display:block}',
+    '.adm-kpi span{font-size:10px;color:var(--ink3)}',
+    '.appnotice{display:flex;gap:9px;align-items:flex-start;padding:11px 13px;border-radius:14px;background:rgba(255,75,18,.09);border:1px solid rgba(255,75,18,.22);color:#8A2C0B;font-size:12px;line-height:1.8;margin:10px 0 2px}'
+  ].join('\n');
+  document.head.appendChild(css);
+
+  /* ---------- أدوات ---------- */
+  function q(id) { var e = document.getElementById(id); return e ? e.value.trim() : ''; }
+  function num(id) { return Number(String(q(id)).replace(/[^0-9]/g, '')) || 0; }
+  function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function isAdmin() { return !!(state.user && state.user.role === 'admin'); }
+  function today() { return new Date().toISOString().slice(0, 10); }
+  function addMonths(n) { var d = new Date(); d.setMonth(d.getMonth() + n); return d.toISOString().slice(0, 10); }
+  function arDate(iso) {
+    if (!iso) return '—';
+    var M = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+    var d = new Date(String(iso).slice(0, 10) + 'T12:00:00');
+    return d.getDate() + ' ' + M[d.getMonth()];
+  }
+  function planName(code) { var p = (PLANS || {})[code]; return p ? p.name : code; }
+
+  /* ---------- تحميل البيانات ---------- */
+  ADM.load = async function () {
+    var sb = API.sb();
+    var r = await Promise.all([
+      sb.from('profiles').select('*').order('created_at', { ascending: false }),
+      sb.from('companies').select('*').order('created_at', { ascending: false }),
+      sb.from('subscriptions').select('*').order('created_at', { ascending: false }),
+      sb.from('contracts').select('*').order('created_at', { ascending: false }),
+      sb.from('jobs').select('*, company:companies(name,district)').order('created_at', { ascending: false }).limit(300),
+      sb.from('plans').select('*').order('months'),
+      sb.from('app_settings').select('*')
+    ]);
+    ADM.d.profiles = r[0].data || [];
+    ADM.d.companies = r[1].data || [];
+    ADM.d.subs = r[2].data || [];
+    ADM.d.contracts = r[3].data || [];
+    ADM.d.jobs = r[4].data || [];
+    ADM.d.plans = r[5].data || [];
+    ADM.d.settings = {};
+    (r[6].data || []).forEach(function (s) { ADM.d.settings[s.key] = s.value; });
+    ADM.ready = true;
+    ADM.applyToApp();
+  };
+
+  /* ---------- تطبيق الإعدادات على التطبيق ---------- */
+  ADM.applyToApp = function () {
+    // الأسعار من الداتابيز
+    var byCode = {};
+    (ADM.d.plans || []).forEach(function (p) { byCode[p.code] = p; });
+    if (byCode.m && typeof PLANS !== 'undefined') {
+      var monthly = byCode.m.price;
+      ['m', 'q', 'y'].forEach(function (c) {
+        var row = byCode[c], p = PLANS[c];
+        if (!row || !p) return;
+        p.name = row.name_ar || p.name;
+        p.price = row.price;
+        p.months = row.months;
+        var full = monthly * row.months;
+        var save = Math.max(0, full - row.price);
+        p.old = save > 0 ? full : 0;
+        p.tag = save > 0 ? 'توفير ' + fmt(save) + ' ج.م' : '';
+      });
+    }
+    // كلام التطبيق
+    var s = ADM.d.settings || {};
+    if (s.hero_title) {
+      var h1 = document.querySelector('#view .wh1');
+      if (h1) h1.textContent = s.hero_title;
+    }
+    if (s.hero_sub) {
+      var sub = document.querySelector('#view .wsub');
+      if (sub) sub.textContent = s.hero_sub;
+    }
+    // تنبيه في اللوحة
+    var sc = document.querySelector('#view .scroll');
+    var route = (location.hash || '').replace(/^#\/?/, '').split('/')[0];
+    if (sc && route === 'board' && s.notice) {
+      if (!document.querySelector('#view .appnotice')) {
+        var n = document.createElement('div');
+        n.className = 'appnotice';
+        n.innerHTML = '<span>' + esc(s.notice) + '</span>';
+        sc.insertBefore(n, sc.firstChild ? sc.firstChild.nextSibling : null);
+      }
+    }
+  };
+
+  /* ---------- الهيكل ---------- */
+  var NAV = [
+    ['accounts', 'الحسابات'],
+    ['jobs', 'الفرص'],
+    ['subs', 'الاشتراكات'],
+    ['settings', 'الإعدادات']
+  ];
+
+  function shell(title, body) {
+    var nav = '<div class="adm-nav">' + NAV.map(function (n) {
+      return '<a href="#/admin/' + n[0] + '" class="' + (ADM.section === n[0] ? 'on' : '') + '">' + n[1] + '</a>';
+    }).join('') + '</div>';
+    var html = topbar(title, { back: true }) +
+      '<div class="scroll">' + nav + body + '</div>';
+    document.getElementById('view').innerHTML = html;
+    document.querySelectorAll('.tab').forEach(function (t) { t.classList.toggle('on', t.dataset.tab === 'me'); });
+    var tb = document.querySelector('#view .topbar');
+    if (tb && !tb.querySelector('[data-adm-seeker]')) {
+      var b = document.createElement('button');
+      b.className = 'adm-btn';
+      b.setAttribute('data-adm-seeker', '1');
+      b.style.cssText = 'margin-inline-start:6px;font-size:11px;height:34px;border-radius:11px';
+      b.textContent = 'واجهة الباحث';
+      var back = tb.querySelector('[data-back]');
+      if (back && back.parentNode === tb) tb.insertBefore(b, back.nextSibling);
+      else tb.appendChild(b);
+    }
+    var sc = document.getElementById('view').querySelector('.scroll');
+    if (sc) sc.scrollTop = 0;
+    if (typeof updateScrollCtl === 'function') updateScrollCtl();
+    if (window.SHOGHLANA_THEME && window.SHOGHLANA_THEME.place) window.SHOGHLANA_THEME.place();
+    document.querySelectorAll('#view .topbar').forEach(function () {});
+  }
+
+  function denied() {
+    document.getElementById('view').innerHTML =
+      topbar('لوحة المطور', { back: true }) +
+      '<div class="scroll"><div class="card" style="padding:20px;margin-top:12px">' +
+      '<b style="font-size:14px">الحساب ده مش أدمن</b>' +
+      '<p style="font-size:12px;color:var(--ink2);margin-top:8px;line-height:1.9">اللوحة بتفتح لحساب دوره admin في قاعدة البيانات. القفل مش على الشاشة — قاعدة البيانات نفسها بترفض أي قراءة أو كتابة من غير الأدمن.</p>' +
+      '</div></div>';
+  }
+
+  /* ---------- الحسابات ---------- */
+  function usersBody() {
+    var ps = ADM.d.profiles || [];
+    var sus = ps.filter(function (p) { return p.suspended; }).length;
+    var list = ps.map(function (p) {
+      var roleAr = p.role === 'admin' ? 'مطور' : p.role === 'company' ? 'شركة' : 'باحث';
+      return '<div class="adm-row">' +
+        '<div class="who"><b>' + esc(p.name || 'بدون اسم') + '</b>' +
+        '<span>' + esc(p.email || '') + ' · ' + roleAr + (p.district ? ' · ' + esc(p.district) : '') + '</span></div>' +
+        (p.suspended ? '<span class="adm-pill bad">موقوف</span>' : '<span class="adm-pill good">شغال</span>') +
+        (p.role === 'admin' ? '' :
+          '<button class="adm-btn ' + (p.suspended ? 'go' : 'danger') + '" data-adm-user="' + p.id + ':' + (p.suspended ? '1' : '0') + '">' +
+          (p.suspended ? 'تفعيل' : 'إيقاف') + '</button>') +
+        '</div>';
+    }).join('') || '<div class="adm-row"><div class="who"><span>مفيش حسابات</span></div></div>';
+
+    return '<div class="adm-kpis">' +
+      '<div class="adm-kpi"><b>' + ps.length + '</b><span>حساب</span></div>' +
+      '<div class="adm-kpi"><b>' + ps.filter(function (p) { return p.role === 'seeker'; }).length + '</b><span>باحث</span></div>' +
+      '<div class="adm-kpi"><b>' + sus + '</b><span>موقوف</span></div>' +
+      '</div>' +
+      '<div class="sec"><h3>الأفراد</h3><span class="link">' + ps.length + '</span></div>' +
+      '<div class="card" style="padding:2px 0">' + list + '</div>';
+  }
+
+  function companiesBody() {
+    var cs = ADM.d.companies || [];
+    var subOf = {};
+    (ADM.d.subs || []).forEach(function (s) {
+      if (s.status === 'active' && s.ends_at >= today()) subOf[s.company_id] = s;
+    });
+    var owner = {};
+    (ADM.d.profiles || []).forEach(function (p) { owner[p.id] = p; });
+
+    var list = cs.map(function (c) {
+      var sub = subOf[c.id];
+      var own = c.owner_id ? owner[c.owner_id] : null;
+      return '<div class="adm-row">' +
+        '<div class="who"><b>' + esc(c.name) + '</b>' +
+        '<span>' + esc(c.district || '') + (own ? ' · ' + esc(own.name) : ' · مفيش حساب مرتبط') +
+        (sub ? ' · ' + planName(sub.plan) + ' لحد ' + arDate(sub.ends_at) : ' · مش مشتركة') + '</span></div>' +
+        (c.suspended ? '<span class="adm-pill bad">موقوفة</span>' : '<span class="adm-pill good">شغالة</span>') +
+        '<button class="adm-btn ' + (c.suspended ? 'go' : 'danger') + '" data-adm-co="' + c.id + ':' + (c.suspended ? '1' : '0') + '">' +
+        (c.suspended ? 'تفعيل' : 'إيقاف') + '</button>' +
+        '</div>';
+    }).join('') || '<div class="adm-row"><div class="who"><span>مفيش شركات</span></div></div>';
+
+    return '<div class="adm-kpis">' +
+      '<div class="adm-kpi"><b>' + cs.length + '</b><span>شركة</span></div>' +
+      '<div class="adm-kpi"><b>' + Object.keys(subOf).length + '</b><span>مشتركة</span></div>' +
+      '<div class="adm-kpi"><b>' + cs.filter(function (c) { return c.suspended; }).length + '</b><span>موقوفة</span></div>' +
+      '</div>' +
+      '<div class="sec"><h3>الشركات</h3><span class="link">' + cs.length + '</span></div>' +
+      '<div class="card" style="padding:2px 0">' + list + '</div>' +
+      '<p class="hint" style="margin-top:10px">إيقاف شركة بيقفل فرصها المفتوحة كمان. لما ترجّعها، الفرص تفضل مقفولة لحد ما تفتحها من شاشة الفرص.</p>';
+  }
+
+  function accounts() {
+    var body = '<div class="adm-nav" style="margin-bottom:8px">' +
+      '<a href="#/admin/accounts" data-adm-tab="users" class="' + (ADM.tab === 'users' ? 'on' : '') + '">الأفراد</a>' +
+      '<a href="#/admin/accounts" data-adm-tab="companies" class="' + (ADM.tab === 'companies' ? 'on' : '') + '">الشركات</a>' +
+      '</div>' + (ADM.tab === 'companies' ? companiesBody() : usersBody());
+    shell('الحسابات', body);
+  }
+
+  /* ---------- الفرص ---------- */
+  function jobs() {
+    var js = ADM.d.jobs || [];
+    var rows = js.map(function (j) {
+      var co = (j.company && j.company.name) || 'شركة';
+      return '<div class="adm-row">' +
+        '<div class="who"><b>' + esc(j.title) + '</b>' +
+        '<span>' + esc(co) + ' · ' + esc(j.district || '') + (j.pay ? ' · ' + fmt(j.pay) + ' ج.م' : '') +
+        ' · ' + (j.status === 'open' ? 'مفتوحة' : 'مقفولة') + '</span></div>' +
+        '<button class="adm-btn" data-adm-editjob="' + j.id + '">تعديل</button>' +
+        '<button class="adm-btn danger" data-adm-deljob="' + j.id + '">حذف</button>' +
+        '</div>';
+    }).join('') || '<div class="adm-row"><div class="who"><span>مفيش فرص</span></div></div>';
+
+    shell('الفرص', '<div class="adm-kpis">' +
+      '<div class="adm-kpi"><b>' + js.length + '</b><span>فرصة</span></div>' +
+      '<div class="adm-kpi"><b>' + js.filter(function (j) { return j.status === 'open'; }).length + '</b><span>مفتوحة</span></div>' +
+      '<div class="adm-kpi"><b>' + js.filter(function (j) { return j.status !== 'open'; }).length + '</b><span>مقفولة</span></div>' +
+      '</div><div class="sec"><h3>كل الفرص</h3><span class="link">' + js.length + '</span></div>' +
+      '<div class="card" style="padding:2px 0">' + rows + '</div>');
+  }
+
+  ADM.editJob = function (id) {
+    var j = (ADM.d.jobs || []).find(function (x) { return x.id === id; });
+    if (!j) return;
+    showSheet(
+      '<div class="sheeth"><b>تعديل الفرصة</b></div>' +
+      '<div class="field"><label>المسمى</label><input class="input" id="ej-title" value="' + esc(j.title) + '"></div>' +
+      '<div class="field"><label>الأجر (ج.م)</label><input class="input" id="ej-pay" inputmode="numeric" value="' + (j.pay || '') + '"></div>' +
+      '<div class="field"><label>المنطقة</label><input class="input" id="ej-district" value="' + esc(j.district || '') + '"></div>' +
+      '<div class="field"><label>الحالة</label><div class="chips">' +
+        '<span class="chip ' + (j.status === 'open' ? 'on' : '') + '" data-ej-status="open">مفتوحة</span>' +
+        '<span class="chip ' + (j.status !== 'open' ? 'on' : '') + '" data-ej-status="closed">مقفولة</span>' +
+      '</div></div>' +
+      '<button class="btn" data-adm-savejob="' + id + '" style="margin-top:12px">حفظ التعديل</button>' +
+      '<button class="btn ghost" data-close style="margin-top:8px">إلغاء</button>'
+    );
+    window.__ejStatus = j.status;
+    document.querySelectorAll('[data-ej-status]').forEach(function (c) {
+      c.addEventListener('click', function () {
+        document.querySelectorAll('[data-ej-status]').forEach(function (x) { x.classList.remove('on'); });
+        c.classList.add('on');
+        window.__ejStatus = c.dataset.ejStatus;
+      });
+    });
+  };
+
+  ADM.saveJob = async function (id) {
+    try {
+      var r = await API.sb().from('jobs').update({
+        title: q('ej-title'), pay: num('ej-pay') || null,
+        district: q('ej-district'), status: window.__ejStatus || 'open'
+      }).eq('id', id);
+      if (r.error) throw new Error(r.error.message);
+      closeSheet();
+      await ADM.load(); ADM.paint('jobs');
+      toast('الفرصة اتعدّلت');
+    } catch (e) { toast(e.message); }
+  };
+
+  ADM.delJob = async function (id) {
+    var j = (ADM.d.jobs || []).find(function (x) { return x.id === id; });
+    showSheet(
+      '<div class="sheeth"><b>حذف الفرصة</b></div>' +
+      '<p class="sheetp">هتتحذف «' + esc(j ? j.title : '') + '» وكل التقديمات عليها. مش هينفع ترجع.</p>' +
+      '<button class="btn" data-adm-deljob-ok="' + id + '">أيوه، احذفها</button>' +
+      '<button class="btn ghost" data-close style="margin-top:8px">إلغاء</button>'
+    );
+  };
+
+  ADM.delJobOk = async function (id) {
+    try {
+      var r = await API.sb().from('jobs').delete().eq('id', id);
+      if (r.error) throw new Error(r.error.message);
+      closeSheet();
+      await ADM.load(); ADM.paint('jobs');
+      toast('الفرصة اتحذفت');
+    } catch (e) { toast(e.message); }
+  };
+
+  /* ---------- الاشتراكات والعقود ---------- */
+  function subs() {
+    var ss = ADM.d.subs || [];
+    var cs = {};
+    (ADM.d.companies || []).forEach(function (c) { cs[c.id] = c.name; });
+
+    var subsRows = ss.map(function (s) {
+      var live = s.status === 'active' && s.ends_at >= today();
+      return '<div class="adm-row">' +
+        '<div class="who"><b>' + esc(cs[s.company_id] || 'شركة') + '</b>' +
+        '<span>' + planName(s.plan) + ' · ' + fmt(s.price) + ' ج.م · ' + arDate(s.starts_at) + ' → ' + arDate(s.ends_at) + '</span></div>' +
+        '<span class="adm-pill ' + (live ? 'good' : 'bad') + '">' + (live ? 'شغال' : s.status === 'pending' ? 'مستني' : 'موقوف') + '</span>' +
+        (live ? '<button class="adm-btn danger" data-adm-stopsub="' + s.id + '">إيقاف</button>' : '') +
+        '</div>';
+    }).join('') || '<div class="adm-row"><div class="who"><span>مفيش اشتراكات</span></div></div>';
+
+    var ctRows = (ADM.d.contracts || []).map(function (c) {
+      return '<div class="adm-row">' +
+        '<div class="who"><b>' + esc(cs[c.company_id] || 'شركة') + '</b>' +
+        '<span>' + esc(c.rep_name) + ' · ' + esc(c.rep_title) + ' · ' + planName(c.plan) + ' · ' + fmt(c.price) + ' ج.م · ' + arDate(c.signed_at) + '</span></div>' +
+        '<button class="adm-btn" data-adm-printct="' + c.id + '">طباعة</button>' +
+        '<button class="adm-btn danger" data-adm-delct="' + c.id + '">حذف</button>' +
+        '</div>';
+    }).join('') || '<div class="adm-row"><div class="who"><span>مفيش عقود</span></div></div>';
+
+    shell('الاشتراكات والعقود',
+      '<div class="adm-kpis">' +
+      '<div class="adm-kpi"><b>' + ss.filter(function (s) { return s.status === 'active' && s.ends_at >= today(); }).length + '</b><span>اشتراك شغال</span></div>' +
+      '<div class="adm-kpi"><b>' + (ADM.d.contracts || []).length + '</b><span>عقد</span></div>' +
+      '<div class="adm-kpi"><b>' + fmt(ss.filter(function (s) { return s.status === 'active'; }).reduce(function (a, s) { return a + (s.price || 0); }, 0)) + '</b><span>ج.م</span></div>' +
+      '</div>' +
+      '<div class="sec"><h3>الاشتراكات</h3><span class="link">' + ss.length + '</span></div>' +
+      '<button class="btn" data-adm-newsub="1" style="margin:2px 0 10px">+ فعّل اشتراك لشركة</button>' +
+      '<div class="card" style="padding:2px 0">' + subsRows + '</div>' +
+      '<div class="sec"><h3>العقود</h3><span class="link">' + (ADM.d.contracts || []).length + '</span></div>' +
+      '<div class="card" style="padding:2px 0">' + ctRows + '</div>');
+  }
+
+  ADM.actSheet = function () {
+    var cs = (ADM.d.companies || []).slice().sort(function (a, b) { return a.name < b.name ? -1 : 1; });
+    var opts = cs.map(function (c) {
+      return '<option value="' + c.id + '">' + esc(c.name) + ' — ' + esc(c.district || '') + '</option>';
+    }).join('');
+    var plans = ['m', 'q', 'y'].map(function (code) {
+      var p = (PLANS && PLANS[code]) || {};
+      return '<option value="' + code + '">' + esc(p.name || code) + ' · ' + fmt(p.price || 0) + ' ج.م · ' + (p.months || 1) + ' شهر</option>';
+    }).join('');
+    showSheet(
+      '<div class="sheeth"><b>تفعيل اشتراك</b></div>' +
+      '<p class="sheetp">الاشتراك بيتكتب في الداتابيز على طول، والشركة بتشوف رقم المتقدمين والـ CV والشات.</p>' +
+      '<div class="field"><label>الشركة</label><select class="input" id="ns-co">' + (opts || '<option value="">مفيش شركات</option>') + '</select></div>' +
+      '<div class="field"><label>الخطة</label><select class="input" id="ns-plan">' + plans + '</select></div>' +
+      '<div class="field"><label>بيبدأ من</label><input class="input" id="ns-start" type="date" value="' + today() + '"></div>' +
+      '<button class="btn" data-adm-activate="1" style="margin-top:12px">فعّل الاشتراك</button>' +
+      '<button class="btn ghost" data-close style="margin-top:8px">إلغاء</button>'
+    );
+  };
+
+  ADM.activate = async function () {
+    try {
+      var co = q('ns-co'), code = q('ns-plan'), start = q('ns-start') || today();
+      if (!co) throw new Error('اختار شركة الأول');
+      var p = (PLANS || {})[code] || {};
+      var months = p.months || (code === 'y' ? 12 : code === 'q' ? 3 : 1);
+      var d = new Date(start + 'T12:00:00');
+      d.setMonth(d.getMonth() + months);
+      var ends = d.toISOString().slice(0, 10);
+      var r = await API.sb().from('subscriptions').insert({
+        company_id: co, plan: code, price: p.price || 0, months: months,
+        starts_at: start, ends_at: ends, status: 'active'
+      });
+      if (r.error) throw new Error(r.error.message);
+      // لو الشركة كان ليها اشتراك شغال تاني، بنوقفه
+      var old = (ADM.d.subs || []).filter(function (s) { return s.company_id === co && s.status === 'active'; });
+      for (var i = 0; i < old.length; i++) {
+        await API.sb().from('subscriptions').update({ status: 'cancelled' }).eq('id', old[i].id);
+      }
+      closeSheet();
+      await ADM.load(); ADM.paint('subs');
+      toast('الاشتراك اتفعّل');
+    } catch (e) { toast(e.message); }
+  };
+
+  ADM.stopSub = async function (id) {
+    try {
+      var r = await API.sb().from('subscriptions').update({ status: 'cancelled' }).eq('id', id);
+      if (r.error) throw new Error(r.error.message);
+      await ADM.load(); ADM.paint('subs');
+      toast('الاشتراك اتوقف');
+    } catch (e) { toast(e.message); }
+  };
+
+  ADM.delContract = async function (id) {
+    try {
+      var r = await API.sb().from('contracts').delete().eq('id', id);
+      if (r.error) throw new Error(r.error.message);
+      await ADM.load(); ADM.paint('subs');
+      toast('العقد اتحذف');
+    } catch (e) { toast(e.message); }
+  };
+
+  ADM.printContract = async function (id) {
+    var c = (ADM.d.contracts || []).find(function (x) { return x.id === id; });
+    if (!c) return;
+    var cs = {};
+    (ADM.d.companies || []).forEach(function (x) { cs[x.id] = x; });
+    var co = cs[c.company_id] || {};
+    var sig = '';
+    if (c.signature_path) sig = await API.signedUrl('signatures', c.signature_path);
+    var w = window.open('', '_blank');
+    if (!w) { toast('المتصفح منع النافذة · اسمح بالنوافذ المنبثقة'); return; }
+    var M = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+    var d = new Date(c.signed_at || Date.now());
+    var when = d.getDate() + ' ' + M[d.getMonth()] + ' ' + d.getFullYear() + ' · ' +
+      String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>عقد اشتراك · ' + esc(co.name || '') + '</title>' +
+      '<style>body{font-family:Tahoma,Arial,sans-serif;padding:34px;color:#101014;line-height:1.9;max-width:720px;margin:auto}' +
+      'h1{font-size:20px;margin:0 0 4px}.muted{color:#666;font-size:12px}' +
+      '.row{display:flex;justify-content:space-between;border-bottom:1px dashed #ccc;padding:9px 0;font-size:13px}' +
+      '.sig{margin-top:34px;border-top:1px solid #101014;padding-top:10px;font-size:13px}' +
+      '.sig img{height:80px;display:block;margin-bottom:6px}@media print{body{padding:0}}</style></head><body>' +
+      '<h1>عقد اشتراك إلكتروني · شغلانة</h1>' +
+      '<div class="muted">APEX SYSTEMS · منصة شغلانة</div>' +
+      '<div class="row"><span>الشركة</span><b>' + esc(co.name || '') + '</b></div>' +
+      '<div class="row"><span>المنطقة</span><b>' + esc(co.district || '—') + '</b></div>' +
+      '<div class="row"><span>الباقة</span><b>' + planName(c.plan) + '</b></div>' +
+      '<div class="row"><span>القيمة</span><b>' + fmt(c.price) + ' ج.م</b></div>' +
+      '<div class="row"><span>المدة</span><b>' + c.months + ' شهر</b></div>' +
+      '<div class="row"><span>من</span><b>' + arDate(c.starts_at) + '</b></div>' +
+      '<div class="row"><span>لحد</span><b>' + arDate(c.ends_at) + '</b></div>' +
+      '<div class="row"><span>الموقّع</span><b>' + esc(c.rep_name) + ' · ' + esc(c.rep_title) + '</b></div>' +
+      '<div class="row"><span>وقت التوقيع</span><b>' + when + '</b></div>' +
+      '<div class="sig">' + (sig ? '<img src="' + sig + '" alt="التوقيع">' : '<div class="muted">توقيع بديل — العقد ده مش موقّع رسميًا</div>') +
+      '<div>' + esc(c.rep_name) + '</div><div class="muted">' + esc(c.rep_title) + ' · ' + when + '</div></div>' +
+      '<script>window.onload=function(){setTimeout(function(){window.print()},350)}<\/script>' +
+      '</body></html>');
+    w.document.close();
+  };
+
+  /* ---------- الإعدادات ---------- */
+  function settings() {
+    var plans = (ADM.d.plans || []).slice().sort(function (a, b) { return (a.months || 0) - (b.months || 0); });
+    var planRows = plans.map(function (p) {
+      return '<div class="card" style="padding:14px;margin-bottom:9px">' +
+        '<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">' +
+        '<b style="font-size:13px;flex:1">' + esc(p.name_ar) + ' · ' + p.months + ' شهر</b>' +
+        '<span class="adm-pill good">' + (p.months === 1 ? 'الأساس' : 'توفير') + '</span></div>' +
+        '<div class="two" style="display:flex;gap:8px">' +
+        '<input class="input" id="pl-name-' + p.code + '" value="' + esc(p.name_ar) + '" placeholder="الاسم">' +
+        '<input class="input" id="pl-price-' + p.code + '" inputmode="numeric" value="' + p.price + '" placeholder="السعر">' +
+        '</div>' +
+        '<button class="adm-btn go" data-adm-saveplan="' + p.code + '" style="margin-top:9px;width:100%">حفظ الباقة</button>' +
+        '</div>';
+    }).join('');
+
+    var s = ADM.d.settings || {};
+    shell('إعدادات التطبيق',
+      '<div class="sec"><h3>أسعار الباقات</h3><span class="link">ج.م</span></div>' +
+      planRows +
+      '<p class="hint">لما تغيّر سعر الشهري، باقي الباقات بتتحسب عنه تلقائي في الشاشة (التوفير والقديم).</p>' +
+      '<div class="sec"><h3>كلام التطبيق</h3><span class="link">بيظهر للناس</span></div>' +
+      '<div class="card" style="padding:14px">' +
+      '<div class="field" style="margin-top:0"><label>عنوان شاشة البداية</label>' +
+      '<input class="input" id="st-hero-title" value="' + esc(s.hero_title || '') + '"></div>' +
+      '<div class="field"><label>الجملة اللي تحته</label>' +
+      '<textarea class="area" id="st-hero-sub">' + esc(s.hero_sub || '') + '</textarea></div>' +
+      '<div class="field"><label>تنبيه فوق لوحة الفرص (سيبه فاضي لو مش عايزه)</label>' +
+      '<textarea class="area" id="st-notice" placeholder="مثال: النهاردة آخر يوم في عرض الاشتراك">' + esc(s.notice || '') + '</textarea></div>' +
+      '<button class="btn" data-adm-savecopy style="margin-top:6px">حفظ الكلام</button>' +
+      '</div>');
+  }
+
+  ADM.savePlan = async function (code) {
+    try {
+      var r = await API.sb().from('plans').update({
+        name_ar: q('pl-name-' + code), price: num('pl-price-' + code)
+      }).eq('code', code);
+      if (r.error) throw new Error(r.error.message);
+      await ADM.load(); ADM.paint('settings');
+      toast('الباقة اتحدّثت');
+    } catch (e) { toast(e.message); }
+  };
+
+  ADM.saveCopy = async function () {
+    try {
+      var sb = API.sb();
+      var rows = [
+        { key: 'hero_title', value: q('st-hero-title') },
+        { key: 'hero_sub', value: q('st-hero-sub') },
+        { key: 'notice', value: q('st-notice') }
+      ];
+      for (var i = 0; i < rows.length; i++) {
+        var r = await sb.from('app_settings').upsert({ key: rows[i].key, value: rows[i].value, updated_at: new Date().toISOString() });
+        if (r.error) throw new Error(r.error.message);
+      }
+      await ADM.load();
+      ADM.paint('settings');
+      toast('الكلام اتحدّث');
+    } catch (e) { toast(e.message); }
+  };
+
+  /* ---------- الرسم ---------- */
+  var SCREENS = { accounts: accounts, jobs: jobs, subs: subs, settings: settings };
+  ADM.paint = function (section) {
+    ADM.section = section;
+    if (!isAdmin()) { denied(); return; }
+    SCREENS[section]();
+  };
+
+  ADM.open = async function (section) {
+    ADM.section = section;
+    if (!isAdmin()) { denied(); return; }
+    if (!ADM.ready) {
+      document.getElementById('view').innerHTML = topbar('لوحة المطور', { back: true }) +
+        '<div class="scroll"><div class="card" style="padding:22px;text-align:center;margin-top:12px">بجيب البيانات…</div></div>';
+      try { await ADM.load(); } catch (e) {
+        document.getElementById('view').innerHTML = topbar('لوحة المطور', { back: true }) +
+          '<div class="scroll"><div class="card" style="padding:18px;margin-top:12px">' + esc(e.message) + '</div></div>';
+        return;
+      }
+    }
+    ADM.paint(section);
+  };
+
+  /* ---------- راوتر ---------- */
+  function adminRoute() {
+    var h = (location.hash || '').replace(/^#\/?/, '');
+    var parts = h.split('/');
+    if (parts[0] === 'admin' && parts[1] && SCREENS[parts[1]]) {
+      ADM.open(parts[1]);
+      return true;
+    }
+    return false;
+  }
+  window.__routeOverride = adminRoute;
+
+  var base = window.render;
+  window.render = function () {
+    if (adminRoute()) return;
+    var out = base.apply(this, arguments);
+    setTimeout(function () {
+      if (ADM.ready) ADM.applyToApp();
+      ownerMark();
+    }, 30);
+    return out;
+  };
+
+  /* ---------- الأدمن بيهبط على اللوحة، وبيتنقل لواجهة الباحث براحته ---------- */
+  var landed = false;
+  ADM.toSeeker = function () {
+    landed = true;
+    location.hash = '#/board';
+    render();
+  };
+  ADM.toPanel = function () {
+    location.hash = '#/admin/accounts';
+    render();
+  };
+
+  function ownerMark() {
+    if (!isAdmin()) return;
+    var tb = document.querySelector('#view .topbar');
+    if (tb && !tb.querySelector('[data-adm-open]') && !(location.hash || '').match(/^#\/admin/)) {
+      var b = document.createElement('button');
+      b.className = 'iconbtn';
+      b.setAttribute('data-adm-open', '1');
+      b.setAttribute('aria-label', 'لوحة المطور');
+      b.setAttribute('title', 'لوحة المطور');
+      b.style.cssText = 'font-size:11px;font-weight:700;width:auto;padding:0 10px;color:var(--accent)';
+      b.textContent = 'المطور';
+      var back = tb.querySelector('[data-back]');
+      if (back && back.parentNode === tb) tb.insertBefore(b, back.nextSibling);
+      else tb.appendChild(b);
+    }
+    if (!landed) {
+      landed = true;
+      ADM.toPanel();
+    }
+  }
+
+  // شبكة أمان: لو الهوك اللي في ui.js اتمسح بأي تعديل، الأدمن يفضل شغال
+  window.addEventListener('hashchange', function () {
+    if (window.__routeOverride !== adminRoute) setTimeout(adminRoute, 0);
+  });
+
+  ADM.injectNav = function () {
+    var sc = document.querySelector('#view .scroll');
+    if (!sc || sc.querySelector('.adm-nav')) return;
+    if (!isAdmin()) return;
+    var nav = document.createElement('div');
+    nav.className = 'adm-nav';
+    nav.innerHTML = NAV.map(function (n) {
+      return '<a href="#/admin/' + n[0] + '">' + n[1] + '</a>';
+    }).join('');
+    sc.insertBefore(nav, sc.firstChild);
+  };
+
+  /* ---------- أحداث ---------- */
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-adm-user],[data-adm-co],[data-adm-tab],[data-adm-editjob],[data-adm-deljob],[data-adm-deljob-ok],[data-adm-savejob],[data-adm-newsub],[data-adm-activate],[data-adm-seeker],[data-adm-open],[data-adm-stopsub],[data-adm-delct],[data-adm-printct],[data-adm-saveplan],[data-adm-savecopy]');
+    if (!t) return;
+    e.preventDefault(); e.stopPropagation();
+
+    if (t.dataset.admTab) { ADM.tab = t.dataset.admTab; ADM.paint('accounts'); return; }
+
+    if (t.dataset.admUser) {
+      var u = t.dataset.admUser.split(':');
+      var next = u[1] !== '1';
+      API.sb().from('profiles').update({ suspended: next }).eq('id', u[0]).then(function (r) {
+        if (r.error) return toast(r.error.message);
+        ADM.load().then(function () { ADM.paint('accounts'); toast(next ? 'الحساب اتوقف' : 'الحساب اتفعّل'); });
+      });
+      return;
+    }
+
+    if (t.dataset.admCo) {
+      var c = t.dataset.admCo.split(':');
+      var on = c[1] !== '1';
+      (async function () {
+        var sb = API.sb();
+        var r1 = await sb.from('companies').update({ suspended: on }).eq('id', c[0]);
+        if (r1.error) return toast(r1.error.message);
+        if (on) await sb.from('jobs').update({ status: 'closed' }).eq('company_id', c[0]).eq('status', 'open');
+        await ADM.load(); ADM.paint('accounts');
+        toast(on ? 'الشركة اتوقفت وفرصها اتقفلت' : 'الشركة اتفعّلت');
+      })();
+      return;
+    }
+
+    if (t.dataset.admEditjob) { ADM.editJob(t.dataset.admEditjob); return; }
+    if (t.dataset.admDeljob) { ADM.delJob(t.dataset.admDeljob); return; }
+    if (t.dataset.admDeljobOk) { ADM.delJobOk(t.dataset.admDeljobOk); return; }
+    if (t.dataset.admSavejob) { ADM.saveJob(t.dataset.admSavejob); return; }
+    if (t.dataset.admSeeker) { ADM.toSeeker(); return; }
+    if (t.dataset.admOpen) { ADM.toPanel(); return; }
+    if (t.dataset.admNewsub) { ADM.actSheet(); return; }
+    if (t.dataset.admActivate) { ADM.activate(); return; }
+    if (t.dataset.admStopsub) { ADM.stopSub(t.dataset.admStopsub); return; }
+    if (t.dataset.admDelct) { ADM.delContract(t.dataset.admDelct); return; }
+    if (t.dataset.admPrintct) { ADM.printContract(t.dataset.admPrintct); return; }
+    if (t.dataset.admSaveplan) { ADM.savePlan(t.dataset.admSaveplan); return; }
+    if (t.hasAttribute('data-adm-savecopy')) { ADM.saveCopy(); return; }
+  }, true);
+
+  /* ---------- تحميل خفيف بعد الدخول ---------- */
+  var tries = 0;
+  var iv = setInterval(function () {
+    tries++;
+    if (window.state && state.user && state.user.role === 'admin' && !ADM.ready) {
+      clearInterval(iv);
+      ADM.load().catch(function () {});
+    }
+    if (tries > 40) clearInterval(iv);
+  }, 500);
+
+  window.__themePlace = function () { if (window.SHOGHLANA_THEME) SHOGHLANA_THEME.place(); };
+})();

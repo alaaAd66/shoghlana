@@ -1223,6 +1223,7 @@ const TAB_OF = {board:'board', job:'board', posts:'board', locate:'board', me:'m
                 gig:'board', cv:'me', certs:'me', cert:'me', subscribe:'me', admin:'me', terms:'me', privacy:'me',
                 contract:'me', vip:'me', invite:'me'};
 function render(){
+  if (window.__routeOverride && window.__routeOverride()) return;   /* شاشات لوحة المطور — admin.js */
   const h = (location.hash||'#/board').replace(/^#\/?/,'');
   const parts = h.split('/');
   let name = parts[0] || 'board'; const id = parts[1];

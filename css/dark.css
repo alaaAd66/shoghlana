@@ -1,0 +1,190 @@
+/* ============================================================
+   شغلانة · الوضع الليلي
+   بيشتغل على كل الشاشات. هوية البراند (البرتقالي والخوخي) باقية،
+   بس على أسود دافي بدل الأبيض.
+   ============================================================ */
+
+html.dark{
+  --ink:#F6F2EF;
+  --ink2:rgba(246,242,239,.66);
+  --ink3:rgba(246,242,239,.42);
+  --hair:rgba(255,255,255,.10);
+  --stroke:rgba(255,255,255,.10);
+  --accent:#FF6A38;
+  --panel:#141418;
+  --panel2:#1B1B21;
+  --line:rgba(255,255,255,.09);
+  color-scheme:dark;
+}
+html.dark body{background:#0A0A0C;color:var(--ink)}
+
+/* الخلفية الأساسية */
+html.dark .app{
+  background:radial-gradient(122% 80% at 50% -12%,#22222A 0%,#17171D 40%,#101014 100%);
+}
+html.dark .app::before{
+  background:
+    radial-gradient(46% 30% at 12% 6%,rgba(255,106,56,.10),transparent 70%),
+    radial-gradient(38% 26% at 92% 16%,rgba(255,75,18,.14),transparent 70%),
+    radial-gradient(30% 22% at 6% 62%,rgba(255,255,255,.04),transparent 70%),
+    radial-gradient(52% 30% at 74% 98%,rgba(255,75,18,.10),transparent 72%);
+}
+html.dark .app::after{opacity:.35}
+
+/* الكروت والأسطح */
+html.dark .card,
+html.dark .job,
+html.dark .plan,
+html.dark .kpi,
+html.dark .crow,
+html.dark .vipcard.off,
+html.dark .thread{
+  background:linear-gradient(165deg,rgba(30,30,37,.94),rgba(22,22,27,.9));
+  border-color:var(--line);
+  box-shadow:0 18px 34px -26px rgba(0,0,0,.9);
+}
+html.dark .card *{border-color:var(--line)}
+html.dark .plan.on{border-color:var(--accent);box-shadow:0 18px 34px -22px rgba(255,75,18,.55)}
+html.dark .job:active,html.dark .plan:active{background:#22222A}
+
+/* الشريط السفلي */
+html.dark .tabbar{
+  background:linear-gradient(180deg,rgba(18,18,22,.72),rgba(14,14,18,.94));
+  border-top:1px solid var(--line);
+}
+html.dark .tab{color:rgba(246,242,239,.55)}
+html.dark .tab.on{color:var(--accent)}
+
+/* الهيدر */
+html.dark .topbar h1,html.dark .topbar .tb-title{color:var(--ink)}
+html.dark .iconbtn{
+  background:rgba(255,255,255,.07);border:1px solid var(--line);color:var(--ink);
+  box-shadow:none;
+}
+html.dark .iconbtn.solid{background:var(--accent);color:#12100F;border-color:transparent}
+
+/* الحقول */
+html.dark .input,html.dark .area,html.dark .qin,html.dark .jobsearch{
+  background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--ink);
+  box-shadow:none;
+}
+html.dark .input::placeholder,html.dark .area::placeholder,html.dark .qin::placeholder{color:rgba(246,242,239,.38)}
+html.dark .jobsearch{background:rgba(255,255,255,.05)}
+html.dark .jobsearch .qin{background:transparent;border:0}
+html.dark .input:focus,html.dark .area:focus{border-color:rgba(255,106,56,.55);box-shadow:0 0 0 3px rgba(255,75,18,.14)}
+
+/* الشرائح والأزرار الصغيرة */
+html.dark .pill,html.dark .chip{
+  background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--ink);
+  box-shadow:none;
+}
+html.dark .pill.on,html.dark .chip.on{background:var(--accent);border-color:var(--accent);color:#14100E}
+html.dark .tag{background:rgba(255,255,255,.08);color:var(--ink2);border-color:var(--line)}
+html.dark .tag.ok{background:rgba(31,157,85,.18);color:#5FD79B;border-color:rgba(31,157,85,.3)}
+
+/* الأزرار الأساسية */
+html.dark .btn{background:var(--accent);color:#14100E}
+html.dark .btn.ghost{background:rgba(255,255,255,.06);color:var(--ink);border:1px solid var(--line)}
+html.dark .btn.done{background:rgba(31,157,85,.18);color:#5FD79B}
+html.dark .btn.locked,html.dark .btn.dis{background:rgba(255,255,255,.08);color:var(--ink3)}
+html.dark .dock{
+  background:linear-gradient(180deg,rgba(14,14,18,.35),rgba(12,12,16,.95));
+  border-top:1px solid var(--line);
+}
+html.dark .docknote{color:var(--ink3)}
+
+/* الشيت */
+html.dark .sheetwrap.on{background:rgba(0,0,0,.55)}
+html.dark .sheet{
+  background:linear-gradient(180deg,#1B1B21,#14141A);
+  border-top:1px solid var(--line);
+}
+html.dark .sheetlist .req{background:rgba(255,255,255,.05);color:var(--ink)}
+
+/* السيرة والخط الزمني */
+html.dark .exp,html.dark .tile{background:rgba(255,255,255,.06);border-color:var(--line)}
+html.dark .tile{color:var(--accent)}
+html.dark .sec h3{color:var(--ink)}
+html.dark .sec .link{color:var(--ink3)}
+html.dark .hint,html.dark .fhint,html.dark .offnote{color:var(--ink3)}
+html.dark .offnote{background:rgba(255,255,255,.05);border-color:var(--line)}
+
+/* الرقم المقنّع */
+html.dark .phoneline{background:rgba(255,255,255,.06)}
+html.dark .phoneline.lock{background:rgba(255,255,255,.03);border-color:rgba(255,255,255,.16)}
+html.dark .phoneline.on{background:rgba(255,75,18,.14);border-color:rgba(255,75,18,.3)}
+
+/* شاشات الأدمن */
+html.dark .adminhero{background:linear-gradient(160deg,#1E1E25,#121216)}
+html.dark .cstat{background:rgba(255,255,255,.06)}
+html.dark .cstat.on{background:rgba(31,157,85,.16)}
+html.dark .adminlock .seal{background:rgba(255,75,18,.16);color:var(--accent)}
+html.dark .aprice{color:var(--accent)}
+html.dark .admrow{background:rgba(255,255,255,.05);border-color:var(--line);color:var(--ink)}
+
+/* شاشات الدخول */
+html.dark .welcome .wh1{color:var(--ink)}
+html.dark .gbtn{background:#fff;color:#101014}
+html.dark .authbar,html.dark .authh1{color:var(--ink)}
+html.dark .authsub{color:var(--ink2)}
+
+/* الكارت الأسود والكارت VIP يفضلوا زي ما هما */
+html.dark .vipcard{box-shadow:0 26px 50px -30px rgba(0,0,0,.95)}
+html.dark .subhero{background:linear-gradient(160deg,#1F1F27,#111116)}
+
+/* لوحة المطور */
+html.dark .adm-nav{background:rgba(255,255,255,.05);border-color:var(--line)}
+html.dark .adm-nav a{color:var(--ink2)}
+html.dark .adm-nav a.on{background:var(--accent);color:#14100E}
+html.dark .adm-row{border-color:var(--line)}
+html.dark .adm-row .who b{color:var(--ink)}
+html.dark .adm-row .who span{color:var(--ink3)}
+html.dark .adm-pill{background:rgba(255,255,255,.08);color:var(--ink2)}
+html.dark .adm-pill.bad{background:rgba(196,50,10,.2);color:#FF8A6A}
+html.dark .adm-pill.good{background:rgba(31,157,85,.2);color:#5FD79B}
+html.dark .adm-btn{background:rgba(255,255,255,.08);color:var(--ink);border-color:var(--line)}
+html.dark .adm-btn.danger{background:rgba(196,50,10,.18);color:#FF8A6A;border-color:rgba(196,50,10,.3)}
+html.dark .adm-btn.go{background:rgba(31,157,85,.18);color:#5FD79B;border-color:rgba(31,157,85,.3)}
+
+/* التنبيه العلوي */
+html.dark .appnotice{background:rgba(255,75,18,.14);border-color:rgba(255,75,18,.32);color:#FFD9C9}
+
+/* التثبيت */
+html.dark .installrow{background:linear-gradient(160deg,rgba(30,30,37,.96),rgba(20,20,25,.94));border-color:var(--line)}
+
+/* ---------- اللي كان لسه فاتح في الوضع الليلي ---------- */
+html.dark .seg{
+  background:rgba(255,255,255,.06);
+  border-color:var(--line);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 10px 22px -20px rgba(0,0,0,.9);
+}
+html.dark .seg a{color:rgba(246,242,239,.62)}
+html.dark .seg a.on{background:var(--accent);color:#14100E;box-shadow:0 8px 16px -10px rgba(255,75,18,.7)}
+html.dark .locchip{
+  background:rgba(255,255,255,.055);
+  border-color:var(--line);
+  color:rgba(246,242,239,.7);
+}
+html.dark .locchip b{color:var(--ink)}
+html.dark .locchip .ch{color:var(--accent);border-bottom-color:rgba(255,106,56,.4)}
+html.dark .sbtn{
+  background:rgba(255,255,255,.09);
+  color:rgba(246,242,239,.72);
+  border-color:var(--line);
+  box-shadow:0 10px 22px -14px rgba(0,0,0,.95);
+}
+html.dark .sbtn:hover{color:var(--ink)}
+html.dark .filters .pill,html.dark .filters .chip{background:rgba(255,255,255,.06)}
+html.dark .adm-kpi{background:rgba(255,255,255,.05);border-color:var(--line)}
+html.dark .adm-nav{background:rgba(255,255,255,.05);border-color:var(--line)}
+html.dark .adm-nav a{color:rgba(246,242,239,.62)}
+html.dark .adm-nav a.on{background:var(--accent);color:#14100E}
+html.dark .adm-row{border-bottom-color:var(--line)}
+html.dark .adm-pill{background:rgba(255,255,255,.08);color:rgba(246,242,239,.75)}
+html.dark .adm-pill.bad{background:rgba(255,75,18,.16);color:#FF9B72}
+html.dark .adm-pill.good{background:rgba(31,157,85,.18);color:#5FD79B}
+html.dark .adm-btn{background:rgba(255,255,255,.08);color:var(--ink);border-color:var(--line)}
+html.dark .adm-btn.danger{background:rgba(255,75,18,.14);color:#FF9B72;border-color:rgba(255,75,18,.28)}
+html.dark .adm-btn.go{background:rgba(31,157,85,.16);color:#5FD79B;border-color:rgba(31,157,85,.3)}
+html.dark .appnotice{background:rgba(255,75,18,.14);border-color:rgba(255,75,18,.3);color:#FFB79A}
+html.dark select.input option{background:#15151A;color:#F6F2EF}

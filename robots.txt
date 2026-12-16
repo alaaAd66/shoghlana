@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://alaaad66.github.io/shoghlana/sitemap.xml

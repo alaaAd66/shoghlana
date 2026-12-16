@@ -1,0 +1,23 @@
+{
+  "name": "شغلانة · شغل في القاهرة",
+  "short_name": "شغلانة",
+  "description": "فرص شغل ومنشورات من كل مناطق القاهرة، من غير وسيط.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F4F4F2",
+  "theme_color": "#FF4B12",
+  "categories": ["business", "jobs", "social"],
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "الفرص", "url": "./index.html#/board" },
+    { "name": "حسابي", "url": "./index.html#/me" }
+  ]
+}
