@@ -227,9 +227,16 @@
       const rawExt = (String(file.name || '').split('.').pop() || '').toLowerCase();
       const ext = /^(pdf|jpg|jpeg|png|webp)$/.test(rawExt) ? rawExt : (file.type === 'application/pdf' ? 'pdf' : 'jpg');
       const path = s.user.id + '/cv.' + ext;
+      let prev = null;
+      try {
+        const before = await data(sb().from('profiles').select('cv_path').eq('id', s.user.id).maybeSingle());
+        prev = (before && before.cv_path) || null;
+      } catch (e) { prev = null; }
       const r = await sb().storage.from('cvs').upload(path, file, { upsert: true, contentType: file.type || 'application/octet-stream' });
       if (r.error) throw new Error('رفع السيرة فشل: ' + r.error.message);
       await sb().from('profiles').update({ cv_path: path }).eq('id', s.user.id);
+      /* لو الصيغة اتغيرت، الملف القديم بيتشال خلاص — مش بس بيتشاور عليه */
+      if (prev && prev !== path) { try { await sb().storage.from('cvs').remove([prev]); } catch (e) {} }
       /* تقديماته القديمة بتشاور على السيرة الجديدة، والقديمة مبقتش مقروءة لحد */
       try { await sb().from('applications').update({ cv_path: path }).eq('seeker_id', s.user.id); } catch (e) {}
       return path;
