@@ -310,3 +310,6 @@ html.dark .rps{color:var(--ink2)}
 html.dark .rolechosen{background:rgba(255,75,18,.12);border-color:var(--accent)}
 html.dark .rolechosen b{color:var(--ink)}
 html.dark .rolechosen .rcl{color:var(--ink2)}
+
+/* ===== أول شاشة في الدارك: شريط «مجاني بالكامل» كان أبيض على غامق ===== */
+html.dark .wfree{background:rgba(52,168,83,.14);border-color:rgba(52,168,83,.34);color:#7FE0A6}

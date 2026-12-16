@@ -433,7 +433,7 @@ html.noanim *,html.noanim *::before,html.noanim *::after{animation:none!importan
 
 /* ===== onboarding / auth ===== */
 body.onb .tabbar{display:none}
-.welcome{flex:1;display:flex;flex-direction:column;padding:0 22px 34px;text-align:center;justify-content:flex-start;min-height:0;overflow-y:auto;scrollbar-width:thin}
+.welcome{flex:1;display:flex;flex-direction:column;padding:16px 22px 34px;text-align:center;justify-content:flex-start;min-height:0;overflow-y:auto;scrollbar-width:thin}
 .welcome > :first-child{margin-top:auto}
 .welcome > :last-child{margin-bottom:auto}
 .welcome .wlogo{margin:0 auto 24px}
