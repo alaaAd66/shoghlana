@@ -149,6 +149,26 @@ footer a:hover{color:var(--accent)}
 .made{font-size:12px;color:var(--ink3)}
 .made b{color:var(--ink2)}
 
+
+/* تواصل */
+.contact{display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between;padding:28px}
+.contact-txt{flex:1 1 230px;min-width:0}
+.contact-mail{flex:1 1 330px;min-width:0;border:1px solid var(--line);border-radius:14px;padding:13px 15px;background:var(--paper)}
+.cm-label{font-size:11px;font-weight:800;color:var(--ink3);letter-spacing:.3px}
+.cm-row{display:flex;gap:10px;align-items:center;margin-top:6px;flex-wrap:wrap}
+.cm-addr{font-size:15.5px;font-weight:700;direction:ltr;unicode-bidi:isolate;word-break:break-all;
+  flex:1 1 auto;min-width:0;color:var(--ink);-webkit-user-select:text;user-select:text}
+.cm-addr:hover{color:var(--accent)}
+.cm-copy{height:40px;padding:0 16px;font-size:13px;border-radius:11px;flex:none;box-shadow:none}
+.cm-hint{font-size:11.5px;color:var(--ink3);margin-top:8px;line-height:1.7}
+.contact-cta{margin:0;flex:0 0 auto}
+@media(max-width:520px){
+  .contact{padding:20px}
+  .contact-cta{width:100%}
+  .cm-copy{width:100%}
+  .cm-addr{font-size:14.5px}
+}
+
 @media(max-width:860px){
   .hero{padding:44px 0 34px}
   .hero .wrap{grid-template-columns:1fr;gap:30px}

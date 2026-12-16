@@ -92,15 +92,25 @@
 <section id="contact">
   <div class="wrap">
     <div class="card" style="padding:28px;display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between">
-      <div>
+      <div class="contact-txt">
         <h3 style="font-size:20px">عندك شغل وعايز برنامج؟</h3>
         <p style="margin-top:6px">ابعتلنا فكرة المشروع في سطرين، وهنرد عليك بالخطوة الجاية.</p>
       </div>
-      <div class="cta" style="margin:0">
-        <a class="btn" href="mailto:alaaadelsaad88@gmail.com">ابعت إيميل</a>
+      <div class="contact-mail">
+        <span class="cm-label">الإيميل المباشر</span>
+        <div class="cm-row">
+          <a class="cm-addr" id="mail-addr" href="mailto:alaaadelsaad88@gmail.com?subject=%D9%85%D8%B4%D8%B1%D9%88%D8%B9%20%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D8%AC%20%C2%B7%20APEX%20SYSTEMS">alaaadelsaad88@gmail.com</a>
+          <button class="btn cm-copy" id="copy-mail" type="button">انسخ الإيميل</button>
+        </div>
+        <p class="cm-hint" id="copy-note" role="status" aria-live="polite">تقدر تدوس على العنوان وتنسخه بإيدك لو النسخ التلقائي مش شغال.</p>
+      </div>
+      <div class="cta contact-cta">
+        <a class="btn" href="mailto:alaaadelsaad88@gmail.com?subject=%D9%85%D8%B4%D8%B1%D9%88%D8%B9%20%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D8%AC%20%C2%B7%20APEX%20SYSTEMS">افتح برنامج الإيميل</a>
         <a class="btn ghost" href="https://www.linkedin.com/company/145581030/" target="_blank" rel="noopener">LinkedIn</a>
         <a class="btn ghost" href="https://www.facebook.com/share/1F6SJVJbr9/" target="_blank" rel="noopener">فيسبوك</a>
       </div>
+      <!-- مكان زر واتساب · مستني الرقم -->
+
     </div>
   </div>
 </section>
@@ -118,6 +128,51 @@
 </footer>
 
 <script>
+/* نسخ الإيميل: بيشتغل بالـclipboard، ولو المتصفح رافض بيحدد العنوان نفسه */
+(function(){
+  var addr = 'alaaadelsaad88@gmail.com';
+  var btn = document.getElementById('copy-mail');
+  var note = document.getElementById('copy-note');
+  var link = document.getElementById('mail-addr');
+  if (!btn || !note) return;
+  function fallbackCopy(text){
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly','');
+      ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select(); ta.setSelectionRange(0, text.length);
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch(e){ return false; }
+  }
+  function selectAddress(){
+    try {
+      var r = document.createRange(); r.selectNodeContents(link);
+      var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+    } catch(e){}
+  }
+  btn.addEventListener('click', function(){
+    var done = false;
+    var p = (navigator.clipboard && navigator.clipboard.writeText)
+      ? navigator.clipboard.writeText(addr).then(function(){ return true; }).catch(function(){ return false; })
+      : Promise.resolve(false);
+    p.then(function(ok){
+      done = ok || fallbackCopy(addr);
+      if (done) {
+        btn.textContent = 'اتنسخ ✓';
+        note.textContent = 'العنوان اتنسخ · الصقه في الإيميل أو واتساب';
+      } else {
+        selectAddress();
+        btn.textContent = 'العنوان متحدد';
+        note.textContent = 'المتصفح رافض النسخ لوحده · العنوان متحدد قدامك، دوس Ctrl+C (أو دوس مطوّل وانسخ)';
+      }
+      setTimeout(function(){ btn.textContent = 'انسخ الإيميل'; }, 3000);
+    });
+  });
+})();
+
 (function(){
   var k='site-theme', s=localStorage.getItem(k);
   if(s==='dark'||(!s&&matchMedia('(prefers-color-scheme:dark)').matches)) document.documentElement.classList.add('dark');
