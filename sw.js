@@ -1,7 +1,7 @@
 /* شغلانة · service worker
    بيخزن هيكل التطبيق عشان يفتح من غير نت.
    أي طلب على Supabase (دومين تاني) بيعدي زي ما هو — مفيش تخزين لبيانات المستخدمين. */
-const VER = 'shoghlana-v4';   // كل نشر بيغيّر الرقم ده، فالنسخة الجديدة بتاخد مكان القديمة على طول
+const VER = 'shoghlana-v5';   // كل نشر بيغيّر الرقم ده، فالنسخة الجديدة بتاخد مكان القديمة على طول
 const BUILD = '2026-12-16T07:10';
 const SHELL = [
   './',
@@ -15,7 +15,7 @@ const SHELL = [
   './js/real.js',
   './js/admin.js',
   './js/theme.js',
-  './js/pwa.js','js/marketer.js','js/posts.js',
+  './js/pwa.js','js/marketer.js','js/posts.js','js/vip.js',
   './vendor/supabase.js',
   './assets/logo-lockup.png',
   './assets/logo-icon.png',
