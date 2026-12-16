@@ -36,8 +36,18 @@
     }
   }
 
+  var openedAt = Date.now();
+  var silent = false;
+
   function markWaiting(sw) {
     if (!sw || !navigator.serviceWorker.controller) return;
+    // لو الصفحة لسه فاتحة دلوقتي (أول ثواني)، المحتوى اللي على الشاشة أصلاً جديد،
+    // فبناخد النسخة الجديدة في السكات من غير ما نزعج المستخدم ببار
+    if (Date.now() - openedAt < 20000) {
+      silent = true;
+      try { sw.postMessage('skip-waiting'); } catch (e) {}
+      return;
+    }
     waiting = sw;
     showBar();
   }
@@ -47,6 +57,7 @@
   if ('serviceWorker' in navigator) {
     hadController = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (silent) { silent = false; return; }
       if (!hadController || reloading) return;
       reloading = true;
       location.reload();

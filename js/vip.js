@@ -88,14 +88,18 @@
   }
 
   /* ---------- كارت في حسابي ---------- */
+  var busy = false;
   async function injectCard() {
+    if (busy) return;
     var h = (location.hash || '').replace(/^#\/?/, '');
     if (h.split('/')[0] !== 'me') return;
     var sc = document.querySelector('#view .scroll');
     if (!sc || document.getElementById('vipcard')) return;
+    busy = true;
     var d = null;
-    try { var r = await API.sb().rpc('my_referral_stats', {}); d = (r && r.data) || null; if (Array.isArray(d)) d = d[0]; } catch (e) { return; }
-    if (!d || !d.found) return;
+    try { var r = await API.sb().rpc('my_referral_stats', {}); d = (r && r.data) || null; if (Array.isArray(d)) d = d[0]; } catch (e) { busy = false; return; }
+    if (!d || !d.found) { busy = false; return; }
+    if (document.getElementById('vipcard')) { busy = false; return; }
     var el = document.createElement('a');
     el.id = 'vipcard';
     el.className = 'card';
@@ -111,6 +115,8 @@
       '</div>' +
       '<span style="color:var(--ink3)">›</span>';
     sc.insertBefore(el, sc.firstChild);
+    document.querySelectorAll('#vipcard').forEach(function (n, i) { if (i) n.remove(); });
+    busy = false;
   }
 
   /* ---------- الراوتر ---------- */
