@@ -115,4 +115,7 @@ footer a:hover{color:var(--accent)}
 @media(max-width:520px){
   .shots{grid-template-columns:1fr}
   .cta .btn{width:100%}
+  .phones .back{display:none}
+  .phones img{width:min(86%,300px)}
+  .phones{padding:0 4px}
 }
