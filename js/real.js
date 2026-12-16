@@ -93,13 +93,13 @@ async function loadAll() {
     COMPANIES[key] = {
       id: c.id, n: c.name || 'شركة', cat: c.sector || j.sector || '',
       area: c.district || j.district || '', about: c.about || '',
-      rate: null, reviews: 0, vip: !!c.vip
+      rate: null, reviews: 0, vip: !!c.vip, demo: !!c.is_demo
     };
     if (c.vip) VIP_COS[key] = true;
     JOBS.push({
       id: j.id, co: key, t: j.title, b: c.name || 'شركة',
       cat: j.sector || '', area: j.district || '', zone: j.district || '',
-      gov: j.governorate || c.governorate || null,
+      gov: j.governorate || c.governorate || null, demo: !!c.is_demo,
       pay: j.pay ? String(j.pay) : '', pay2: '',
       unit: 'ج.م / ' + (j.pay_period === 'يومي' ? 'يوم' : j.pay_period === 'بالحصة' ? 'حصة' : 'شهر'),
       period: j.pay_period || 'شهري', mode: j.type || 'دوام كامل',
@@ -597,6 +597,7 @@ async function boot() {
     if (API.configured) {
       const st = await API.settings();
       if (st && st.external && st.external.google === false) document.body.classList.add('nogoogle');
+      window.SH = window.SH || {}; SH.demoBadges = !(st && String(st.demo_badges) === '0');
     }
     if (!API.configured) {
       if (b) b.remove();

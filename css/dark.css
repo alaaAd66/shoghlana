@@ -192,3 +192,7 @@ html.dark select.input option{background:#15151A;color:#F6F2EF}
 /* تحديث التطبيق */
 html.dark .pullpill{background:rgba(32,32,36,.95);color:#fff;border-color:rgba(255,255,255,.12)}
 html.dark .updbar{background:#2A2A31;color:#fff}
+
+html.dark .demochip{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.14);color:rgba(255,255,255,.72)}
+html.dark .demoline{background:rgba(255,107,56,.12);border-color:rgba(255,107,56,.28);color:rgba(255,255,255,.72)}
+html.dark .demoline b{color:#fff}

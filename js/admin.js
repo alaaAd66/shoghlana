@@ -542,8 +542,24 @@
       '<div class="field"><label>تنبيه فوق لوحة الفرص (سيبه فاضي لو مش عايزه)</label>' +
       '<textarea class="area" id="st-notice" placeholder="مثال: النهاردة آخر يوم في عرض الاشتراك">' + esc(s.notice || '') + '</textarea></div>' +
       '<button class="btn" data-adm-savecopy style="margin-top:6px">حفظ الكلام</button>' +
+      '</div>' +
+      '<div class="sec"><h3>الداتا التجريبية</h3></div>' +
+      '<div class="card" style="padding:14px">' +
+      '<b style="font-size:12.5px;display:block;margin-bottom:5px">شارات «مثال»</b>' +
+      '<span style="font-size:11.5px;color:var(--ink2);display:block;line-height:1.7">الشركات والفرص التجريبية بتظهر بشارة «مثال»، وفيه سطر توضيحي فوق لوحة الفرص. السطر بيختفي لوحده لما تبقى عندك 10 فرص حقيقية أو أكتر، وتقدر تقفل الشارات كلها من هنا في أي وقت.</span>' +
+      '<button class="adm-btn ' + (s.demo_badges === '0' ? 'go' : 'danger') + '" data-adm-demobadges="' + (s.demo_badges === '0' ? '1' : '0') + '" style="margin-top:9px;width:100%">' +
+      (s.demo_badges === '0' ? 'تشغيل شارات «مثال»' : 'إقفال شارات «مثال»') + '</button>' +
       '</div>');
   }
+
+  ADM.demoBadges = async function (on) {
+    try {
+      var r = await API.sb().from('app_settings').upsert({ key: 'demo_badges', value: on ? '1' : '0', updated_at: new Date().toISOString() });
+      if (r.error) throw new Error(r.error.message);
+      await ADM.load(); ADM.paint('settings');
+      toast(on ? 'شارات «مثال» اشتغلت' : 'شارات «مثال» اتقفلت');
+    } catch (e) { toast(e.message); }
+  };
 
   ADM.savePlan = async function (code) {
     try {
@@ -805,7 +821,7 @@
 
   /* ---------- أحداث ---------- */
   document.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-adm-user],[data-adm-co],[data-adm-tab],[data-adm-editjob],[data-adm-deljob],[data-adm-deljob-ok],[data-adm-savejob],[data-adm-mk-new],[data-adm-mk-edit],[data-adm-mk-save],[data-adm-mk-toggle],[data-adm-mk-approve],[data-adm-mk-paid],[data-adm-newco],[data-adm-saveco],[data-adm-newsub],[data-adm-activate],[data-adm-seeker],[data-adm-open],[data-adm-stopsub],[data-adm-delct],[data-adm-printct],[data-adm-saveplan],[data-adm-savecopy]');
+    var t = e.target.closest('[data-adm-user],[data-adm-co],[data-adm-tab],[data-adm-editjob],[data-adm-deljob],[data-adm-deljob-ok],[data-adm-savejob],[data-adm-mk-new],[data-adm-mk-edit],[data-adm-mk-save],[data-adm-mk-toggle],[data-adm-mk-approve],[data-adm-mk-paid],[data-adm-newco],[data-adm-saveco],[data-adm-newsub],[data-adm-activate],[data-adm-seeker],[data-adm-open],[data-adm-stopsub],[data-adm-delct],[data-adm-printct],[data-adm-saveplan],[data-adm-savecopy],[data-adm-demobadges],[data-adm-approve]');
     if (!t) return;
     e.preventDefault(); e.stopPropagation();
 
@@ -858,6 +874,7 @@
     if (t.dataset.admPrintct) { ADM.printContract(t.dataset.admPrintct); return; }
     if (t.dataset.admSaveplan) { ADM.savePlan(t.dataset.admSaveplan); return; }
     if (t.hasAttribute('data-adm-savecopy')) { ADM.saveCopy(); return; }
+    if (t.dataset.admDemobadges) { ADM.demoBadges(t.dataset.admDemobadges === '1'); return; }
   }, true);
 
   /* ---------- تحميل خفيف بعد الدخول ---------- */
