@@ -120,8 +120,8 @@
       const size = Math.max(1, opts.size || 25);
       const f = opts.filters || {};
       let q = sb().from('jobs')
-        .select('id,title,sector,district,governorate,pay,pay_period,type,slots,created_at,company:companies(id,name,sector,district,governorate,about,vip,is_demo)', { count: 'exact' })
-        .eq('status', 'open').order('created_at', { ascending: false })
+        .select('id,title,sector,district,governorate,pay,pay_period,type,slots,created_at,vip,company:companies(id,name,sector,district,governorate,about,vip,is_demo,owner_id)', { count: 'exact' })
+        .eq('status', 'open').order('vip', { ascending: false }).order('created_at', { ascending: false })
         .range(from, from + size - 1);
       if (f.gov && f.gov !== 'الكل') q = q.eq('governorate', f.gov);
       if (f.sector && f.sector !== 'الكل') q = q.eq('sector', f.sector);
@@ -141,7 +141,7 @@
     /* تفاصيل فرصة واحدة · الوصف والمطلوب بييجوا هنا بس عشان البورد يفضل خفيف */
     async job(id) {
       return data(sb().from('jobs')
-        .select('id,title,sector,district,governorate,pay,pay_period,type,descr,reqs,slots,created_at,company:companies(id,name,sector,district,governorate,about,vip,is_demo)')
+        .select('id,title,sector,district,governorate,pay,pay_period,type,descr,reqs,slots,created_at,vip,company:companies(id,name,sector,district,governorate,about,vip,is_demo,owner_id)')
         .eq('id', id).maybeSingle());
     },
     async postJob(row) {
@@ -291,8 +291,51 @@
 
     /* ---------- المنشورات ---------- */
     async posts() {
-      return data(sb().from('posts').select('id,body,district,author_name,created_at')
-        .order('created_at', { ascending: false }).limit(50)) || [];
+      return data(sb().from('posts').select('id,body,district,author_name,author_id,created_at,vip,author:profiles(name,badge)')
+        .order('vip', { ascending: false }).order('created_at', { ascending: false }).limit(50)) || [];
+    },
+    /* ---------- بيد الأدمن: الشارة و VIP ---------- */
+    async badgedIds() {
+      try { return data(sb().from('profiles').select('id').eq('badge', true)) || []; }
+      catch (e) { return []; }
+    },
+    async setBadge(userId, on) {
+      const r = await sb().from('profiles').update({ badge: !!on, badge_at: on ? new Date().toISOString() : null }).eq('id', userId);
+      if (r.error) throw r.error;
+      return true;
+    },
+    async setPostVip(postId, on) {
+      const r = await sb().from('posts').update({ vip: !!on }).eq('id', postId);
+      if (r.error) throw r.error;
+      return true;
+    },
+    async setJobVip(jobId, on) {
+      const r = await sb().from('jobs').update({ vip: !!on }).eq('id', jobId);
+      if (r.error) throw r.error;
+      return true;
+    },
+    async accountDetail(userId) {
+      const sb2 = sb();
+      const [p, posts, jobs, apps] = await Promise.all([
+        sb2.from('profiles').select('*').eq('id', userId).maybeSingle(),
+        sb2.from('posts').select('id', { count: 'exact', head: true }).eq('author_id', userId),
+        sb2.from('companies').select('id,name').eq('owner_id', userId),
+        sb2.from('applications').select('id', { count: 'exact', head: true }).eq('seeker_id', userId)
+      ]);
+      const cos = jobs.data || [];
+      let jobCount = 0;
+      if (cos.length) {
+        const jr = await sb2.from('jobs').select('id', { count: 'exact', head: true }).in('company_id', cos.map(c => c.id));
+        jobCount = jr.count || 0;
+      }
+      let views = 0;
+      const pr = await sb2.from('posts').select('id').eq('author_id', userId);
+      const ids = (pr.data || []).map(x => x.id);
+      if (ids.length) {
+        const vr = await sb2.from('post_views').select('id', { count: 'exact', head: true }).in('post_id', ids);
+        views = vr.count || 0;
+      }
+      return { profile: p.data, posts: posts.count || 0, jobs: jobCount, companies: cos, applications: apps.count || 0, views: views };
     },
     async myPostCount() {
       const s = await API.session();

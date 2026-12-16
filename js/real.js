@@ -77,7 +77,7 @@ function addJobRow(j) {
   COMPANIES[key] = {
     id: c.id, n: c.name || 'شركة', cat: c.sector || j.sector || '',
     area: c.district || j.district || '', about: c.about || '',
-    rate: null, reviews: 0, vip: !!c.vip, demo: !!c.is_demo
+    rate: null, reviews: 0, vip: !!c.vip, demo: !!c.is_demo, owner: c.owner_id || null
   };
   if (c.vip) VIP_COS[key] = true;
   const per = j.pay_period || 'شهري';
@@ -86,7 +86,7 @@ function addJobRow(j) {
   JOBS.push({
     id: j.id, co: key, t: j.title, b: c.name || 'شركة',
     cat: j.sector || '', area: j.district || '', zone: j.district || '',
-    gov: j.governorate || c.governorate || null, demo: !!c.is_demo,
+    gov: j.governorate || c.governorate || null, demo: !!c.is_demo, vip: !!j.vip,
     pay: j.pay ? String(j.pay) : '', pay2: '', mth: mth,
     unit: 'ج.م / ' + (per === 'يومي' ? 'يوم' : per === 'بالحصة' ? 'حصة' : 'شهر'),
     period: per, mode: j.type || 'دوام كامل',
@@ -175,12 +175,17 @@ async function loadAll(opts) {
     photo: p.photo_path || null
   };
 
+  // مين عليه شارة (بيد الأدمن)
+  try { const bs = await API.badgedIds(); SH.badged = {}; (bs || []).forEach(function (r) { SH.badged[r.id] = 1; }); }
+  catch (e) { SH.badged = {}; }
+
   // منشورات المجتمع
   const posts = await API.posts();
   POSTS.length = 0;
   posts.forEach(x => POSTS.push({
     id: x.id, author_id: x.author_id || null, who: x.author_name || 'مستخدم', area: x.district || 'القاهرة',
-    time: relTime(x.created_at), body: x.body, likes: 0, comments: 0, tone: 0
+    time: relTime(x.created_at), body: x.body, likes: 0, comments: 0, tone: 0,
+    vip: !!x.vip, badge: !!(x.author && x.author.badge)
   }));
 
   // تقديماتي

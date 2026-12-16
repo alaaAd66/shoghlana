@@ -63,7 +63,8 @@
       sb.from('app_settings').select('*'),
       sb.from('marketers').select('*').order('created_at', { ascending: false }),
       sb.from('commissions').select('*').order('created_at', { ascending: false }).limit(500),
-      sb.from('marketer_events').select('*').order('at', { ascending: false }).limit(500)
+      sb.from('marketer_events').select('*').order('at', { ascending: false }).limit(500),
+      sb.from('posts').select('id,body,author_name,author_id,created_at,vip').order('created_at', { ascending: false }).limit(60)
     ]);
     ADM.d.profiles = r[0].data || [];
     ADM.d.companies = r[1].data || [];
@@ -74,6 +75,7 @@
     ADM.d.marketers = r[7].data || [];
     ADM.d.commissions = r[8].data || [];
     ADM.d.marketerEvents = r[9].data || [];
+    ADM.d.posts = r[10].data || [];
     ADM.d.settings = {};
     (r[6].data || []).forEach(function (s) { ADM.d.settings[s.key] = s.value; });
     ADM.ready = true;
@@ -126,6 +128,7 @@
   var NAV = [
     ['accounts', 'الحسابات'],
     ['jobs', 'الفرص'],
+    ['posts', 'المنشورات'],
     ['subs', 'الاشتراكات'],
     ['settings', 'الإعدادات'],
     ['marketers', 'المسوّقين']
@@ -173,9 +176,12 @@
     var list = ps.map(function (p) {
       var roleAr = p.role === 'admin' ? 'مطور' : p.role === 'company' ? 'شركة' : 'باحث';
       return '<div class="adm-row">' +
-        '<div class="who"><b>' + esc(p.name || 'بدون اسم') + '</b>' +
+        '<div class="who"><b>' + esc(p.name || 'بدون اسم') + (p.badge ? ' <span class="abadge">شارة</span>' : '') + '</b>' +
         '<span>' + esc(p.email || '') + ' · ' + roleAr + (p.district ? ' · ' + esc(p.district) : '') + '</span></div>' +
         (p.suspended ? '<span class="adm-pill bad">موقوف</span>' : '<span class="adm-pill good">شغال</span>') +
+        '<button class="adm-btn ' + (p.badge ? 'go' : '') + '" data-adm-badge="' + p.id + ':' + (p.badge ? '1' : '0') + '">' +
+        (p.badge ? 'شيل الشارة' : 'امنح شارة') + '</button>' +
+        '<button class="adm-btn" data-adm-user-open="' + p.id + '">ملف الحساب</button>' +
         (p.role === 'admin' ? '' :
           '<button class="adm-btn ' + (p.suspended ? 'go' : 'danger') + '" data-adm-user="' + p.id + ':' + (p.suspended ? '1' : '0') + '">' +
           (p.suspended ? 'تفعيل' : 'إيقاف') + '</button>') +
@@ -188,7 +194,8 @@
       '<div class="adm-kpi"><b>' + sus + '</b><span>موقوف</span></div>' +
       '</div>' +
       '<div class="sec"><h3>الأفراد</h3><span class="link">' + ps.length + '</span></div>' +
-      '<div class="card" style="padding:2px 0">' + list + '</div>';
+      '<div class="card" style="padding:2px 0">' + list + '</div>' +
+      '<p class="adm-hint">«امنح شارة» بتدّي الحساب شارة تظهر جنب اسمه على منشوراته وصفحة شركته وكروت الفرص، وبيوصله إشعار في الجرس. مش بندخل حساب حد — كل حاجة من هنا.</p>';
   }
 
   function companiesBody() {
@@ -324,6 +331,8 @@
         '<div class="who"><b>' + esc(j.title) + '</b>' +
         '<span>' + esc(co) + ' · ' + esc(j.district || '') + (j.pay ? ' · ' + fmt(j.pay) + ' ج.م' : '') +
         ' · ' + (j.status === 'open' ? 'مفتوحة' : 'مقفولة') + '</span></div>' +
+        (j.vip ? '<span class="adm-pill vip">VIP</span>' : '') +
+        '<button class="adm-btn ' + (j.vip ? 'go' : '') + '" data-adm-vip-job="' + j.id + ':' + (j.vip ? '1' : '0') + '">' + (j.vip ? 'شيل VIP' : 'خليها VIP') + '</button>' +
         '<button class="adm-btn" data-adm-editjob="' + j.id + '">تعديل</button>' +
         '<button class="adm-btn danger" data-adm-deljob="' + j.id + '">حذف</button>' +
         '</div>';
@@ -763,7 +772,55 @@
   };
 
   /* ---------- الرسم ---------- */
-  var SCREENS = { accounts: accounts, jobs: jobs, subs: subs, settings: settings, marketers: marketers };
+  /* ---------- المنشورات (VIP بيد الأدمن) ---------- */
+  function posts() {
+    var list = (ADM.d.posts || []).map(function (p) {
+      return '<div class="adm-row">' +
+        '<div class="who"><b>' + esc((p.body || '').slice(0, 70)) + '</b>' +
+        '<span>' + esc(p.author_name || 'مستخدم') + ' · ' + esc(relTime(p.created_at)) + '</span></div>' +
+        (p.vip ? '<span class="adm-pill vip">VIP</span>' : '') +
+        '<button class="adm-btn ' + (p.vip ? 'go' : '') + '" data-adm-vip-post="' + p.id + ':' + (p.vip ? '1' : '0') + '">' + (p.vip ? 'شيل VIP' : 'خليها VIP') + '</button>' +
+        '</div>';
+    }).join('') || '<div class="adm-row"><div class="who"><span>مفيش منشورات</span></div></div>';
+    shell('المنشورات', '<div class="adm-kpis"><div class="adm-kpi"><b>' + (ADM.d.posts || []).length + '</b><span>منشور</span></div>' +
+      '<div class="adm-kpi"><b>' + (ADM.d.posts || []).filter(function (p) { return p.vip; }).length + '</b><span>VIP</span></div></div>' +
+      '<div class="sec"><h3>كل المنشورات</h3><span class="link">' + (ADM.d.posts || []).length + '</span></div>' +
+      '<div class="card" style="padding:2px 0">' + list + '</div>' +
+      '<p class="adm-hint">منشور VIP بيطلع فوق المنشورات التانية وبشكل مميز، وصاحبه بيوصله إشعار.</p>');
+  }
+
+  /* ---------- ملف الحساب (قراءة بس — مش بندخل حساب حد) ---------- */
+  ADM.userDetail = async function (id) {
+    var p = (ADM.d.profiles || []).find(function (x) { return x.id === id; });
+    document.getElementById('view').innerHTML = topbar('ملف الحساب', { back: true }) +
+      '<div class="scroll"><div class="card" style="padding:20px;margin-top:12px">بجمع بيانات الحساب…</div></div>';
+    var d = null, err = '';
+    try { d = await API.accountDetail(id); } catch (e) { err = e.message; }
+    var pr = (d && d.profile) || p || {};
+    var roleAr = pr.role === 'admin' ? 'مطور' : pr.role === 'company' ? 'شركة' : 'باحث';
+    var row = function (k, v) { return '<div class="adm-kv"><span>' + k + '</span><b>' + esc(String(v == null || v === '' ? '—' : v)) + '</b></div>'; };
+    document.getElementById('view').innerHTML = topbar('ملف الحساب', { back: true }) +
+      '<div class="scroll">' +
+      '<div class="card" style="padding:16px;margin-top:12px">' +
+        '<div class="adm-row" style="padding:0;border:0"><div class="who"><b>' + esc(pr.name || 'بدون اسم') + (pr.badge ? ' <span class="abadge">شارة</span>' : '') + '</b>' +
+        '<span>' + esc(pr.email || '') + ' · ' + roleAr + '</span></div>' +
+        (pr.suspended ? '<span class="adm-pill bad">موقوف</span>' : '<span class="adm-pill good">شغال</span>') + '</div>' +
+        '<div class="adm-kvs" style="margin-top:12px">' +
+          row('التليفون', pr.phone) + row('المنطقة', pr.district) + row('اتسجل', pr.created_at ? relTime(pr.created_at) : '—') +
+          row('منشورات', d ? d.posts : '—') + row('فرص', d ? d.jobs : '—') + row('تقديمات', d ? d.applications : '—') +
+          row('مشاهدات منشوراته', d ? d.views : '—') + row('شركاته', d && d.companies && d.companies.length ? d.companies.map(function (c) { return c.name; }).join(' · ') : '—') +
+        '</div>' +
+        (err ? '<p class="adm-hint">بعض الأرقام مش ظاهرة: ' + esc(err) + '</p>' : '') +
+        '<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">' +
+          '<button class="adm-btn ' + (pr.badge ? 'go' : '') + '" data-adm-badge="' + pr.id + ':' + (pr.badge ? '1' : '0') + '">' + (pr.badge ? 'شيل الشارة' : 'امنح شارة') + '</button>' +
+          (pr.role === 'admin' ? '' : '<button class="adm-btn ' + (pr.suspended ? 'go' : 'danger') + '" data-adm-user="' + pr.id + ':' + (pr.suspended ? '1' : '0') + '">' + (pr.suspended ? 'تفعيل الحساب' : 'إيقاف الحساب') + '</button>') +
+          '<button class="adm-btn" data-adm-tab="people">رجوع للحسابات</button>' +
+        '</div>' +
+        '<p class="adm-hint">دي شاشة قراءة بس. مفيش دخول على حساب حد، والشغل كله من هنا.</p>' +
+      '</div></div>';
+  };
+
+  var SCREENS = { accounts: accounts, jobs: jobs, posts: posts, subs: subs, settings: settings, marketers: marketers };
   ADM.paint = function (section) {
     ADM.section = section;
     if (!isAdmin()) { denied(); return; }
@@ -789,6 +846,11 @@
   function adminRoute() {
     var h = (location.hash || '').replace(/^#\/?/, '');
     var parts = h.split('/');
+    if (parts[0] === 'admin' && parts[1] === 'user' && parts[2]) {
+      ADM.section = 'accounts';
+      ADM.userDetail(parts[2]);
+      return true;
+    }
     if (parts[0] === 'admin' && parts[1] && SCREENS[parts[1]]) {
       ADM.open(parts[1]);
       return true;
@@ -860,12 +922,41 @@
 
   /* ---------- أحداث ---------- */
   document.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-adm-user],[data-adm-co],[data-adm-tab],[data-adm-editjob],[data-adm-deljob],[data-adm-deljob-ok],[data-adm-savejob],[data-adm-mk-new],[data-adm-mk-edit],[data-adm-mk-save],[data-adm-mk-toggle],[data-adm-mk-approve],[data-adm-mk-paid],[data-adm-newco],[data-adm-saveco],[data-adm-newsub],[data-adm-activate],[data-adm-seeker],[data-adm-open],[data-adm-stopsub],[data-adm-delct],[data-adm-printct],[data-adm-saveplan],[data-adm-savecopy],[data-adm-demobadges],[data-adm-approve],[data-adm-gate]');
+    var t = e.target.closest('[data-adm-user],[data-adm-co],[data-adm-tab],[data-adm-editjob],[data-adm-deljob],[data-adm-deljob-ok],[data-adm-savejob],[data-adm-mk-new],[data-adm-mk-edit],[data-adm-mk-save],[data-adm-mk-toggle],[data-adm-mk-approve],[data-adm-mk-paid],[data-adm-newco],[data-adm-saveco],[data-adm-newsub],[data-adm-activate],[data-adm-seeker],[data-adm-open],[data-adm-stopsub],[data-adm-delct],[data-adm-printct],[data-adm-saveplan],[data-adm-savecopy],[data-adm-demobadges],[data-adm-approve],[data-adm-gate],[data-adm-badge],[data-adm-user-open],[data-adm-vip-post],[data-adm-vip-job]');
     if (!t) return;
     e.preventDefault(); e.stopPropagation();
 
     if (t.dataset.admTab) { ADM.tab = t.dataset.admTab; ADM.paint('accounts'); return; }
 
+    if (t.dataset.admBadge) {
+      var bd = t.dataset.admBadge.split(':');
+      var onB = bd[1] !== '1';
+      API.setBadge(bd[0], onB).then(function () {
+        return ADM.load();
+      }).then(function () {
+        if ((location.hash || '').indexOf('/admin/user/') > -1) { ADM.userDetail(bd[0]); }
+        else { ADM.paint(ADM.section || 'accounts'); }
+        toast(onB ? 'الشارة اتمنحت' : 'الشارة اتشالت');
+      }).catch(function (e) { toast(e.message); });
+      return;
+    }
+    if (t.dataset.admUserOpen) { location.hash = '#/admin/user/' + t.dataset.admUserOpen; ADM.userDetail(t.dataset.admUserOpen); return; }
+    if (t.dataset.admVipPost) {
+      var vp = t.dataset.admVipPost.split(':');
+      var onP = vp[1] !== '1';
+      API.setPostVip(vp[0], onP).then(function () { return ADM.load(); }).then(function () {
+        ADM.paint('posts'); toast(onP ? 'المنشور بقى VIP' : 'VIP اتشال');
+      }).catch(function (e) { toast(e.message); });
+      return;
+    }
+    if (t.dataset.admVipJob) {
+      var vj = t.dataset.admVipJob.split(':');
+      var onJ = vj[1] !== '1';
+      API.setJobVip(vj[0], onJ).then(function () { return ADM.load(); }).then(function () {
+        ADM.paint('jobs'); toast(onJ ? 'الفرصة بقت VIP' : 'VIP اتشال');
+      }).catch(function (e) { toast(e.message); });
+      return;
+    }
     if (t.dataset.admUser) {
       var u = t.dataset.admUser.split(':');
       var next = u[1] !== '1';

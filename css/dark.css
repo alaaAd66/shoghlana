@@ -265,3 +265,11 @@ html.dark .topcta svg{color:#14100E}
 html.dark .cvpaper h4{color:#B4360C}
 html.dark .viewsbtn{background:rgba(255,255,255,.07);border-color:var(--line);color:var(--ink)}
 html.dark .viewrow{border-bottom-color:var(--line)}
+
+/* ===== شارة و VIP في الوضع الليلي ===== */
+html.dark .abadge{background:linear-gradient(135deg,rgba(255,190,110,.22),rgba(255,150,60,.16));
+  color:#ffd79a;border-color:rgba(255,180,90,.42)}
+html.dark .vipcard{border-color:rgba(255,150,70,.55);
+  box-shadow:0 0 0 1px rgba(255,150,70,.18),0 12px 26px -18px rgba(0,0,0,.9)}
+html.dark .adm-pill.vip{background:rgba(255,180,90,.18);color:#ffd79a;border-color:rgba(255,180,90,.4)}
+html.dark .adm-kv{border-bottom-color:rgba(255,255,255,.1)}
