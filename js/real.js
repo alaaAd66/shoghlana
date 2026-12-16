@@ -150,6 +150,11 @@ async function loadAll(opts) {
   };
   if (p.district) { state.area = p.district; }
   try { SH.myPosts = await API.myPostCount(); } catch (e) { SH.myPosts = 0; }
+  try {
+    const vr = await API.myPostViewRows();
+    SH.viewCount = {};
+    vr.forEach(function (v) { SH.viewCount[v.post_id] = (SH.viewCount[v.post_id] || 0) + 1; });
+  } catch (e) { SH.viewCount = {}; }
   try { await loadNotifs(); } catch (e) {}
 
   // الفرص والشركات — صفحة أولى من السيرفر مع العدد الحقيقي

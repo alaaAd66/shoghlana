@@ -263,3 +263,5 @@ html.dark .topcta{color:#14100E}
 html.dark .topcta svg{color:#14100E}
 /* عناوين جوه ورق السيرة: برتقالي أغمق على الأبيض */
 html.dark .cvpaper h4{color:#B4360C}
+html.dark .viewsbtn{background:rgba(255,255,255,.07);border-color:var(--line);color:var(--ink)}
+html.dark .viewrow{border-bottom-color:var(--line)}

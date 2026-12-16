@@ -264,6 +264,28 @@
       }
     },
 
+    /* ---------- مشاهدات البوستات ---------- */
+    /* كل حد بيسجل نفسه بس · الزائر بيدخل من غير هوية */
+    async recordPostView(postId, visitorKey) {
+      if (!postId) return null;
+      const s = await API.session().catch(function () { return null; });
+      const row = { post_id: postId };
+      if (s && s.user) row.viewer_id = s.user.id;
+      else row.visitor_key = String(visitorKey || 'anon');
+      return data(sb().from('post_views').insert(row).select('id').maybeSingle());
+    },
+    /* القايمة بترجع لصاحب البوست أو الأدمن بس — القفل في RLS */
+    async postViews(postId) {
+      return data(sb().from('post_views')
+        .select('created_at,viewer:profiles(name,district)')
+        .eq('post_id', postId).order('created_at', { ascending: false }).limit(300)) || [];
+    },
+    async myPostViewRows() {
+      const s = await API.session();
+      if (!s) return [];
+      return data(sb().from('post_views').select('post_id,created_at').limit(2000)) || [];
+    },
+
     /* ---------- المنشورات ---------- */
     async posts() {
       return data(sb().from('posts').select('id,body,district,author_name,created_at')
