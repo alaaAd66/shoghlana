@@ -175,17 +175,18 @@
     var sus = ps.filter(function (p) { return p.suspended; }).length;
     var list = ps.map(function (p) {
       var roleAr = p.role === 'admin' ? 'مطور' : p.role === 'company' ? 'شركة' : 'باحث';
-      return '<div class="adm-row">' +
+      return '<div class="adm-row acct">' +
         '<div class="who"><b>' + esc(p.name || 'بدون اسم') + (p.badge ? ' <span class="abadge">شارة</span>' : '') + '</b>' +
         '<span>' + esc(p.email || '') + ' · ' + roleAr + (p.district ? ' · ' + esc(p.district) : '') + '</span></div>' +
-        (p.suspended ? '<span class="adm-pill bad">موقوف</span>' : '<span class="adm-pill good">شغال</span>') +
-        '<button class="adm-btn ' + (p.badge ? 'go' : '') + '" data-adm-badge="' + p.id + ':' + (p.badge ? '1' : '0') + '">' +
-        (p.badge ? 'شيل الشارة' : 'امنح شارة') + '</button>' +
-        '<button class="adm-btn" data-adm-user-open="' + p.id + '">ملف الحساب</button>' +
-        (p.role === 'admin' ? '' :
-          '<button class="adm-btn ' + (p.suspended ? 'go' : 'danger') + '" data-adm-user="' + p.id + ':' + (p.suspended ? '1' : '0') + '">' +
-          (p.suspended ? 'تفعيل' : 'إيقاف') + '</button>') +
-        '</div>';
+        '<div class="adm-acts">' +
+          (p.suspended ? '<span class="adm-pill bad">موقوف</span>' : '<span class="adm-pill good">شغال</span>') +
+          '<button class="adm-btn ' + (p.badge ? 'go' : '') + '" data-adm-badge="' + p.id + ':' + (p.badge ? '1' : '0') + '">' +
+          (p.badge ? 'شيل الشارة' : 'امنح شارة') + '</button>' +
+          '<button class="adm-btn" data-adm-user-open="' + p.id + '">ملف الحساب</button>' +
+          (p.role === 'admin' ? '' :
+            '<button class="adm-btn ' + (p.suspended ? 'go' : 'danger') + '" data-adm-user="' + p.id + ':' + (p.suspended ? '1' : '0') + '">' +
+            (p.suspended ? 'تفعيل' : 'إيقاف') + '</button>') +
+        '</div></div>';
     }).join('') || '<div class="adm-row"><div class="who"><span>مفيش حسابات</span></div></div>';
 
     return '<div class="adm-kpis">' +

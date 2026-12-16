@@ -1190,3 +1190,9 @@ body.pulling,body.pulling *{-webkit-user-select:none;user-select:none}
 .adm-kv span{color:var(--ink2)}
 .adm-kv b{font-weight:700}
 .adm-pill.vip{background:#ffe6b8;color:#7a4a00;border-color:#f0bf72}
+
+/* صف الحساب في اللوحة: الاسم فوق والأزرار تحته */
+.adm-row.acct{display:block}
+.adm-row.acct .who{max-width:100%}
+.adm-row.acct .who span{display:block;overflow-wrap:anywhere}
+.adm-row.acct .adm-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px;align-items:center}
