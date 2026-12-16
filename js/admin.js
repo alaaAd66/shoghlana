@@ -831,6 +831,7 @@
   ADM.open = async function (section) {
     ADM.section = section;
     if (!isAdmin()) { denied(); return; }
+    if (ADM.ready) { try { await ADM.load(); } catch (e) {} }
     if (!ADM.ready) {
       document.getElementById('view').innerHTML = topbar('لوحة المطور', { back: true }) +
         '<div class="scroll"><div class="card" style="padding:22px;text-align:center;margin-top:12px">بجيب البيانات…</div></div>';
