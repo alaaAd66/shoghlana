@@ -357,7 +357,7 @@ if (state.area) state.sort = 'الأقرب';
 const LOGO='assets/logo-icon.png';
 const APEX_A='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MDcuMiA2MDcuMiIgd2lkdGg9IjYwNy4yIiBoZWlnaHQ9IjYwNy4yIj48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg2MC43Miw5OC4xMCkiIGZpbGw9IiNGRjRCMTIiPjxwYXRoIGQ9Ik0yNTMuMDAsMC4wMCBMMC4wMCw0MTEuMDAgTDU2LjAwLDQxMS4wMCBMMjUzLjAwLDkxLjAwIEw0NTAuMDAsNDExLjAwIEw1MDYuMDAsNDExLjAwIFoiLz48cGF0aCBkPSJNMjUzLjAwLDI4OS4wMCBMNzYuMDAsNDExLjAwIEwxMzMuMDAsNDExLjAwIEwyNTMuMDAsMzI4LjAwIEwzNzMuMDAsNDExLjAwIEw0MzAuMDAsNDExLjAwIFoiLz48L2c+PC9zdmc+';
 const APEX_EMBLEM='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjAwIiB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCI+PHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBmaWxsPSIjMTAxMDE0IiBkPSJNMS4wMCwxMDAuMDAgYTk5LjAwLDk5LjAwIDAgMSwwIDE5OC4wMCwwIGE5OS4wMCw5OS4wMCAwIDEsMCAtMTk4LjAwLDAgTTUuNTAsMTAwLjAwIGE5NC41MCw5NC41MCAwIDEsMCAxODkuMDAsMCBhOTQuNTAsOTQuNTAgMCAxLDAgLTE4OS4wMCwwIi8+PHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBmaWxsPSIjMTAxMDE0IiBkPSJNMTEuNDAsMTAwLjAwIGE4OC42MCw4OC42MCAwIDEsMCAxNzcuMjAsMCBhODguNjAsODguNjAgMCAxLDAgLTE3Ny4yMCwwIE0xMi40MCwxMDAuMDAgYTg3LjYwLDg3LjYwIDAgMSwwIDE3NS4yMCwwIGE4Ny42MCw4Ny42MCAwIDEsMCAtMTc1LjIwLDAiLz48ZyBmaWxsPSIjRkY0QjEyIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzNS4wMCwyNC4wMCkgc2NhbGUoMC4yNTY5MikiPjxwYXRoIGQ9Ik0yNTMuMDAsMC4wMCBMMC4wMCw0MTEuMDAgTDU2LjAwLDQxMS4wMCBMMjUzLjAwLDkxLjAwIEw0NTAuMDAsNDExLjAwIEw1MDYuMDAsNDExLjAwIFoiLz48cGF0aCBkPSJNMjUzLjAwLDI4OS4wMCBMNzYuMDAsNDExLjAwIEwxMzMuMDAsNDExLjAwIEwyNTMuMDAsMzI4LjAwIEwzNzMuMDAsNDExLjAwIEw0MzAuMDAsNDExLjAwIFoiLz48L2c+PHBhdGggZmlsbD0iIzEwMTAxNCIgZD0iTTUzLjQxNzk2ODc1IC0xMy4yODEyNUgyNC4wMjM0Mzc1TDE5LjM4NDc2NTYyNSAwLjBIMC40ODgyODEyNUwyNy40OTAyMzQzNzUgLTcyLjkwMDM5MDYyNUg0OS45MDIzNDM3NUw3Ni45MDQyOTY4NzUgMC4wSDU4LjAwNzgxMjVaTTI4LjcxMDkzNzUgLTI2LjgwNjY0MDYyNUg0OC42ODE2NDA2MjVMMzguNzIwNzAzMTI1IC01NS44MTA1NDY4NzVaIE0xMTYuNTcyMjY1NjI1IC03Mi45MDAzOTA2MjVIMTQ3Ljc3MzQzNzVRMTYxLjY4OTQ1MzEyNSAtNzIuOTAwMzkwNjI1IDE2OS4xMzU3NDIxODc1IC02Ni43MjM2MzI4MTI1UTE3Ni41ODIwMzEyNSAtNjAuNTQ2ODc1IDE3Ni41ODIwMzEyNSAtNDkuMTIxMDkzNzVRMTc2LjU4MjAzMTI1IC0zNy42NDY0ODQzNzUgMTY5LjEzNTc0MjE4NzUgLTMxLjQ2OTcyNjU2MjVRMTYxLjY4OTQ1MzEyNSAtMjUuMjkyOTY4NzUgMTQ3Ljc3MzQzNzUgLTI1LjI5Mjk2ODc1SDEzNS4zNzEwOTM3NVYwLjBIMTE2LjU3MjI2NTYyNVpNMTM1LjM3MTA5Mzc1IC01OS4yNzczNDM3NVYtMzguOTE2MDE1NjI1SDE0NS43NzE0ODQzNzVRMTUxLjI0MDIzNDM3NSAtMzguOTE2MDE1NjI1IDE1NC4yMTg3NSAtNDEuNTc3MTQ4NDM3NVExNTcuMTk3MjY1NjI1IC00NC4yMzgyODEyNSAxNTcuMTk3MjY1NjI1IC00OS4xMjEwOTM3NVExNTcuMTk3MjY1NjI1IC01NC4wMDM5MDYyNSAxNTQuMjE4NzUgLTU2LjY0MDYyNVExNTEuMjQwMjM0Mzc1IC01OS4yNzczNDM3NSAxNDUuNzcxNDg0Mzc1IC01OS4yNzczNDM3NVogTTIxOS44NjMyODEyNSAtNzIuOTAwMzkwNjI1SDI3MC41OTU3MDMxMjVWLTU4LjY5MTQwNjI1SDIzOC42NjIxMDkzNzVWLTQ1LjExNzE4NzVIMjY4LjY5MTQwNjI1Vi0zMC45MDgyMDMxMjVIMjM4LjY2MjEwOTM3NVYtMTQuMjA4OTg0Mzc1SDI3MS42Njk5MjE4NzVWMC4wSDIxOS44NjMyODEyNVogTTM1OC43OTg4MjgxMjUgLTM3LjIwNzAzMTI1IDM4NC4wOTE3OTY4NzUgMC4wSDM2NC41MTE3MTg3NUwzNDcuNDcwNzAzMTI1IC0yNC45MDIzNDM3NUwzMzAuNTc2MTcxODc1IDAuMEgzMTAuODk4NDM3NUwzMzYuMTkxNDA2MjUgLTM3LjIwNzAzMTI1TDMxMS44NzUgLTcyLjkwMDM5MDYyNUgzMzEuNTAzOTA2MjVMMzQ3LjQ3MDcwMzEyNSAtNDkuNDE0MDYyNUwzNjMuMzg4NjcxODc1IC03Mi45MDAzOTA2MjVIMzgzLjExNTIzNDM3NVoiIHRyYW5zZm9ybT0ibWF0cml4KDAuMjA1NzYsMC4wMDAwMCwwLjAwMDAwLDAuMjA1NzYsNjAuNDMsMTU1LjAwKSIvPjxwYXRoIGZpbGw9IiMxMDEwMTQiIGQ9Ik01OS45MTIxMDkzNzUgLTcwLjYwNTQ2ODc1Vi01NS4xNzU3ODEyNVE1My45MDYyNSAtNTcuODYxMzI4MTI1IDQ4LjE5MzM1OTM3NSAtNTkuMjI4NTE1NjI1UTQyLjQ4MDQ2ODc1IC02MC41OTU3MDMxMjUgMzcuNDAyMzQzNzUgLTYwLjU5NTcwMzEyNVEzMC42NjQwNjI1IC02MC41OTU3MDMxMjUgMjcuNDQxNDA2MjUgLTU4Ljc0MDIzNDM3NVEyNC4yMTg3NSAtNTYuODg0NzY1NjI1IDI0LjIxODc1IC01Mi45Nzg1MTU2MjVRMjQuMjE4NzUgLTUwLjA0ODgyODEyNSAyNi4zOTE2MDE1NjI1IC00OC40MTMwODU5Mzc1UTI4LjU2NDQ1MzEyNSAtNDYuNzc3MzQzNzUgMzQuMjc3MzQzNzUgLTQ1LjYwNTQ2ODc1TDQyLjI4NTE1NjI1IC00My45OTQxNDA2MjVRNTQuNDQzMzU5Mzc1IC00MS41NTI3MzQzNzUgNTkuNTcwMzEyNSAtMzYuNTcyMjY1NjI1UTY0LjY5NzI2NTYyNSAtMzEuNTkxNzk2ODc1IDY0LjY5NzI2NTYyNSAtMjIuNDEyMTA5Mzc1UTY0LjY5NzI2NTYyNSAtMTAuMzUxNTYyNSA1Ny41NDM5NDUzMTI1IC00LjQ2Nzc3MzQzNzVRNTAuMzkwNjI1IDEuNDE2MDE1NjI1IDM1LjY5MzM1OTM3NSAxLjQxNjAxNTYyNVEyOC43NTk3NjU2MjUgMS40MTYwMTU2MjUgMjEuNzc3MzQzNzUgMC4wOTc2NTYyNVExNC43OTQ5MjE4NzUgLTEuMjIwNzAzMTI1IDcuODEyNSAtMy44MDg1OTM3NVYtMTkuNjc3NzM0Mzc1UTE0Ljc5NDkyMTg3NSAtMTUuOTY2Nzk2ODc1IDIxLjMxMzQ3NjU2MjUgLTE0LjA4NjkxNDA2MjVRMjcuODMyMDMxMjUgLTEyLjIwNzAzMTI1IDMzLjg4NjcxODc1IC0xMi4yMDcwMzEyNVE0MC4wMzkwNjI1IC0xMi4yMDcwMzEyNSA0My4zMTA1NDY4NzUgLTE0LjI1NzgxMjVRNDYuNTgyMDMxMjUgLTE2LjMwODU5Mzc1IDQ2LjU4MjAzMTI1IC0yMC4xMTcxODc1UTQ2LjU4MjAzMTI1IC0yMy41MzUxNTYyNSA0NC4zNjAzNTE1NjI1IC0yNS4zOTA2MjVRNDIuMTM4NjcxODc1IC0yNy4yNDYwOTM3NSAzNS40OTgwNDY4NzUgLTI4LjcxMDkzNzVMMjguMjIyNjU2MjUgLTMwLjMyMjI2NTYyNVExNy4yODUxNTYyNSAtMzIuNjY2MDE1NjI1IDEyLjIzMTQ0NTMxMjUgLTM3Ljc5Mjk2ODc1UTcuMTc3NzM0Mzc1IC00Mi45MTk5MjE4NzUgNy4xNzc3MzQzNzUgLTUxLjYxMTMyODEyNVE3LjE3NzczNDM3NSAtNjIuNSAxNC4yMDg5ODQzNzUgLTY4LjM1OTM3NVEyMS4yNDAyMzQzNzUgLTc0LjIxODc1IDM0LjQyMzgyODEyNSAtNzQuMjE4NzVRNDAuNDI5Njg3NSAtNzQuMjE4NzUgNDYuNzc3MzQzNzUgLTczLjMxNTQyOTY4NzVRNTMuMTI1IC03Mi40MTIxMDkzNzUgNTkuOTEyMTA5Mzc1IC03MC42MDU0Njg3NVogTTEyNi4wNDQ5MjE4NzUgLTcyLjkwMDM5MDYyNUgxNDYuNjAxNTYyNUwxNjMuMjAzMTI1IC00Ni45MjM4MjgxMjVMMTc5LjgwNDY4NzUgLTcyLjkwMDM5MDYyNUgyMDAuNDEwMTU2MjVMMTcyLjYyNjk1MzEyNSAtMzAuNzEyODkwNjI1VjAuMEgxNTMuODI4MTI1Vi0zMC43MTI4OTA2MjVaIE0zMTQuMzQ1NzAzMTI1IC03MC42MDU0Njg3NVYtNTUuMTc1NzgxMjVRMzA4LjMzOTg0Mzc1IC01Ny44NjEzMjgxMjUgMzAyLjYyNjk1MzEyNSAtNTkuMjI4NTE1NjI1UTI5Ni45MTQwNjI1IC02MC41OTU3MDMxMjUgMjkxLjgzNTkzNzUgLTYwLjU5NTcwMzEyNVEyODUuMDk3NjU2MjUgLTYwLjU5NTcwMzEyNSAyODEuODc1IC01OC43NDAyMzQzNzVRMjc4LjY1MjM0Mzc1IC01Ni44ODQ3NjU2MjUgMjc4LjY1MjM0Mzc1IC01Mi45Nzg1MTU2MjVRMjc4LjY1MjM0Mzc1IC01MC4wNDg4MjgxMjUgMjgwLjgyNTE5NTMxMjUgLTQ4LjQxMzA4NTkzNzVRMjgyLjk5ODA0Njg3NSAtNDYuNzc3MzQzNzUgMjg4LjcxMDkzNzUgLTQ1LjYwNTQ2ODc1TDI5Ni43MTg3NSAtNDMuOTk0MTQwNjI1UTMwOC44NzY5NTMxMjUgLTQxLjU1MjczNDM3NSAzMTQuMDAzOTA2MjUgLTM2LjU3MjI2NTYyNVEzMTkuMTMwODU5Mzc1IC0zMS41OTE3OTY4NzUgMzE5LjEzMDg1OTM3NSAtMjIuNDEyMTA5Mzc1UTMxOS4xMzA4NTkzNzUgLTEwLjM1MTU2MjUgMzExLjk3NzUzOTA2MjUgLTQuNDY3NzczNDM3NVEzMDQuODI0MjE4NzUgMS40MTYwMTU2MjUgMjkwLjEyNjk1MzEyNSAxLjQxNjAxNTYyNVEyODMuMTkzMzU5Mzc1IDEuNDE2MDE1NjI1IDI3Ni4yMTA5Mzc1IDAuMDk3NjU2MjVRMjY5LjIyODUxNTYyNSAtMS4yMjA3MDMxMjUgMjYyLjI0NjA5Mzc1IC0zLjgwODU5Mzc1Vi0xOS42Nzc3MzQzNzVRMjY5LjIyODUxNTYyNSAtMTUuOTY2Nzk2ODc1IDI3NS43NDcwNzAzMTI1IC0xNC4wODY5MTQwNjI1UTI4Mi4yNjU2MjUgLTEyLjIwNzAzMTI1IDI4OC4zMjAzMTI1IC0xMi4yMDcwMzEyNVEyOTQuNDcyNjU2MjUgLTEyLjIwNzAzMTI1IDI5Ny43NDQxNDA2MjUgLTE0LjI1NzgxMjVRMzAxLjAxNTYyNSAtMTYuMzA4NTkzNzUgMzAxLjAxNTYyNSAtMjAuMTE3MTg3NVEzMDEuMDE1NjI1IC0yMy41MzUxNTYyNSAyOTguNzkzOTQ1MzEyNSAtMjUuMzkwNjI1UTI5Ni41NzIyNjU2MjUgLTI3LjI0NjA5Mzc1IDI4OS45MzE2NDA2MjUgLTI4LjcxMDkzNzVMMjgyLjY1NjI1IC0zMC4zMjIyNjU2MjVRMjcxLjcxODc1IC0zMi42NjYwMTU2MjUgMjY2LjY2NTAzOTA2MjUgLTM3Ljc5Mjk2ODc1UTI2MS42MTEzMjgxMjUgLTQyLjkxOTkyMTg3NSAyNjEuNjExMzI4MTI1IC01MS42MTEzMjgxMjVRMjYxLjYxMTMyODEyNSAtNjIuNSAyNjguNjQyNTc4MTI1IC02OC4zNTkzNzVRMjc1LjY3MzgyODEyNSAtNzQuMjE4NzUgMjg4Ljg1NzQyMTg3NSAtNzQuMjE4NzVRMjk0Ljg2MzI4MTI1IC03NC4yMTg3NSAzMDEuMjEwOTM3NSAtNzMuMzE1NDI5Njg3NVEzMDcuNTU4NTkzNzUgLTcyLjQxMjEwOTM3NSAzMTQuMzQ1NzAzMTI1IC03MC42MDU0Njg3NVogTTM4MS45NDMzNTkzNzUgLTcyLjkwMDM5MDYyNUg0NDkuMTMwODU5Mzc1Vi01OC42OTE0MDYyNUg0MjQuOTYwOTM3NVYwLjBINDA2LjE2MjEwOTM3NVYtNTguNjkxNDA2MjVIMzgxLjk0MzM1OTM3NVogTTUxMy44NDc2NTYyNSAtNzIuOTAwMzkwNjI1SDU2NC41ODAwNzgxMjVWLTU4LjY5MTQwNjI1SDUzMi42NDY0ODQzNzVWLTQ1LjExNzE4NzVINTYyLjY3NTc4MTI1Vi0zMC45MDgyMDMxMjVINTMyLjY0NjQ4NDM3NVYtMTQuMjA4OTg0Mzc1SDU2NS42NTQyOTY4NzVWMC4wSDUxMy44NDc2NTYyNVogTTYzNy4xNTgyMDMxMjUgLTcyLjkwMDM5MDYyNUg2NjEuMDgzOTg0Mzc1TDY3Ny42ODU1NDY4NzUgLTMzLjg4NjcxODc1TDY5NC4zODQ3NjU2MjUgLTcyLjkwMDM5MDYyNUg3MTguMjYxNzE4NzVWMC4wSDcwMC40ODgyODEyNVYtNTMuMzIwMzEyNUw2ODMuNjkxNDA2MjUgLTE0LjAxMzY3MTg3NUg2NzEuNzc3MzQzNzVMNjU0Ljk4MDQ2ODc1IC01My4zMjAzMTI1VjAuMEg2MzcuMTU4MjAzMTI1WiBNODQyLjQwMjM0Mzc1IC03MC42MDU0Njg3NVYtNTUuMTc1NzgxMjVRODM2LjM5NjQ4NDM3NSAtNTcuODYxMzI4MTI1IDgzMC42ODM1OTM3NSAtNTkuMjI4NTE1NjI1UTgyNC45NzA3MDMxMjUgLTYwLjU5NTcwMzEyNSA4MTkuODkyNTc4MTI1IC02MC41OTU3MDMxMjVRODEzLjE1NDI5Njg3NSAtNjAuNTk1NzAzMTI1IDgwOS45MzE2NDA2MjUgLTU4Ljc0MDIzNDM3NVE4MDYuNzA4OTg0Mzc1IC01Ni44ODQ3NjU2MjUgODA2LjcwODk4NDM3NSAtNTIuOTc4NTE1NjI1UTgwNi43MDg5ODQzNzUgLTUwLjA0ODgyODEyNSA4MDguODgxODM1OTM3NSAtNDguNDEzMDg1OTM3NVE4MTEuMDU0Njg3NSAtNDYuNzc3MzQzNzUgODE2Ljc2NzU3ODEyNSAtNDUuNjA1NDY4NzVMODI0Ljc3NTM5MDYyNSAtNDMuOTk0MTQwNjI1UTgzNi45MzM1OTM3NSAtNDEuNTUyNzM0Mzc1IDg0Mi4wNjA1NDY4NzUgLTM2LjU3MjI2NTYyNVE4NDcuMTg3NSAtMzEuNTkxNzk2ODc1IDg0Ny4xODc1IC0yMi40MTIxMDkzNzVRODQ3LjE4NzUgLTEwLjM1MTU2MjUgODQwLjAzNDE3OTY4NzUgLTQuNDY3NzczNDM3NVE4MzIuODgwODU5Mzc1IDEuNDE2MDE1NjI1IDgxOC4xODM1OTM3NSAxLjQxNjAxNTYyNVE4MTEuMjUgMS40MTYwMTU2MjUgODA0LjI2NzU3ODEyNSAwLjA5NzY1NjI1UTc5Ny4yODUxNTYyNSAtMS4yMjA3MDMxMjUgNzkwLjMwMjczNDM3NSAtMy44MDg1OTM3NVYtMTkuNjc3NzM0Mzc1UTc5Ny4yODUxNTYyNSAtMTUuOTY2Nzk2ODc1IDgwMy44MDM3MTA5Mzc1IC0xNC4wODY5MTQwNjI1UTgxMC4zMjIyNjU2MjUgLTEyLjIwNzAzMTI1IDgxNi4zNzY5NTMxMjUgLTEyLjIwNzAzMTI1UTgyMi41MjkyOTY4NzUgLTEyLjIwNzAzMTI1IDgyNS44MDA3ODEyNSAtMTQuMjU3ODEyNVE4MjkuMDcyMjY1NjI1IC0xNi4zMDg1OTM3NSA4MjkuMDcyMjY1NjI1IC0yMC4xMTcxODc1UTgyOS4wNzIyNjU2MjUgLTIzLjUzNTE1NjI1IDgyNi44NTA1ODU5Mzc1IC0yNS4zOTA2MjVRODI0LjYyODkwNjI1IC0yNy4yNDYwOTM3NSA4MTcuOTg4MjgxMjUgLTI4LjcxMDkzNzVMODEwLjcxMjg5MDYyNSAtMzAuMzIyMjY1NjI1UTc5OS43NzUzOTA2MjUgLTMyLjY2NjAxNTYyNSA3OTQuNzIxNjc5Njg3NSAtMzcuNzkyOTY4NzVRNzg5LjY2Nzk2ODc1IC00Mi45MTk5MjE4NzUgNzg5LjY2Nzk2ODc1IC01MS42MTEzMjgxMjVRNzg5LjY2Nzk2ODc1IC02Mi41IDc5Ni42OTkyMTg3NSAtNjguMzU5Mzc1UTgwMy43MzA0Njg3NSAtNzQuMjE4NzUgODE2LjkxNDA2MjUgLTc0LjIxODc1UTgyMi45MTk5MjE4NzUgLTc0LjIxODc1IDgyOS4yNjc1NzgxMjUgLTczLjMxNTQyOTY4NzVRODM1LjYxNTIzNDM3NSAtNzIuNDEyMTA5Mzc1IDg0Mi40MDIzNDM3NSAtNzAuNjA1NDY4NzVaIiB0cmFuc2Zvcm09Im1hdHJpeCgwLjA5Nzg0LDAuMDAwMDAsMC4wMDAwMCwwLjA5Nzg0LDU4LjIxLDE2Ny4yNikiLz48cmVjdCB4PSI1OCIgeT0iMTc4LjIiIHdpZHRoPSIzNCIgaGVpZ2h0PSIxLjYiIGZpbGw9IiMxMDEwMTQiLz48cmVjdCB4PSIxMDgiIHk9IjE3OC4yIiB3aWR0aD0iMzQiIGhlaWdodD0iMS42IiBmaWxsPSIjMTAxMDE0Ii8+PGNpcmNsZSBjeD0iMTAwIiBjeT0iMTc5IiByPSIxLjkiIGZpbGw9IiNGRjRCMTIiLz48L3N2Zz4=';
-const APP_VERSION='0.9.10';
+const APP_VERSION='0.9.11';
 const APP_BUILD_AR='16 ديسمبر 2026';
 const SUP_WA='2010.9.83093', SUP_WA_SHOW='0101 913 3093', SUP_MAIL='alaaadelsaad88@gmail.com';
 const SUP_WA_LINK='https://wa.me/'+SUP_WA+'?text='+encodeURIComponent('أنا من تطبيق شغلانة ومحتاج مساعدة');
@@ -1142,7 +1142,7 @@ function scrCompanyMe(){
       vipStrip()+
       '<a class="offerbar" href="#/subscribe">'+
         '<span class="obdot">'+ic('megaphone',15)+'</span>'+
-        '<span class="obt"><b>الباقات والعروض</b><span>من 1,000 ج.م · أرقام المتقدمين، السير، الشات، وعدد الفرص</span></span>'+
+        '<span class="obt"><b>الباقات والعروض</b><span>أرقام المتقدمين، السير، الشات · السعر على واتساب</span></span>'+
         '<span class="chev">'+ic('chevL',15)+'</span></a>'+
       '<div class="card" style="margin-top:10px;padding:4px 0">'+
         '<a class="row" href="#/biz"><div class="tile sm">'+ic('plus',17)+'</div>'+
@@ -1996,34 +1996,18 @@ function scrCert(id){
 }
 /* ================= الاشتراك · الدفع · لوحة APEX ================= */
 
-const PRICING_NOTE = 'أسعار مبدئية';
+const PRICING_NOTE = 'السعر بيتحدد مع فريق شغلانة';
 const PLANS = {
-  m: {id:'m', name:'شهري',   months:1,  price:1000, per:'كل شهر',   tag:'',                 old:0,
-      posts:'5 فرص نشر في الشهر',
+  m: {id:'m', name:'شهري',   months:1,  price:1000, per:'كل شهر',
       feat:['أرقام كل المتقدمين على فرصك','السيرة الكاملة لكل متقدم','شات مباشر مع المتقدمين','كل فرصة ظاهرة 30 يوم']},
-  q: {id:'q', name:'٣ شهور', months:3,  price:2700, per:'كل ٣ شهور', tag:'توفير 10%',      old:3000,
-      posts:'20 فرصة نشر كل ٣ شهور',
+  q: {id:'q', name:'٣ شهور', months:3,  price:2700, per:'كل ٣ شهور',
       feat:['كل اللي في الشهري','أولوية في ترتيب نتايج البحث','رد على المتقدمين من غير حد']},
-  y: {id:'y', name:'سنوي',   months:12, price:9000,  per:'كل سنة',  tag:'توفير 3,000 ج.م', old:12000,
-      posts:'فرص نشر من غير حد',
+  y: {id:'y', name:'سنوي',   months:12, price:9000, per:'كل سنة',
       feat:['كل اللي في الـ٣ شهور','شارة «شركة مشتركة» على صفحتك','دعم على واتساب طول السنة']}
 };
 
 /* عروض مبدئية · النصوص والقيم بتتحدد من APEX قبل الإطلاق */
-const OFFERS = [
-  {t:'توفير الدفع السنوي', tag:'أوفر',
-   get:'توفير 3,000 ج.م في السنة',
-   how:'السنة كلها بـ9,000 ج.م بدل 12,000 ج.م لو دافعت شهري (توفير 25%)، وأرخص من ٤ أرباع بـ1,800 ج.م.',
-   when:'طول السنة · متجدد', cond:'دفع السنة كاملة مرة واحدة.'},
-  {t:'عرض الإطلاق · أول 50 شركة', tag:'محدود',
-   get:'٣ شهور بسعر شهرين',
-   how:'2,700 ج.م تبقى 2,000 ج.م لأول 50 شركة تتفعّل بعد الإطلاق.',
-   when:'لحد ما الـ50 مكان يخلصوا', cond:'أول اشتراك للشركة · مش متكرر.'},
-  {t:'زيادة فرص مجانية', tag:'توب أب',
-   get:'5 فرص زيادة بـ199 ج.م',
-   how:'لو الفرص المجانية خلصت وعايز تنشر قبل ما تشترك: 5 فرص بـ199 ج.م بدل 250 ج.م.',
-   when:'مرة واحدة كل شهر', cond:'الحساب متأكد · الفرص بتنزل على طول.'}
-];
+const OFFERS = [];
 
 /* ===== الفرص المجانية: 3 لكل شركة ===== */
 const FREE_POSTS = 3;
@@ -2191,17 +2175,13 @@ const SUB_WA = '2010.9.83093';
 const SUB_MAIL = 'alaaadelsaad88@gmail.com';
 function coName(){ return (state.user && state.user.company) || 'كافيه الواحة'; }
 function subMsg(p){
-  return 'أنا من شركة ' + coName() + ' على شغلانة وعايز أشترك في الخطة ' + p.name +
-         ' بـ' + fmt(p.price) + ' ج.م';
+  return 'أنا من شركة ' + coName() + ' على شغلانة وعايز أعرف سعر خطة ' + p.name;
 }
 function scrSubscribe(){
   const plan = PLANS[state.payPlan || 'm'];
   const planCard = p => '<div class="plan' + (p.id===plan.id?' on':'') + '" role="button" tabindex="0" data-plan="'+p.id+'">'+
-      '<div class="pl"><b>'+p.name+'</b>'+(p.tag?'<span class="ptag'+(p.id==='y'?' hot':'')+'">'+p.tag+'</span>':'')+'</div>'+
-      '<div class="pp">'+fmt(p.price)+'<i>ج.م</i><span class="pper">'+p.per+'</span></div>'+
-      '<div class="pmon">يعادل '+fmt(Math.round(p.price/p.months))+' ج.م في الشهر</div>'+
-      (p.old?'<div class="ps">بدل '+fmt(p.old)+' ج.م</div>':'')+
-      '<div class="pposts">'+ic('brief',13)+'<b>'+p.posts+'</b></div>'+
+      '<div class="pl"><b>'+p.name+'</b></div>'+
+      '<div class="ppq">السعر حسب حجم الشركة وعدد الوظائف</div>'+
       '<ul class="pflist">'+p.feat.map(f=>'<li>'+ic('check',11,2.6)+'<span>'+f+'</span></li>').join('')+'</ul>'+
       (p.id===plan.id?'<span class="pcheck">'+ic('check',13,2.6)+'</span>':'')+
     '</div>';
@@ -2216,7 +2196,7 @@ function scrSubscribe(){
     '<section class="subhero">'+
       '<div class="gtop"><span class="gbadge lg">للشركات</span><span class="ghneed">أرقام المتقدمين</span></div>'+
       '<h1 class="gh1">افتح أرقام المتقدمين</h1>'+
-      '<p class="ghb">من غير اشتراك بتشوف الاسم والخبرة والتقييم بس. الاشتراك بيفتح الرقم وملف المتقدم والشات معاه، وبيفتح النشر من غير حد.</p>'+
+      '<p class="ghb">من غير اشتراك بتشوف الاسم والخبرة والتقييم بس. الاشتراك بيفتح الرقم وملف المتقدم والشات معاه، وبيفتح النشر.</p>'+
       '<div class="wfree ondark">'+ic('check',13,2.6)+'<span>3 فرص مجانية تجرب بيها، وبعدها اشترك</span></div>'+
       '<div class="shlist">'+
         '<div><i>'+ic('check',12,2.6)+'</i>رقم كل متقدم على فرصك</div>'+
@@ -2226,23 +2206,15 @@ function scrSubscribe(){
     '</section>'+
     freeBlock({noLink:true})+
     ctCardFor(plan)+
-    '<div class="sec"><h3>الباقات</h3><span class="link">'+PRICING_NOTE+' · هيتحدد قبل الإطلاق</span></div>'+
+    '<div class="sec"><h3>الباقات</h3><span class="link">'+PRICING_NOTE+'</span></div>'+
     Object.values(PLANS).map(planCard).join('')+
-    '<div class="offnote">'+ic('help',13)+'<span>الأسعار وعدد الفرص في كل باقة مبدئية · بتتحدد نهائيًا قبل الإطلاق</span></div>'+
-    '<div class="sec"><h3>العروض</h3><span class="link">نصوص مبدئية</span></div>'+
-    OFFERS.map(o=>'<section class="card offer">'+
-      '<div class="otop"><b>'+esc(o.t)+'</b><span class="otag">'+esc(o.tag)+'</span></div>'+
-      '<div class="oget">'+esc(o.get)+'</div>'+
-      '<p class="ohow">'+esc(o.how)+'</p>'+
-      '<div class="oline"><span>لمدة</span><b>'+esc(o.when)+'</b></div>'+
-      '<div class="oline"><span>الشرط</span><b>'+esc(o.cond)+'</b></div>'+
-    '</section>').join('')+
-    '<div class="offnote">'+ic('help',13)+'<span>العروض دي مكتوبة كمثال للعرض · القيم والشروط النهائية بتتحدد من APEX قبل الإطلاق</span></div>'+
+    '<div class="offnote">'+ic('help',13)+'<span>الأسعار حسب حجم الشركة وعدد الوظائف. مفيش سعر معلن في التطبيق — ابعتلنا على واتساب وبنبعتلك عرض سعر مكتوب.</span></div>'+
+
     '<div class="sec"><h3>إزاي الاشتراك بيتم؟</h3></div>'+
     '<div class="card steps">'+
-      '<div class="step"><i>1</i><div><b>اختار الباقة</b><span>السعر فوق مبدئي، وبنأكد السعر النهائي مع بعض على واتساب.</span></div></div>'+
+      '<div class="step"><i>1</i><div><b>اختار الباقة</b><span>السعر بنتفق عليه مع بعض على واتساب.</span></div></div>'+
       '<div class="step"><i>2</i><div><b>اقرا عقد الاشتراك ووافق</b><span>تقرا العقد، وتحدد إنك موافق، وتكتب اسمك وصفك — والوقت بيتسجل.</span></div></div>'+
-      '<div class="step"><i>3</i><div><b>ابعتلنا على واتساب</b><span>الرسالة بتكون جاهزة وفيها اسم شركتك والباقة والسعر.</span></div></div>'+
+      '<div class="step"><i>3</i><div><b>ابعتلنا على واتساب</b><span>الرسالة بتكون جاهزة وفيها اسم شركتك والباقة اللي اخترتها.</span></div></div>'+
       '<div class="step"><i>4</i><div><b>بنفعّل الاشتراك</b><span>APEX بيرد عليك ويفعّل الاشتراك، والأرقام بتتفتح على طول.</span></div></div>'+
     '</div>'+
     '<div class="paysim">'+ic('help',14)+
@@ -2252,7 +2224,7 @@ function scrSubscribe(){
     (ctSignedFor(plan.id)
       ? '<a class="btn" href="'+waHref+'" target="_blank" rel="noopener">اشترك · كلّمنا على واتساب</a>'+
         '<a class="dockmail" href="'+mailHref+'">أو ابعتلنا إيميل</a>'+
-        '<div class="docknote">'+plan.name+' · '+fmt(plan.price)+' ج.م '+plan.per+' · العقد موقّع</div>'
+        '<div class="docknote">'+plan.name+' · السعر بيتحدد على واتساب · العقد موقّع</div>'
       : '<a class="btn" href="#/contract">اقرا العقد ووافق الأول</a>'+
         '<div class="docknote">قبل إرسال طلب الاشتراك لازم توافق على عقد الاشتراك الإلكتروني</div>')+
   '</div>';
@@ -2326,7 +2298,7 @@ function adminSubSheet(i){
     const until = addMonths(p.months);
     return '<button class="admrow" data-adm-set="'+i+':'+p.id+'">'+
       '<div class="grow"><b>'+p.name+'</b><span>لحد '+arDate(until)+'</span></div>'+
-      '<span class="aprice">'+fmt(p.price)+' ج.م</span></button>';
+      '<span class="aprice">السعر على واتساب</span></button>';
   }).join('');
   let inv = '';
   if (r.extra) {
@@ -3127,7 +3099,7 @@ const VIP_PERKS = {
      d:'فرص شركتك بتطلع في أول البورد قبل الشركات العادية.'},
     {i:'star', t:'شارة «شركة VIP» على صفحتك وكل فرصة',
      d:'الشارة بتظهر جنب اسم الشركة في البورد والفرصة وصفحتك.'},
-    {i:'brief', t:'5 فرص نشر زيادة كل شهر',
+    {i:'brief', t:'فرص نشر زيادة كل شهر',
      d:'فوق فرص الباقة أو الفرص المجانية — رقم مبدئي بيتحدد من APEX.'},
     {i:'bell', t:'إشعار فوري بكل متقدم جديد',
      d:'أول ما حد يقدّم على فرصة، الإشعار بيوصلك على طول.'},

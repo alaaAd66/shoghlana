@@ -148,9 +148,16 @@
     async apply(jobId, cvFile) {
       const s = await API.session();
       if (!s) throw new Error('لازم تسجل دخول الأول');
+      const j = await data(sb().from('jobs').select('id,company:companies(is_demo)').eq('id', jobId).maybeSingle());
+      if (j && j.company && j.company.is_demo) { const err = new Error('demo_job'); err.demo = true; throw err; }
       if (cvFile) await API.uploadCV(cvFile);
-      return data(sb().from('applications')
-        .insert({ job_id: jobId, seeker_id: s.user.id }).select().maybeSingle());
+      try {
+        return await data(sb().from('applications')
+          .insert({ job_id: jobId, seeker_id: s.user.id }).select().maybeSingle());
+      } catch (e) {
+        if (/demo_job|وظيفة مثال/i.test(e && e.message || '')) { const err = new Error('demo_job'); err.demo = true; throw err; }
+        throw e;
+      }
     },
     async myApplications() {
       return data(sb().from('applications')
@@ -232,10 +239,17 @@
     },
     async openThread(jobId, companyId) {
       const s = await API.session();
+      const j = await data(sb().from('jobs').select('id,company:companies(is_demo)').eq('id', jobId).maybeSingle());
+      if (j && j.company && j.company.is_demo) { const err = new Error('demo_job'); err.demo = true; throw err; }
       const existing = await data(sb().from('threads').select('id')
         .eq('job_id', jobId).eq('seeker_id', s.user.id).maybeSingle());
       if (existing) return existing;
-      return data(sb().from('threads').insert({ job_id: jobId, company_id: companyId, seeker_id: s.user.id }).select().maybeSingle());
+      try {
+        return await data(sb().from('threads').insert({ job_id: jobId, company_id: companyId, seeker_id: s.user.id }).select().maybeSingle());
+      } catch (e) {
+        if (/demo_job|وظيفة مثال/i.test(e && e.message || '')) { const err = new Error('demo_job'); err.demo = true; throw err; }
+        throw e;
+      }
     },
 
     /* ---------- المنشورات ---------- */

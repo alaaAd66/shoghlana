@@ -421,6 +421,25 @@ async function publishPostReal(body, type) {
   } catch (e) { toast(e.message); }
 }
 
+function demoApplyNotice(){
+  var old = document.getElementById('demo-apply-note'); if (old) old.remove();
+  var d = document.createElement('div');
+  d.id = 'demo-apply-note';
+  d.setAttribute('role','dialog');
+  d.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(10,10,13,.55);display:flex;align-items:center;justify-content:center;padding:18px;direction:rtl';
+  d.innerHTML = '<div style="background:#FFF3EE;color:#101014;border-radius:20px;padding:20px;max-width:420px;width:100%;box-shadow:0 30px 60px -20px rgba(0,0,0,.6)">'+
+    '<div style="font-size:12px;font-weight:800;color:#FF4B12;letter-spacing:.5px;margin-bottom:8px">فرصة مثال</div>'+
+    '<b style="display:block;font-size:18px;line-height:1.5;margin-bottom:8px">الوظيفة دي مثال، مش فرصة حقيقية</b>'+
+    '<p style="font-size:13.5px;line-height:1.9;margin:0 0 16px;color:#3a3a42">الفرصة دي منشورة كمثال عشان تشوف شكل التطبيق. مش هينفع تقدّم عليها، ومش هيوصلك رد، ومش بيتعمل عليها شات. الفرص الحقيقية مش عليها شارة «مثال».</p>'+
+    '<button type="button" id="demo-apply-real" style="width:100%;background:#FF4B12;color:#fff;border:0;border-radius:14px;padding:14px;font-size:15px;font-weight:800;font-family:inherit;cursor:pointer">شوف الفرص الحقيقية</button>'+
+    '<button type="button" id="demo-apply-close" style="width:100%;background:transparent;color:#101014;border:0;padding:12px;font-size:13.5px;font-weight:700;font-family:inherit;cursor:pointer">تمام</button>'+
+    '</div>';
+  document.body.appendChild(d);
+  d.querySelector('#demo-apply-close').onclick = function(){ d.remove(); };
+  d.querySelector('#demo-apply-real').onclick = function(){ d.remove(); location.hash = '#/jobs'; try { render(); } catch(e){} };
+}
+try { window.__demoApplyNotice = demoApplyNotice; } catch(e){}
+
 async function applyToJob(jobId) {
   if (!state.user) { location.hash = '#/welcome'; render(); return; }
   try {
@@ -429,6 +448,7 @@ async function applyToJob(jobId) {
     render();
     toast('تقديمك وصل · الشركة شافت بروفايلك');
   } catch (e) {
+    if ((e && e.demo) || /demo_job|وظيفة مثال/i.test((e && e.message) || '')) { demoApplyNotice(); return; }
     if (/duplicate|unique/i.test(e.message)) { state.applied[jobId] = true; render(); toast('انت قدّمت على الفرصة دي قبل كده'); }
     else toast(e.message);
   }
