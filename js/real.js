@@ -148,6 +148,7 @@ async function loadAll(opts) {
     } : null
   };
   if (p.district) { state.area = p.district; }
+  try { SH.myPosts = await API.myPostCount(); } catch (e) { SH.myPosts = 0; }
 
   // الفرص والشركات — صفحة أولى من السيرفر مع العدد الحقيقي
   if (opts && opts.skipJobs) {

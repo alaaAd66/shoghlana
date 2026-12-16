@@ -100,6 +100,13 @@ svg{display:block}
   box-shadow:0 12px 22px -12px rgba(255,75,18,.95);cursor:pointer;white-space:nowrap;flex:none}
 .topcta:active{transform:scale(.96)}
 .topcta .ic{width:16px;height:16px}
+.pcompose{display:flex;align-items:center;gap:10px;width:100%;margin:10px 0 4px;padding:13px 14px;
+  background:var(--card);border:1px solid var(--line);border-radius:16px;font:inherit;font-size:13px;
+  color:var(--ink2);text-align:right;cursor:pointer;box-shadow:0 10px 24px -22px rgba(10,10,11,.5)}
+.pcompose:active{transform:scale(.995)}
+.pcompose .ic{width:17px;height:17px;color:var(--accent);flex:none}
+.pcompose span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pcompose i{font-style:normal;font-weight:800;font-size:12px;color:var(--accent);flex:none}
 
 /* ---------- scroll area ---------- */
 .scroll{

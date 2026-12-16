@@ -257,6 +257,13 @@
       return data(sb().from('posts').select('id,body,district,author_name,created_at')
         .order('created_at', { ascending: false }).limit(50)) || [];
     },
+    async myPostCount() {
+      const s = await API.session();
+      if (!s) return 0;
+      const r = await sb().from('posts').select('id', { count: 'exact', head: true }).eq('author_id', s.user.id);
+      if (r.error) return 0;
+      return r.count || 0;
+    },
     async addPost(body, district, name) {
       const s = await API.session();
       return data(sb().from('posts').insert({ author_id: s.user.id, author_name: name, body: body, district: district }).select().maybeSingle());
