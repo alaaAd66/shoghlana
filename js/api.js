@@ -153,7 +153,8 @@
       if (cvFile) await API.uploadCV(cvFile);
       try {
         return await data(sb().from('applications')
-          .insert({ job_id: jobId, seeker_id: s.user.id }).select().maybeSingle());
+          .insert({ job_id: jobId, seeker_id: s.user.id })
+          .select('id,job_id,seeker_id,status,created_at').maybeSingle());
       } catch (e) {
         if (/demo_job|وظيفة مثال/i.test(e && e.message || '')) { const err = new Error('demo_job'); err.demo = true; throw err; }
         throw e;

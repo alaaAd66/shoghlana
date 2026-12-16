@@ -553,6 +553,15 @@ async function adminStopSub(i) {
 }
 
 /* ---------------- شاشة المتقدمين الحقيقية ---------------- */
+/* واتساب برسالة جاهزة فيها اسم الفرصة والشركة */
+function waLink(a) {
+  const job = JOBS.find(j => j.id === SH.jobId);
+  const coName = (SH.me && SH.me.company && SH.me.company.name) || 'الشركة';
+  const msg = 'مرحبًا ' + (a.name || '') + '، أنا من ' + coName +
+    ' بخصوص وظيفة ' + ((job && job.t) || '') + ' اللي قدّمت عليها على شغلانة.' +
+    ' عايزين نتكلم معاك في التفاصيل.';
+  return 'https://wa.me/2' + digitsOf(a.phone) + '?text=' + encodeURIComponent(msg);
+}
 function scrApplicants() {
   const rows = SH.applicants || [];
   const locked = rows.length ? rows[0].locked : !isSub();
@@ -570,7 +579,7 @@ function scrApplicants() {
         ? '<div class="phoneline on" style="margin-top:11px">' +
             '<span class="ph" dir="ltr">' + esc(a.phone) + '</span>' +
             '<a class="phbtn" href="tel:+2' + digitsOf(a.phone) + '">' + ic('user', 13) + 'اتصل</a>' +
-            '<a class="phbtn wa" href="https://wa.me/2' + digitsOf(a.phone) + '" target="_blank" rel="noopener">واتساب</a>' +
+            '<a class="phbtn wa" href="' + waLink(a) + '" target="_blank" rel="noopener">واتساب</a>' +
           '</div>'
         : '<button class="phoneline lock" data-sub style="margin-top:11px">' +
             '<span class="ph" dir="ltr">' + esc(a.phone_masked || '••• ••• ••••') + '</span>' +
