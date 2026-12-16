@@ -125,7 +125,7 @@ async function loadAll() {
   const posts = await API.posts();
   POSTS.length = 0;
   posts.forEach(x => POSTS.push({
-    id: x.id, who: x.author_name || 'مستخدم', area: x.district || 'القاهرة',
+    id: x.id, author_id: x.author_id || null, who: x.author_name || 'مستخدم', area: x.district || 'القاهرة',
     time: relTime(x.created_at), body: x.body, likes: 0, comments: 0, tone: 0
   }));
 

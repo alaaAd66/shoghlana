@@ -647,7 +647,7 @@ function scrProfile(key, mode){
 function scrPosts(){
   const cards = state.posts.map(p=>{
     const who = p.key ? avatar(p.key,'sm') : initialAvatar(p.who,'sm');
-    return '<article class="card post">'+
+    return '<article class="card post" data-post="'+esc(p.id||'')+'" data-author="'+esc(p.author_id||'')+'">'+
       '<div class="ph">'+who+
         '<div class="grow"><div class="pn">'+esc(p.who)+'</div>'+
           '<div class="pt">'+esc(p.area)+' · '+esc(p.time)+'</div></div>'+
