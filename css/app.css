@@ -95,6 +95,11 @@ svg{display:block}
 }
 .iconbtn:active{transform:scale(.94)}
 .iconbtn.solid{background:var(--ink);border-color:var(--ink);color:#fff;box-shadow:0 10px 20px -10px rgba(10,10,11,.7)}
+.topcta{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:999px;
+  background:var(--accent);color:#fff;border:0;font:inherit;font-size:12.5px;font-weight:800;
+  box-shadow:0 12px 22px -12px rgba(255,75,18,.95);cursor:pointer;white-space:nowrap;flex:none}
+.topcta:active{transform:scale(.96)}
+.topcta .ic{width:16px;height:16px}
 
 /* ---------- scroll area ---------- */
 .scroll{

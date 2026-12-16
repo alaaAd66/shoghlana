@@ -5,7 +5,10 @@
    - القفل الحقيقي في الداتابيز (posts_delete)، والزرار ده مجرد واجهة.
    ============================================================ */
 (function () {
-  function me() { return (window.state && state.user && state.user.profile) || null; }
+  function me() {
+    if (typeof canPost === 'function' && canPost()) return postMe();
+    return (window.state && state.user && state.user.profile) || null;
+  }
   function isAdmin() { var p = me(); return !!(p && p.role === 'admin'); }
 
   function allowed(el) {
