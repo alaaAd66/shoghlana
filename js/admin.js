@@ -66,7 +66,7 @@
     var sb = API.sb();
     var r = await Promise.all([
       sb.from('profiles').select('*').order('created_at', { ascending: false }),
-      sb.from('companies').select('*').order('created_at', { ascending: false }),
+      sb.from('companies').select('id,name,sector,district,governorate,about,vip,is_demo,owner_id,approved,suspended,created_at,ref_code').order('created_at', { ascending: false }),
       sb.from('subscriptions').select('*').order('created_at', { ascending: false }),
       sb.from('contracts').select('*').order('created_at', { ascending: false }),
       sb.from('jobs').select('*, company:companies(name,district)').order('created_at', { ascending: false }).limit(300),

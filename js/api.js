@@ -93,7 +93,7 @@
       /* البروفايل والشركة مالهمش علاقة ببعض في القراءة — بنجيبهم مع بعض */
       const first = await Promise.all([
         data(sb().from('profiles').select('*').eq('id', s.user.id).maybeSingle()),
-        data(sb().from('companies').select('*').eq('owner_id', s.user.id).maybeSingle()).catch(function () { return null; })
+        data(sb().from('companies').select('id,name,sector,district,governorate,about,vip,is_demo,owner_id,approved,created_at,ref_code').eq('owner_id', s.user.id).maybeSingle()).catch(function () { return null; })
       ]);
       const p = first[0];
       if (!p) return null;
@@ -439,7 +439,7 @@
 
     /* ---------- لوحة APEX ---------- */
     async adminOverview() {
-      const companies = await data(sb().from('companies').select('*').order('created_at', { ascending: false })) || [];
+      const companies = await data(sb().from('companies').select('id,name,sector,district,governorate,about,vip,is_demo,owner_id,approved,created_at,ref_code').order('created_at', { ascending: false })) || [];
       const subs = await data(sb().from('subscriptions').select('*').order('created_at', { ascending: false })) || [];
       const contracts = await data(sb().from('contracts').select('*, company:companies(name)')) || [];
       const jobs = await data(sb().from('jobs').select('id,company_id,created_at,status')) || [];
@@ -457,7 +457,7 @@
         .eq('company_id', companyId).eq('status', 'active'));
     },
     async adminAddCompany(row) {
-      return data(sb().from('companies').insert(row).select().maybeSingle());
+      return data(sb().from('companies').insert(row).select('id,name').maybeSingle());
     },
     async adminContracts() {
       return data(sb().from('contracts').select('*, company:companies(name)')
