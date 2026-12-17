@@ -1253,3 +1253,6 @@ button,.btn,.pill,.chip,.rolecard,.pickbtn,.tab,.qclr,.iconbtn{touch-action:mani
 /* ===== زائر: مفيش تاب بار التطبيق ومفيش حاجات محتاجة حساب ===== */
 body.is-guest .tabbar{display:none}
 body.is-guest .guestnote{margin-bottom:4px}
+
+/* ===== الشعار في الوضع الليلي: نسخة بيضاء ===== */
+html.dark img[src$="logo-lockup.png"]{content:url('../assets/logo-lockup-dark.png')}

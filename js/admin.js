@@ -1,5 +1,5 @@
 /* ============================================================
-   شغلانة · لوحة المطور (APEX)
+   شغلانة ليك · لوحة المطور (APEX)
    كل حاجة هنا بتتكتب في قاعدة البيانات فعلًا.
    والقفل على السيرفر: أي حد مش أدمن بيترفض من قاعدة البيانات نفسها،
    مش من الشاشة.
@@ -540,8 +540,8 @@
       '.row{display:flex;justify-content:space-between;border-bottom:1px dashed #ccc;padding:9px 0;font-size:13px}' +
       '.sig{margin-top:34px;border-top:1px solid #101014;padding-top:10px;font-size:13px}' +
       '.sig img{height:80px;display:block;margin-bottom:6px}@media print{body{padding:0}}</style></head><body>' +
-      '<h1>عقد اشتراك إلكتروني · شغلانة</h1>' +
-      '<div class="muted">APEX SYSTEMS · منصة شغلانة</div>' +
+      '<h1>عقد اشتراك إلكتروني · شغلانة ليك</h1>' +
+      '<div class="muted">APEX SYSTEMS · منصة شغلانة ليك</div>' +
       '<div class="row"><span>الشركة</span><b>' + esc(co.name || '') + '</b></div>' +
       '<div class="row"><span>المنطقة</span><b>' + esc(co.district || '—') + '</b></div>' +
       '<div class="row"><span>الباقة</span><b>' + planName(c.plan) + '</b></div>' +

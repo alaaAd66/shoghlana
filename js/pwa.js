@@ -1,5 +1,5 @@
 /* ============================================================
-   شغلانة · تثبيت التطبيق على الشاشة الرئيسية (PWA)
+   شغلانة ليك · تثبيت التطبيق على الشاشة الرئيسية (PWA)
    - أندرويد/كروم: زرار التثبيت الحقيقي (beforeinstallprompt).
    - آيفون سفاري: تعليمات قصيرة لأن مفيش زرار تثبيت.
    - بيتخفي لو التطبيق متثبت أصلًا أو المستخدم قافله.
@@ -28,7 +28,7 @@
     installed = true;
     deferred = null;
     remove();
-    if (typeof toast === 'function') toast('شغلانة اتحفظت على شاشتك');
+    if (typeof toast === 'function') toast('شغلانة ليك اتحفظت على شاشتك');
   });
 
   function remove() {
@@ -52,7 +52,7 @@
         '<img src="assets/icon-192.png" alt="" style="width:24px;height:24px;border-radius:7px">' +
       '</div>' +
       '<div style="flex:1;min-width:0">' +
-        '<b style="font-size:12.5px;display:block">ثبّت شغلانة على شاشتك</b>' +
+        '<b style="font-size:12.5px;display:block">ثبّت شغلانة ليك على شاشتك</b>' +
         '<span style="font-size:11px;color:var(--ink2);display:block;margin-top:3px">بتفتح زي أي تطبيق، وأسرع من المتصفح.</span>' +
       '</div>' +
       '<button class="btn" data-install-go style="width:auto;height:36px;padding:0 14px;font-size:12px;border-radius:12px">تثبيت</button>' +
@@ -84,12 +84,12 @@
   function iosSheet() {
     if (typeof showSheet === 'function') {
       showSheet(
-        '<div class="sheeth"><b>ثبّت شغلانة على الآيفون</b></div>' +
+        '<div class="sheeth"><b>ثبّت شغلانة ليك على الآيفون</b></div>' +
         '<p class="sheetp">سفاري مش بيدّي زرار تثبيت، بس الخطوات سهلة:</p>' +
         '<div class="sheetlist">' +
           '<div class="req"><i>1</i>دوس على زرار المشاركة (المربع اللي فيه سهم لفوق) تحت في سفاري</div>' +
           '<div class="req"><i>2</i>اختار «إضافة إلى الشاشة الرئيسية»</div>' +
-          '<div class="req"><i>3</i>دوس «إضافة» — وهتلاقي شغلانة مع تطبيقاتك</div>' +
+          '<div class="req"><i>3</i>دوس «إضافة» — وهتلاقي شغلانة ليك مع تطبيقاتك</div>' +
         '</div>' +
         '<button class="btn" data-close style="margin-top:12px">تمام</button>'
       );

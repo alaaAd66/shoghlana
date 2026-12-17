@@ -358,10 +358,10 @@ if (state.area) state.sort = 'الأقرب';
 const LOGO='assets/logo-icon.png';
 const APEX_A='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MDcuMiA2MDcuMiIgd2lkdGg9IjYwNy4yIiBoZWlnaHQ9IjYwNy4yIj48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg2MC43Miw5OC4xMCkiIGZpbGw9IiNGRjRCMTIiPjxwYXRoIGQ9Ik0yNTMuMDAsMC4wMCBMMC4wMCw0MTEuMDAgTDU2LjAwLDQxMS4wMCBMMjUzLjAwLDkxLjAwIEw0NTAuMDAsNDExLjAwIEw1MDYuMDAsNDExLjAwIFoiLz48cGF0aCBkPSJNMjUzLjAwLDI4OS4wMCBMNzYuMDAsNDExLjAwIEwxMzMuMDAsNDExLjAwIEwyNTMuMDAsMzI4LjAwIEwzNzMuMDAsNDExLjAwIEw0MzAuMDAsNDExLjAwIFoiLz48L2c+PC9zdmc+';
 const APEX_EMBLEM='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjAwIiB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCI+PHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBmaWxsPSIjMTAxMDE0IiBkPSJNMS4wMCwxMDAuMDAgYTk5LjAwLDk5LjAwIDAgMSwwIDE5OC4wMCwwIGE5OS4wMCw5OS4wMCAwIDEsMCAtMTk4LjAwLDAgTTUuNTAsMTAwLjAwIGE5NC41MCw5NC41MCAwIDEsMCAxODkuMDAsMCBhOTQuNTAsOTQuNTAgMCAxLDAgLTE4OS4wMCwwIi8+PHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBmaWxsPSIjMTAxMDE0IiBkPSJNMTEuNDAsMTAwLjAwIGE4OC42MCw4OC42MCAwIDEsMCAxNzcuMjAsMCBhODguNjAsODguNjAgMCAxLDAgLTE3Ny4yMCwwIE0xMi40MCwxMDAuMDAgYTg3LjYwLDg3LjYwIDAgMSwwIDE3NS4yMCwwIGE4Ny42MCw4Ny42MCAwIDEsMCAtMTc1LjIwLDAiLz48ZyBmaWxsPSIjRkY0QjEyIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzNS4wMCwyNC4wMCkgc2NhbGUoMC4yNTY5MikiPjxwYXRoIGQ9Ik0yNTMuMDAsMC4wMCBMMC4wMCw0MTEuMDAgTDU2LjAwLDQxMS4wMCBMMjUzLjAwLDkxLjAwIEw0NTAuMDAsNDExLjAwIEw1MDYuMDAsNDExLjAwIFoiLz48cGF0aCBkPSJNMjUzLjAwLDI4OS4wMCBMNzYuMDAsNDExLjAwIEwxMzMuMDAsNDExLjAwIEwyNTMuMDAsMzI4LjAwIEwzNzMuMDAsNDExLjAwIEw0MzAuMDAsNDExLjAwIFoiLz48L2c+PHBhdGggZmlsbD0iIzEwMTAxNCIgZD0iTTUzLjQxNzk2ODc1IC0xMy4yODEyNUgyNC4wMjM0Mzc1TDE5LjM4NDc2NTYyNSAwLjBIMC40ODgyODEyNUwyNy40OTAyMzQzNzUgLTcyLjkwMDM5MDYyNUg0OS45MDIzNDM3NUw3Ni45MDQyOTY4NzUgMC4wSDU4LjAwNzgxMjVaTTI4LjcxMDkzNzUgLTI2LjgwNjY0MDYyNUg0OC42ODE2NDA2MjVMMzguNzIwNzAzMTI1IC01NS44MTA1NDY4NzVaIE0xMTYuNTcyMjY1NjI1IC03Mi45MDAzOTA2MjVIMTQ3Ljc3MzQzNzVRMTYxLjY4OTQ1MzEyNSAtNzIuOTAwMzkwNjI1IDE2OS4xMzU3NDIxODc1IC02Ni43MjM2MzI4MTI1UTE3Ni41ODIwMzEyNSAtNjAuNTQ2ODc1IDE3Ni41ODIwMzEyNSAtNDkuMTIxMDkzNzVRMTc2LjU4MjAzMTI1IC0zNy42NDY0ODQzNzUgMTY5LjEzNTc0MjE4NzUgLTMxLjQ2OTcyNjU2MjVRMTYxLjY4OTQ1MzEyNSAtMjUuMjkyOTY4NzUgMTQ3Ljc3MzQzNzUgLTI1LjI5Mjk2ODc1SDEzNS4zNzEwOTM3NVYwLjBIMTE2LjU3MjI2NTYyNVpNMTM1LjM3MTA5Mzc1IC01OS4yNzczNDM3NVYtMzguOTE2MDE1NjI1SDE0NS43NzE0ODQzNzVRMTUxLjI0MDIzNDM3NSAtMzguOTE2MDE1NjI1IDE1NC4yMTg3NSAtNDEuNTc3MTQ4NDM3NVExNTcuMTk3MjY1NjI1IC00NC4yMzgyODEyNSAxNTcuMTk3MjY1NjI1IC00OS4xMjEwOTM3NVExNTcuMTk3MjY1NjI1IC01NC4wMDM5MDYyNSAxNTQuMjE4NzUgLTU2LjY0MDYyNVExNTEuMjQwMjM0Mzc1IC01OS4yNzczNDM3NSAxNDUuNzcxNDg0Mzc1IC01OS4yNzczNDM3NVogTTIxOS44NjMyODEyNSAtNzIuOTAwMzkwNjI1SDI3MC41OTU3MDMxMjVWLTU4LjY5MTQwNjI1SDIzOC42NjIxMDkzNzVWLTQ1LjExNzE4NzVIMjY4LjY5MTQwNjI1Vi0zMC45MDgyMDMxMjVIMjM4LjY2MjEwOTM3NVYtMTQuMjA4OTg0Mzc1SDI3MS42Njk5MjE4NzVWMC4wSDIxOS44NjMyODEyNVogTTM1OC43OTg4MjgxMjUgLTM3LjIwNzAzMTI1IDM4NC4wOTE3OTY4NzUgMC4wSDM2NC41MTE3MTg3NUwzNDcuNDcwNzAzMTI1IC0yNC45MDIzNDM3NUwzMzAuNTc2MTcxODc1IDAuMEgzMTAuODk4NDM3NUwzMzYuMTkxNDA2MjUgLTM3LjIwNzAzMTI1TDMxMS44NzUgLTcyLjkwMDM5MDYyNUgzMzEuNTAzOTA2MjVMMzQ3LjQ3MDcwMzEyNSAtNDkuNDE0MDYyNUwzNjMuMzg4NjcxODc1IC03Mi45MDAzOTA2MjVIMzgzLjExNTIzNDM3NVoiIHRyYW5zZm9ybT0ibWF0cml4KDAuMjA1NzYsMC4wMDAwMCwwLjAwMDAwLDAuMjA1NzYsNjAuNDMsMTU1LjAwKSIvPjxwYXRoIGZpbGw9IiMxMDEwMTQiIGQ9Ik01OS45MTIxMDkzNzUgLTcwLjYwNTQ2ODc1Vi01NS4xNzU3ODEyNVE1My45MDYyNSAtNTcuODYxMzI4MTI1IDQ4LjE5MzM1OTM3NSAtNTkuMjI4NTE1NjI1UTQyLjQ4MDQ2ODc1IC02MC41OTU3MDMxMjUgMzcuNDAyMzQzNzUgLTYwLjU5NTcwMzEyNVEzMC42NjQwNjI1IC02MC41OTU3MDMxMjUgMjcuNDQxNDA2MjUgLTU4Ljc0MDIzNDM3NVEyNC4yMTg3NSAtNTYuODg0NzY1NjI1IDI0LjIxODc1IC01Mi45Nzg1MTU2MjVRMjQuMjE4NzUgLTUwLjA0ODgyODEyNSAyNi4zOTE2MDE1NjI1IC00OC40MTMwODU5Mzc1UTI4LjU2NDQ1MzEyNSAtNDYuNzc3MzQzNzUgMzQuMjc3MzQzNzUgLTQ1LjYwNTQ2ODc1TDQyLjI4NTE1NjI1IC00My45OTQxNDA2MjVRNTQuNDQzMzU5Mzc1IC00MS41NTI3MzQzNzUgNTkuNTcwMzEyNSAtMzYuNTcyMjY1NjI1UTY0LjY5NzI2NTYyNSAtMzEuNTkxNzk2ODc1IDY0LjY5NzI2NTYyNSAtMjIuNDEyMTA5Mzc1UTY0LjY5NzI2NTYyNSAtMTAuMzUxNTYyNSA1Ny41NDM5NDUzMTI1IC00LjQ2Nzc3MzQzNzVRNTAuMzkwNjI1IDEuNDE2MDE1NjI1IDM1LjY5MzM1OTM3NSAxLjQxNjAxNTYyNVEyOC43NTk3NjU2MjUgMS40MTYwMTU2MjUgMjEuNzc3MzQzNzUgMC4wOTc2NTYyNVExNC43OTQ5MjE4NzUgLTEuMjIwNzAzMTI1IDcuODEyNSAtMy44MDg1OTM3NVYtMTkuNjc3NzM0Mzc1UTE0Ljc5NDkyMTg3NSAtMTUuOTY2Nzk2ODc1IDIxLjMxMzQ3NjU2MjUgLTE0LjA4NjkxNDA2MjVRMjcuODMyMDMxMjUgLTEyLjIwNzAzMTI1IDMzLjg4NjcxODc1IC0xMi4yMDcwMzEyNVE0MC4wMzkwNjI1IC0xMi4yMDcwMzEyNSA0My4zMTA1NDY4NzUgLTE0LjI1NzgxMjVRNDYuNTgyMDMxMjUgLTE2LjMwODU5Mzc1IDQ2LjU4MjAzMTI1IC0yMC4xMTcxODc1UTQ2LjU4MjAzMTI1IC0yMy41MzUxNTYyNSA0NC4zNjAzNTE1NjI1IC0yNS4zOTA2MjVRNDIuMTM4NjcxODc1IC0yNy4yNDYwOTM3NSAzNS40OTgwNDY4NzUgLTI4LjcxMDkzNzVMMjguMjIyNjU2MjUgLTMwLjMyMjI2NTYyNVExNy4yODUxNTYyNSAtMzIuNjY2MDE1NjI1IDEyLjIzMTQ0NTMxMjUgLTM3Ljc5Mjk2ODc1UTcuMTc3NzM0Mzc1IC00Mi45MTk5MjE4NzUgNy4xNzc3MzQzNzUgLTUxLjYxMTMyODEyNVE3LjE3NzczNDM3NSAtNjIuNSAxNC4yMDg5ODQzNzUgLTY4LjM1OTM3NVEyMS4yNDAyMzQzNzUgLTc0LjIxODc1IDM0LjQyMzgyODEyNSAtNzQuMjE4NzVRNDAuNDI5Njg3NSAtNzQuMjE4NzUgNDYuNzc3MzQzNzUgLTczLjMxNTQyOTY4NzVRNTMuMTI1IC03Mi40MTIxMDkzNzUgNTkuOTEyMTA5Mzc1IC03MC42MDU0Njg3NVogTTEyNi4wNDQ5MjE4NzUgLTcyLjkwMDM5MDYyNUgxNDYuNjAxNTYyNUwxNjMuMjAzMTI1IC00Ni45MjM4MjgxMjVMMTc5LjgwNDY4NzUgLTcyLjkwMDM5MDYyNUgyMDAuNDEwMTU2MjVMMTcyLjYyNjk1MzEyNSAtMzAuNzEyODkwNjI1VjAuMEgxNTMuODI4MTI1Vi0zMC43MTI4OTA2MjVaIE0zMTQuMzQ1NzAzMTI1IC03MC42MDU0Njg3NVYtNTUuMTc1NzgxMjVRMzA4LjMzOTg0Mzc1IC01Ny44NjEzMjgxMjUgMzAyLjYyNjk1MzEyNSAtNTkuMjI4NTE1NjI1UTI5Ni45MTQwNjI1IC02MC41OTU3MDMxMjUgMjkxLjgzNTkzNzUgLTYwLjU5NTcwMzEyNVEyODUuMDk3NjU2MjUgLTYwLjU5NTcwMzEyNSAyODEuODc1IC01OC43NDAyMzQzNzVRMjc4LjY1MjM0Mzc1IC01Ni44ODQ3NjU2MjUgMjc4LjY1MjM0Mzc1IC01Mi45Nzg1MTU2MjVRMjc4LjY1MjM0Mzc1IC01MC4wNDg4MjgxMjUgMjgwLjgyNTE5NTMxMjUgLTQ4LjQxMzA4NTkzNzVRMjgyLjk5ODA0Njg3NSAtNDYuNzc3MzQzNzUgMjg4LjcxMDkzNzUgLTQ1LjYwNTQ2ODc1TDI5Ni43MTg3NSAtNDMuOTk0MTQwNjI1UTMwOC44NzY5NTMxMjUgLTQxLjU1MjczNDM3NSAzMTQuMDAzOTA2MjUgLTM2LjU3MjI2NTYyNVEzMTkuMTMwODU5Mzc1IC0zMS41OTE3OTY4NzUgMzE5LjEzMDg1OTM3NSAtMjIuNDEyMTA5Mzc1UTMxOS4xMzA4NTkzNzUgLTEwLjM1MTU2MjUgMzExLjk3NzUzOTA2MjUgLTQuNDY3NzczNDM3NVEzMDQuODI0MjE4NzUgMS40MTYwMTU2MjUgMjkwLjEyNjk1MzEyNSAxLjQxNjAxNTYyNVEyODMuMTkzMzU5Mzc1IDEuNDE2MDE1NjI1IDI3Ni4yMTA5Mzc1IDAuMDk3NjU2MjVRMjY5LjIyODUxNTYyNSAtMS4yMjA3MDMxMjUgMjYyLjI0NjA5Mzc1IC0zLjgwODU5Mzc1Vi0xOS42Nzc3MzQzNzVRMjY5LjIyODUxNTYyNSAtMTUuOTY2Nzk2ODc1IDI3NS43NDcwNzAzMTI1IC0xNC4wODY5MTQwNjI1UTI4Mi4yNjU2MjUgLTEyLjIwNzAzMTI1IDI4OC4zMjAzMTI1IC0xMi4yMDcwMzEyNVEyOTQuNDcyNjU2MjUgLTEyLjIwNzAzMTI1IDI5Ny43NDQxNDA2MjUgLTE0LjI1NzgxMjVRMzAxLjAxNTYyNSAtMTYuMzA4NTkzNzUgMzAxLjAxNTYyNSAtMjAuMTE3MTg3NVEzMDEuMDE1NjI1IC0yMy41MzUxNTYyNSAyOTguNzkzOTQ1MzEyNSAtMjUuMzkwNjI1UTI5Ni41NzIyNjU2MjUgLTI3LjI0NjA5Mzc1IDI4OS45MzE2NDA2MjUgLTI4LjcxMDkzNzVMMjgyLjY1NjI1IC0zMC4zMjIyNjU2MjVRMjcxLjcxODc1IC0zMi42NjYwMTU2MjUgMjY2LjY2NTAzOTA2MjUgLTM3Ljc5Mjk2ODc1UTI2MS42MTEzMjgxMjUgLTQyLjkxOTkyMTg3NSAyNjEuNjExMzI4MTI1IC01MS42MTEzMjgxMjVRMjYxLjYxMTMyODEyNSAtNjIuNSAyNjguNjQyNTc4MTI1IC02OC4zNTkzNzVRMjc1LjY3MzgyODEyNSAtNzQuMjE4NzUgMjg4Ljg1NzQyMTg3NSAtNzQuMjE4NzVRMjk0Ljg2MzI4MTI1IC03NC4yMTg3NSAzMDEuMjEwOTM3NSAtNzMuMzE1NDI5Njg3NVEzMDcuNTU4NTkzNzUgLTcyLjQxMjEwOTM3NSAzMTQuMzQ1NzAzMTI1IC03MC42MDU0Njg3NVogTTM4MS45NDMzNTkzNzUgLTcyLjkwMDM5MDYyNUg0NDkuMTMwODU5Mzc1Vi01OC42OTE0MDYyNUg0MjQuOTYwOTM3NVYwLjBINDA2LjE2MjEwOTM3NVYtNTguNjkxNDA2MjVIMzgxLjk0MzM1OTM3NVogTTUxMy44NDc2NTYyNSAtNzIuOTAwMzkwNjI1SDU2NC41ODAwNzgxMjVWLTU4LjY5MTQwNjI1SDUzMi42NDY0ODQzNzVWLTQ1LjExNzE4NzVINTYyLjY3NTc4MTI1Vi0zMC45MDgyMDMxMjVINTMyLjY0NjQ4NDM3NVYtMTQuMjA4OTg0Mzc1SDU2NS42NTQyOTY4NzVWMC4wSDUxMy44NDc2NTYyNVogTTYzNy4xNTgyMDMxMjUgLTcyLjkwMDM5MDYyNUg2NjEuMDgzOTg0Mzc1TDY3Ny42ODU1NDY4NzUgLTMzLjg4NjcxODc1TDY5NC4zODQ3NjU2MjUgLTcyLjkwMDM5MDYyNUg3MTguMjYxNzE4NzVWMC4wSDcwMC40ODgyODEyNVYtNTMuMzIwMzEyNUw2ODMuNjkxNDA2MjUgLTE0LjAxMzY3MTg3NUg2NzEuNzc3MzQzNzVMNjU0Ljk4MDQ2ODc1IC01My4zMjAzMTI1VjAuMEg2MzcuMTU4MjAzMTI1WiBNODQyLjQwMjM0Mzc1IC03MC42MDU0Njg3NVYtNTUuMTc1NzgxMjVRODM2LjM5NjQ4NDM3NSAtNTcuODYxMzI4MTI1IDgzMC42ODM1OTM3NSAtNTkuMjI4NTE1NjI1UTgyNC45NzA3MDMxMjUgLTYwLjU5NTcwMzEyNSA4MTkuODkyNTc4MTI1IC02MC41OTU3MDMxMjVRODEzLjE1NDI5Njg3NSAtNjAuNTk1NzAzMTI1IDgwOS45MzE2NDA2MjUgLTU4Ljc0MDIzNDM3NVE4MDYuNzA4OTg0Mzc1IC01Ni44ODQ3NjU2MjUgODA2LjcwODk4NDM3NSAtNTIuOTc4NTE1NjI1UTgwNi43MDg5ODQzNzUgLTUwLjA0ODgyODEyNSA4MDguODgxODM1OTM3NSAtNDguNDEzMDg1OTM3NVE4MTEuMDU0Njg3NSAtNDYuNzc3MzQzNzUgODE2Ljc2NzU3ODEyNSAtNDUuNjA1NDY4NzVMODI0Ljc3NTM5MDYyNSAtNDMuOTk0MTQwNjI1UTgzNi45MzM1OTM3NSAtNDEuNTUyNzM0Mzc1IDg0Mi4wNjA1NDY4NzUgLTM2LjU3MjI2NTYyNVE4NDcuMTg3NSAtMzEuNTkxNzk2ODc1IDg0Ny4xODc1IC0yMi40MTIxMDkzNzVRODQ3LjE4NzUgLTEwLjM1MTU2MjUgODQwLjAzNDE3OTY4NzUgLTQuNDY3NzczNDM3NVE4MzIuODgwODU5Mzc1IDEuNDE2MDE1NjI1IDgxOC4xODM1OTM3NSAxLjQxNjAxNTYyNVE4MTEuMjUgMS40MTYwMTU2MjUgODA0LjI2NzU3ODEyNSAwLjA5NzY1NjI1UTc5Ny4yODUxNTYyNSAtMS4yMjA3MDMxMjUgNzkwLjMwMjczNDM3NSAtMy44MDg1OTM3NVYtMTkuNjc3NzM0Mzc1UTc5Ny4yODUxNTYyNSAtMTUuOTY2Nzk2ODc1IDgwMy44MDM3MTA5Mzc1IC0xNC4wODY5MTQwNjI1UTgxMC4zMjIyNjU2MjUgLTEyLjIwNzAzMTI1IDgxNi4zNzY5NTMxMjUgLTEyLjIwNzAzMTI1UTgyMi41MjkyOTY4NzUgLTEyLjIwNzAzMTI1IDgyNS44MDA3ODEyNSAtMTQuMjU3ODEyNVE4MjkuMDcyMjY1NjI1IC0xNi4zMDg1OTM3NSA4MjkuMDcyMjY1NjI1IC0yMC4xMTcxODc1UTgyOS4wNzIyNjU2MjUgLTIzLjUzNTE1NjI1IDgyNi44NTA1ODU5Mzc1IC0yNS4zOTA2MjVRODI0LjYyODkwNjI1IC0yNy4yNDYwOTM3NSA4MTcuOTg4MjgxMjUgLTI4LjcxMDkzNzVMODEwLjcxMjg5MDYyNSAtMzAuMzIyMjY1NjI1UTc5OS43NzUzOTA2MjUgLTMyLjY2NjAxNTYyNSA3OTQuNzIxNjc5Njg3NSAtMzcuNzkyOTY4NzVRNzg5LjY2Nzk2ODc1IC00Mi45MTk5MjE4NzUgNzg5LjY2Nzk2ODc1IC01MS42MTEzMjgxMjVRNzg5LjY2Nzk2ODc1IC02Mi41IDc5Ni42OTkyMTg3NSAtNjguMzU5Mzc1UTgwMy43MzA0Njg3NSAtNzQuMjE4NzUgODE2LjkxNDA2MjUgLTc0LjIxODc1UTgyMi45MTk5MjE4NzUgLTc0LjIxODc1IDgyOS4yNjc1NzgxMjUgLTczLjMxNTQyOTY4NzVRODM1LjYxNTIzNDM3NSAtNzIuNDEyMTA5Mzc1IDg0Mi40MDIzNDM3NSAtNzAuNjA1NDY4NzVaIiB0cmFuc2Zvcm09Im1hdHJpeCgwLjA5Nzg0LDAuMDAwMDAsMC4wMDAwMCwwLjA5Nzg0LDU4LjIxLDE2Ny4yNikiLz48cmVjdCB4PSI1OCIgeT0iMTc4LjIiIHdpZHRoPSIzNCIgaGVpZ2h0PSIxLjYiIGZpbGw9IiMxMDEwMTQiLz48cmVjdCB4PSIxMDgiIHk9IjE3OC4yIiB3aWR0aD0iMzQiIGhlaWdodD0iMS42IiBmaWxsPSIjMTAxMDE0Ii8+PGNpcmNsZSBjeD0iMTAwIiBjeT0iMTc5IiByPSIxLjkiIGZpbGw9IiNGRjRCMTIiLz48L3N2Zz4=';
-const APP_VERSION='0.9.65';
+const APP_VERSION='0.9.66';
 const SUP_WA='201019133093', SUP_WA_SHOW='0101 913 3093', SUP_MAIL='alaaadelsaad88@gmail.com';
-const SUP_WA_LINK='https://wa.me/'+SUP_WA+'?text='+encodeURIComponent('أنا من تطبيق شغلانة ومحتاج مساعدة');
-const SUP_MAIL_LINK='mailto:'+SUP_MAIL+'?subject='+encodeURIComponent('مساعدة · شغلانة');
+const SUP_WA_LINK='https://wa.me/'+SUP_WA+'?text='+encodeURIComponent('أنا من تطبيق شغلانة ليك ومحتاج مساعدة');
+const SUP_MAIL_LINK='mailto:'+SUP_MAIL+'?subject='+encodeURIComponent('مساعدة · شغلانة ليك');
 const LOGO_LG='assets/logo-lockup.png';
 
 if (location.search.indexOf('anim=off')>=0) document.documentElement.classList.add('noanim');
@@ -511,7 +511,7 @@ function topbar(title, opts){
   if (opts.big) {
     return '<header class="topbar">'+
       '<div style="flex:1;min-width:0">'+
-        '<div class="brand">'+(opts.brand?('<i></i>'+esc(opts.brand)):'<img src="'+LOGO+'" alt="شغلانة">')+
+        '<div class="brand">'+(opts.brand?('<i></i>'+esc(opts.brand)):'<img src="'+LOGO+'" alt="شغلانة ليك">')+
           (opts.hello?'<span class="hello">'+esc(opts.hello)+'</span>':'')+'</div>'+
         '<h1 class="h1">'+esc(title)+'</h1>'+
         (opts.sub?'<p class="sub">'+opts.sub+'</p>':'')+
@@ -763,7 +763,7 @@ function scrProfile(key, mode){
         '<div class="grow"><b>سيرتك الذاتية</b><div class="rs">جاهزة من بياناتك · نزّلها PDF</div></div>'+
         '<span class="chev">'+ic('chevL',17)+'</span></a>'+
         '<a class="row" href="#/certs"><div class="tile sm">'+ic('star',17)+'</div>'+
-        '<div class="grow"><b>شهادات الخبرة</b><div class="rs">'+(certs.length?certs.length+' شهادات موثّقة من شغلانة':'لسه مفيش شهادات')+'</div></div>'+
+        '<div class="grow"><b>شهادات الخبرة</b><div class="rs">'+(certs.length?certs.length+' شهادات موثّقة من شغلانة ليك':'لسه مفيش شهادات')+'</div></div>'+
         '<span class="chev">'+ic('chevL',17)+'</span></a>'+
         '<a class="row" href="#/vip"><div class="tile sm">'+ic('star',17)+'</div>'+
         '<div class="grow"><b>كارت VIP</b><div class="rs">'+
@@ -781,7 +781,7 @@ function scrProfile(key, mode){
         '<div class="row" data-logout style="cursor:pointer">'+'<div class="tile sm">'+ic('back',17)+'</div>'+
         '<div class="grow"><b>تسجيل الخروج</b><div class="rs">ترجع لشاشة الدخول</div></div></div></div>' : '')+
       (mine ? '<section class="card block" style="margin-top:10px"><h3>عن التطبيق</h3>'+
-        '<p style="font-size:12px;line-height:1.85;color:var(--ink2);margin:0">شغلانة · الإصدار '+APP_VERSION+'<br>'+
+        '<p style="font-size:12px;line-height:1.85;color:var(--ink2);margin:0">شغلانة ليك · الإصدار '+APP_VERSION+'<br>'+
         'بيساعد الناس في مصر يلاقوا شغل قريب منهم، وبيساعد أصحاب الشغل يلاقوا ناس تشتغل.</p>'+
         '<div class="freebar">'+ic('check',13,2.6)+'<span>مجاني بالكامل للباحثين عن عمل — مفيش رسوم ومفيش اشتراك</span></div>'+
         '<a class="row" href="'+SUP_MAIL_LINK+'" style="padding:6px 0"><div class="tile sm">'+ic('mail',17)+'</div>'+
@@ -795,7 +795,7 @@ function scrProfile(key, mode){
           '<span class="chev">'+ic('chevL',17)+'</span></a>'+
         '<div class="apexblock sm">'+
           '<img class="apxe" src="'+APEX_EMBLEM+'" alt="APEX SYSTEMS">'+
-          '<div class="apxt"><b>APEX SYSTEMS</b><span>مطوّر تطبيق شغلانة</span></div>'+
+          '<div class="apxt"><b>APEX SYSTEMS</b><span>مطوّر تطبيق شغلانة ليك</span></div>'+
         '</div></section>' : '')+
     '</div>'+dock;
 }
@@ -1217,7 +1217,7 @@ function roleTitle(k){ const r = ROLES.find(function(x){return x.k===k;}); retur
 
 function scrWelcome(){
   return '<div class="welcome">'+
-    '<div class="wlogo"><img src="'+LOGO_LG+'" alt="شغلانة"></div>'+
+    '<div class="wlogo"><img src="'+LOGO_LG+'" alt="شغلانة ليك"></div>'+
     '<h1 class="wh1">شغل في مصر، من غير وسيط</h1>'+
     '<p class="wsub">فرص شغل ومنشورات من كل محافظات مصر، من الجروبات اللي الشغل بيتوه فيها. دوّر، قدّم، وكلّم صاحب الشغل على طول.</p>'+
     '<div class="wfree">'+ic('check',13,2.6)+'<span>مجاني بالكامل للباحثين عن عمل · مفيش رسوم ومفيش اشتراك</span></div>'+
@@ -1233,7 +1233,7 @@ function scrWelcome(){
     '<div class="botlink">معندكش حساب؟ <b data-tosignup>اعمل حساب</b></div>'+
     '<div class="apexblock">'+
       '<img class="apxe" src="'+APEX_EMBLEM+'" alt="APEX SYSTEMS">'+
-      '<div class="apxt"><b>APEX SYSTEMS</b><span>مطوّر تطبيق شغلانة</span></div>'+
+      '<div class="apxt"><b>APEX SYSTEMS</b><span>مطوّر تطبيق شغلانة ليك</span></div>'+
       '<button class="apxgear" data-admin aria-label="لوحة APEX">'+ic('gear',15)+'</button>'+
     '</div>'+
     '<div class="verline">الإصدار '+APP_VERSION+'</div>'+
@@ -1242,7 +1242,7 @@ function scrWelcome(){
 function authbar(){
   return '<header class="topbar">'+
     '<button class="iconbtn" data-back>'+ic('back',18)+'</button>'+
-    '<div style="flex:1;display:flex;justify-content:center"><img src="'+LOGO+'" alt="شغلانة" style="height:22px;width:auto"></div>'+
+    '<div style="flex:1;display:flex;justify-content:center"><img src="'+LOGO+'" alt="شغلانة ليك" style="height:22px;width:auto"></div>'+
     '<span class="apexmark"><img src="'+APEX_A+'" alt="APEX SYSTEMS"></span></header>';
 }
 function scrLogin(){
@@ -1302,7 +1302,7 @@ function scrSignup(){
 }
 function scrRole(){
   return '<header class="topbar"><div style="flex:1;min-width:0">'+
-      '<div class="brand"><img src="'+LOGO+'" alt="شغلانة"></div>'+
+      '<div class="brand"><img src="'+LOGO+'" alt="شغلانة ليك"></div>'+
       '<h1 class="h1 sm">إنت بتدور على إيه؟</h1>'+
       '<p class="sub">ده بيحدد اللي هتشوفه، ومين يقدر ينشر.</p></div></header>'+
     '<div class="scroll">'+
@@ -1455,7 +1455,7 @@ function scrCompanyMe(){
           '<div class="grow"><b>تسجيل الخروج</b><div class="rs">ترجع لشاشة الدخول</div></div></div>'+
       '</div>'+
       '<section class="card block" style="margin-top:10px"><h3>عن التطبيق</h3>'+
-        '<p style="font-size:12px;line-height:1.85;color:var(--ink2);margin:0">شغلانة · الإصدار '+APP_VERSION+'<br>'+
+        '<p style="font-size:12px;line-height:1.85;color:var(--ink2);margin:0">شغلانة ليك · الإصدار '+APP_VERSION+'<br>'+
         'بيساعد الناس في مصر يلاقوا شغل قريب منهم، وبيساعد أصحاب الشغل يلاقوا ناس تشتغل.</p>'+
         '<div class="freebar">'+ic(subsOpen()?'check':'lock',13)+'<span>'+(subsOpen()
           ? 'النشر والتواصل مفتوحين دلوقتي · أي شركة بتشوف أرقام المتقدمين وبتكلمهم على واتساب'
@@ -1471,7 +1471,7 @@ function scrCompanyMe(){
           '<span class="chev">'+ic('chevL',17)+'</span></a>'+
         '<div class="apexblock sm">'+
           '<img class="apxe" src="'+APEX_EMBLEM+'" alt="APEX SYSTEMS">'+
-          '<div class="apxt"><b>APEX SYSTEMS</b><span>مطوّر تطبيق شغلانة</span></div>'+
+          '<div class="apxt"><b>APEX SYSTEMS</b><span>مطوّر تطبيق شغلانة ليك</span></div>'+
         '</div></section>'+
     '</div>';
 }
@@ -1523,7 +1523,7 @@ function scrCompany(key){
       '<div class="costats">'+
         '<div><b>'+jobs.length+'</b><span>وظيفة مفتوحة</span></div>'+
         (Number(c.reviews)>0&&c.rate?'<div><b>'+esc(c.rate)+'</b><span>'+c.reviews+' تقييم</span></div>':'')+
-        (c.since?'<div><b>'+esc(c.since)+'</b><span>على شغلانة من</span></div>':'')+
+        (c.since?'<div><b>'+esc(c.since)+'</b><span>على شغلانة ليك من</span></div>':'')+
       '</div>'+
       (c.about?'<p class="coabout">'+esc(c.about)+'</p>':'')+
     '</section>'+
@@ -2220,7 +2220,7 @@ function scrCV(key){
   const ph = personPhone(k);
   const mail = (k === 'p1') ? cvMail() : '';
   const share = 'سيرة ' + p.name + (p.head?' — '+p.head:'') + (p.area?'، '+String(p.area).split('،')[0]:'') +
-    '. شوفها على شغلانة: ' + p.link;
+    '. شوفها على شغلانة ليك: ' + p.link;
   const exp = (p.exp||[]).map(e=>'<div class="cvexp"><b>'+esc(e.r)+' · '+esc(e.b)+'</b>'+
     '<span>'+esc(e.d)+'</span><i>'+esc(e.s)+'</i></div>').join('');
   const phoneCell = !ph ? '<b>مش متسجل</b>' : (open
@@ -2239,12 +2239,12 @@ function scrCV(key){
         : '<button class="btn" data-sub>افتح رقم المتقدم</button>')+'</div>'
     : '<div class="dock"><button class="btn ghost" data-print>نزّل PDF</button>'+
       '<a class="btn" href="https://wa.me/?text='+encodeURIComponent(share)+'" target="_blank" rel="noopener">ابعتها واتساب</a>'+
-      '<div class="docknote">حاجة مش مظبوطة في سيرتك؟ <a href="'+SUP_WA_LINK+'" target="_blank" rel="noopener">كلّمنا على واتساب شغلانة</a> · <span dir="ltr">'+SUP_WA_SHOW+'</span></div></div>';
+      '<div class="docknote">حاجة مش مظبوطة في سيرتك؟ <a href="'+SUP_WA_LINK+'" target="_blank" rel="noopener">كلّمنا على واتساب شغلانة ليك</a> · <span dir="ltr">'+SUP_WA_SHOW+'</span></div></div>';
   return topbar(companyView ? 'سيرة المتقدم' : 'سيرتك الذاتية', {back:true})+
   '<div class="scroll hasdock">'+
     note+
     '<div class="cvpaper">'+
-      '<div class="cvhead"><img src="'+LOGO+'" alt="شغلانة">'+(isVipPerson(k)?'<span class="cvseal">VIP</span>':'')+
+      '<div class="cvhead"><img src="'+LOGO+'" alt="شغلانة ليك">'+(isVipPerson(k)?'<span class="cvseal">VIP</span>':'')+
         '<div class="cvt"><b>'+esc(p.name)+'</b>'+(p.head?'<span>'+esc(p.head)+'</span>':'')+'</div></div>'+
       '<div class="cvmeta">'+
         '<div><span>المنطقة</span><b>'+(p.area?esc(p.area):'مش متسجلة')+'</b></div>'+
@@ -2263,9 +2263,9 @@ function scrCV(key){
         : '')+
       (certsOf(k).length
         ? '<div class="cvsec"><h4>شهادات الخبرة</h4><div class="cvrate">'+ic('star',13)+
-          '<b>'+certsOf(k).length+' شهادات</b><span>موثّقة من شغلانة</span></div></div>'
+          '<b>'+certsOf(k).length+' شهادات</b><span>موثّقة من شغلانة ليك</span></div></div>'
         : '')+
-      '<div class="cvfoot"><span>اتعملت بشغلانة</span><i></i><span class="mk"><img src="'+APEX_A+'" alt="">من APEX SYSTEMS</span></div>'+
+      '<div class="cvfoot"><span>اتعملت بشغلانة ليك</span><i></i><span class="mk"><img src="'+APEX_A+'" alt="">من APEX SYSTEMS</span></div>'+
     '</div>'+
   '</div>'+
   dock;
@@ -2291,12 +2291,12 @@ function scrCerts(key){
       '<div class="csumtop"><div class="seal lg">'+ic('star',22)+'</div>'+
         '<div class="grow"><b>'+arCount(list.length,'شهادة واحدة موثّقة','شهادتين موثّقتين','شهادات موثّقة','شهادة موثّقة')+'</b>'+
         '<span>لـ '+esc(who)+' · من '+arCount(bizCount,'شركة واحدة','شركتين','شركات','شركة')+'</span></div></div>'+
-      '<p>كل شهادة بتتأكد من شغلانة إن الشغل خلص فعلاً وإن الشركة قيّمتك. أي شركة بتفتحها بتعرف إنها حقيقية من الكود اللي عليها.</p>'+
+      '<p>كل شهادة بتتأكد من شغلانة ليك إن الشغل خلص فعلاً وإن الشركة قيّمتك. أي شركة بتفتحها بتعرف إنها حقيقية من الكود اللي عليها.</p>'+
     '</section>' : '')+
     (list.length ? list.map(certRow).join('')
       : '<div class="card" style="padding:22px;text-align:center;font-size:12.5px;color:var(--ink2);margin-top:10px;line-height:1.9">لسه مفيش شهادات خبرة على الحساب</div>')+
     '<section class="card block" style="margin-top:12px"><h3>إزاي بتاخد شهادة؟</h3>'+
-      '<div class="howto"><b>1</b><span>بتقدّم على شغلانة وتتفق مع الشركة.</span></div>'+
+      '<div class="howto"><b>1</b><span>بتقدّم على شغلانة ليك وتتفق مع الشركة.</span></div>'+
       '<div class="howto"><b>2</b><span>لما الشغل يخلص، الشركة بتأكد إنك خلّصته.</span></div>'+
       '<div class="howto"><b>3</b><span>بتقيّمك بالنجوم وتكتب رأيها، والشهادة بتنزل على بروفايلك على طول.</span></div>'+
     '</section>'+
@@ -2313,17 +2313,17 @@ function scrCert(id){
   return topbar('الشهادة', {back:true, action:'share'})+
   '<div class="scroll hasdock">'+
     '<div class="certdoc">'+
-      '<div class="cdhead"><img src="'+LOGO+'" alt="شغلانة">'+
+      '<div class="cdhead"><img src="'+LOGO+'" alt="شغلانة ليك">'+
         '<span class="cdcode">'+esc(c.code)+'</span></div>'+
       '<h3 class="cdtitle">شهادة خبرة</h3>'+
-      '<p class="cdintro">تشهد شغلانة إن</p>'+
+      '<p class="cdintro">تشهد شغلانة ليك إن</p>'+
       '<div class="cdname">'+esc(certOwnerName(c))+'</div>'+
       '<p class="cdbody">اشتغل <b>'+esc(c.role)+'</b> في <b>'+esc(c.biz)+'</b><br>'+esc(c.period)+'</p>'+
       '<div class="cdseal"><div class="seal">'+ic('check',20,2.6)+'</div>'+
-        '<span>موثّقة من شغلانة</span></div>'+
+        '<span>موثّقة من شغلانة ليك</span></div>'+
       '<div class="cdrate">'+stars(c.rating,15)+'<b>'+c.rating+' من 5</b></div>'+
       '<div class="cdquote">«'+esc(c.comment)+'»<span>'+esc(c.by)+'</span></div>'+
-      '<div class="cdfoot"><span>شغلانة · شهادة موثّقة</span><span dir="ltr">'+esc(c.code)+'</span></div>'+
+      '<div class="cdfoot"><span>شغلانة ليك · شهادة موثّقة</span><span dir="ltr">'+esc(c.code)+'</span></div>'+
       '<div class="cdfoot dev"><span class="mk"><img src="'+APEX_A+'" alt="">من APEX SYSTEMS</span></div>'+
     '</div>'+
     '<div class="certnote">'+ic('check',13,2.4)+
@@ -2334,7 +2334,7 @@ function scrCert(id){
 }
 /* ================= الاشتراك · الدفع · لوحة APEX ================= */
 
-const PRICING_NOTE = 'السعر بيتحدد مع فريق شغلانة';
+const PRICING_NOTE = 'السعر بيتحدد مع فريق شغلانة ليك';
 const PLANS = {
   m: {id:'m', name:'شهري',   months:1,  price:1000, per:'كل شهر',
       feat:['أرقام كل المتقدمين على فرصك','السيرة الكاملة لكل متقدم','شات مباشر مع المتقدمين','كل فرصة ظاهرة 30 يوم']},
@@ -2550,12 +2550,12 @@ const SUB_WA = '201019133093';
 const SUB_MAIL = 'alaaadelsaad88@gmail.com';
 function coName(){ return (state.user && state.user.company) || 'كافيه الواحة'; }
 function subMsg(p){
-  return 'أنا من شركة ' + coName() + ' على شغلانة وعايز أعرف سعر خطة ' + p.name;
+  return 'أنا من شركة ' + coName() + ' على شغلانة ليك وعايز أعرف سعر خطة ' + p.name;
 }
 /* ---- المنصة مفتوحة: شاشة الاشتراك من غير أي باقات أو أسعار أو عرض ---- */
 function scrSubsOpen(){
   const waHref = 'https://wa.me/' + SUB_WA +
-    '?text=' + encodeURIComponent('أنا من تطبيق شغلانة وعايز أعرف أكتر عن النشر للشركات');
+    '?text=' + encodeURIComponent('أنا من تطبيق شغلانة ليك وعايز أعرف أكتر عن النشر للشركات');
   return topbar('للشركات', {back:true})+
   '<div class="scroll">'+
     '<section class="card" style="padding:18px">'+
@@ -2579,7 +2579,7 @@ function scrSubscribe(){
   const msg = subMsg(plan);
   const waHref = 'https://wa.me/' + SUB_WA + '?text=' + encodeURIComponent(msg);
   const mailHref = 'mailto:' + SUB_MAIL +
-    '?subject=' + encodeURIComponent('اشتراك شركة · شغلانة') +
+    '?subject=' + encodeURIComponent('اشتراك شركة · شغلانة ليك') +
     '&body=' + encodeURIComponent(msg);
 
   return topbar('الباقات والعروض', {back:true})+
@@ -2677,7 +2677,7 @@ function adminRows(){
 }
 function inviteMsg(r){
   const login = r.mail || r.phone;
-  return 'أنا من شغلانة (APEX SYSTEMS).\n' +
+  return 'أنا من شغلانة ليك (APEX SYSTEMS).\n' +
     'سجّلت شركة ' + r.n + ' على التطبيق، وحسابكم جاهز.\n' +
     'الدخول: ' + login + '\nكلمة سر مؤقتة: ' + r.pw + '\n' +
     'من التطبيق تنشر أول وظيفة وتشوف المتقدمين عليها.\n' +
@@ -2695,7 +2695,7 @@ function adminSubSheet(i){
   if (r.extra) {
     const msg = inviteMsg(r);
     const waHref = 'https://wa.me/2' + digitsOf(r.phone) + '?text=' + encodeURIComponent(msg);
-    const mailHref = r.mail ? ('mailto:' + r.mail + '?subject=' + encodeURIComponent('شغلانة · حساب شركة ' + r.n) +
+    const mailHref = r.mail ? ('mailto:' + r.mail + '?subject=' + encodeURIComponent('شغلانة ليك · حساب شركة ' + r.n) +
       '&body=' + encodeURIComponent(msg)) : '';
     inv =
       '<div class="invdoc">'+
@@ -2836,10 +2836,10 @@ function legalNo(items){
 function scrTerms(){
   return topbar('شروط الاستخدام', {back:true})+
   '<div class="scroll">'+
-    '<section class="card legalhero"><b>قواعد شغلانة</b>'+
+    '<section class="card legalhero"><b>قواعد شغلانة ليك</b>'+
       '<span>مكتوبة بالعامية عشان تبقى واضحة. استخدامك للتطبيق معناه إنك موافق عليها.</span></section>'+
-    legalSec('شغلانة إيه؟',
-      '<p>شغلانة بتوصل اللي بيدور على شغل في مصر بأصحاب الشغل. الشركة بتنشر الفرصة، والباحث بيقدّم، والشات بينهم جوه التطبيق. إحنا مش مكتب توظيف ومش طرف في الاتفاق اللي بينك وبين الشركة.</p>')+
+    legalSec('شغلانة ليك إيه؟',
+      '<p>شغلانة ليك بتوصل اللي بيدور على شغل في مصر بأصحاب الشغل. الشركة بتنشر الفرصة، والباحث بيقدّم، والشات بينهم جوه التطبيق. إحنا مش مكتب توظيف ومش طرف في الاتفاق اللي بينك وبين الشركة.</p>')+
     legalSec('مين يقدر يستخدمه؟',
       '<p>أي حد 18 سنة أو أكتر بيدور على شغل، وأي شركة أو محل أو مطعم أو ورشة ليها نشاط حقيقي. الحساب فردي: ممنوع تفتح حساب باسم حد تاني أو تبيع حسابك.</p>')+
     legalSec('الشركة مسموح لها',
@@ -2865,7 +2865,7 @@ function scrTerms(){
     legalSec('المجاني والمدفوع',
       '<p><b>كل حاجة للباحث مجانية:</b> التسجيل، السيرة الذاتية، شهادات الخبرة، البحث، التقديم، والشات مع الشركة. مفيش رسوم ومفيش اشتراك على الباحث.</p>'+
       '<p style="margin-top:8px"><b>الشركة هي اللي بتدفع:</b> اشتراك شهري أو ٣ شهور أو سنوي، وهو اللي بيفتح أرقام المتقدمين وملفاتهم وسيرهم والشات معاهم. من غير اشتراك الشركة بتشوف الاسم والخبرة والتقييم بس.</p>'+
-      '<p style="margin-top:8px">الأسعار الحالية مبدئية وهتتحدد قبل الإطلاق، وبتتفق عليها مع فريق شغلانة على واتساب أو الإيميل.</p>')+
+      '<p style="margin-top:8px">الأسعار الحالية مبدئية وهتتحدد قبل الإطلاق، وبتتفق عليها مع فريق شغلانة ليك على واتساب أو الإيميل.</p>')+
     legalSec('بياناتك ومين بيشوفها',
       '<p>الباحث: اسمه ومهاراته وخبرته وتقييماته ظاهرة للشركات في بروفايله. رقمه وإيميله وسيرته الكاملة مقفولين لحد ما الشركة تشترك.</p>'+
       '<p style="margin-top:8px">الشركة: اسمها ومجالها ومنطقتها ظاهرة للباحثين.</p>')+
@@ -2876,7 +2876,7 @@ function scrTerms(){
     '<div class="verline" style="margin:18px 0 6px">الإصدار '+APP_VERSION+'</div>'+
     '<div class="apexblock sm" style="margin:0 0 20px">'+
       '<img class="apxe" src="'+APEX_EMBLEM+'" alt="APEX SYSTEMS">'+
-      '<div class="apxt"><b>APEX SYSTEMS</b><span>مطوّر تطبيق شغلانة</span></div>'+
+      '<div class="apxt"><b>APEX SYSTEMS</b><span>مطوّر تطبيق شغلانة ليك</span></div>'+
     '</div>'+
   '</div>';
 }
@@ -2908,7 +2908,7 @@ function scrPrivacy(){
     '<div class="verline" style="margin:18px 0 6px">الإصدار '+APP_VERSION+'</div>'+
     '<div class="apexblock sm" style="margin:0 0 20px">'+
       '<img class="apxe" src="'+APEX_EMBLEM+'" alt="APEX SYSTEMS">'+
-      '<div class="apxt"><b>APEX SYSTEMS</b><span>مطوّر تطبيق شغلانة</span></div>'+
+      '<div class="apxt"><b>APEX SYSTEMS</b><span>مطوّر تطبيق شغلانة ليك</span></div>'+
     '</div>'+
   '</div>';
 }
@@ -3109,13 +3109,13 @@ function ctDoc(c, opts){
   const title = '<div class="cthead">'+
       '<div class="ctapx">APEX SYSTEMS</div>'+
       '<h1>عقد اشتراك إلكتروني</h1>'+
-      '<p>منصة شغلانة · نسخة الشركات</p>'+
+      '<p>منصة شغلانة ليك · نسخة الشركات</p>'+
       '<div class="ctmeta"><span>إصدار العقد '+CT_VER+'</span><span>'+fmt(plan.price)+' ج.م · '+esc(plan.name)+'</span></div>'+
     '</div>';
 
   const parties = ctSec('١','الطرفان',
     '<div class="ctparty"><b>الطرف الأول · المطوّر</b>'+
-      ctRows([['الاسم','APEX SYSTEMS · مالكة ومطوّرة منصة شغلانة'],
+      ctRows([['الاسم','APEX SYSTEMS · مالكة ومطوّرة منصة شغلانة ليك'],
               ['العنوان',null],['السجل التجاري',null],['البطاقة الضريبية',null],['يمثلها',null],
               ['واتساب','0101 913 3093'],['الإيميل','alaaadelsaad88@gmail.com']])+
     '</div>'+
@@ -3127,7 +3127,7 @@ function ctDoc(c, opts){
     '<p class="ctnote">الفراغات دي بتتملى من واقع أوراق الشركة (السجل التجاري والعنوان) قبل التوقيع النهائي.</p>');
 
   const subject = ctSec('٢','موضوع العقد',
-    '<p>APEX SYSTEMS بترخّص للشركة استخدام منصة شغلانة (نسخة الشركات) للتوظيف عندها في مصر. الترخيص غير حصري، وغير قابل للتحويل أو إعادة الترخيص لحد تاني.</p>'+
+    '<p>APEX SYSTEMS بترخّص للشركة استخدام منصة شغلانة ليك (نسخة الشركات) للتوظيف عندها في مصر. الترخيص غير حصري، وغير قابل للتحويل أو إعادة الترخيص لحد تاني.</p>'+
     ctRows([['الباقة',esc(plan.name)],
             ['سعر الباقة',fmt(plan.price)+' ج.م · '+esc(plan.per)],
             ['مدة الاشتراك',c.months+' شهر'],
@@ -3148,7 +3148,7 @@ function ctDoc(c, opts){
 
   const company = ctSec('٤','التزامات الشركة',
     ctUl(['إن بيانات الشركة اللي بتقدمها صحيحة ومحدثة، وإن اللي بيوقّع مفوّض بالتوقيع عنها.',
-          'استخدام بيانات المتقدمين للتوظيف على منصة شغلانة بس.',
+          'استخدام بيانات المتقدمين للتوظيف على منصة شغلانة ليك بس.',
           'عدم إعادة مشاركة أو بيع أو نشر أو تصدير بيانات المتقدمين بأي شكل.',
           'عدم مشاركة الحساب أو بيانات الدخول مع أي شركة أو شخص.',
           'عدم نشر فرص وهمية أو مضللة، أو «تدريب» بيدفع فيه المتقدم.',
@@ -3219,7 +3219,7 @@ function ctDoc(c, opts){
 
   return '<article class="ctdoc'+(opts && opts.paper ? ' paper' : '')+'">'+
     title + parties + subject + apex + company + banned + fines + data + term + end + law + accept + record +
-    '<div class="ctfoot"><span>شغلانة · عقد اشتراك إلكتروني · إصدار '+CT_VER+'</span><span>APEX SYSTEMS</span></div>'+
+    '<div class="ctfoot"><span>شغلانة ليك · عقد اشتراك إلكتروني · إصدار '+CT_VER+'</span><span>APEX SYSTEMS</span></div>'+
   '</article>';
 }
 
@@ -3296,7 +3296,7 @@ function scrContract(){
     '<section class="subhero">'+
       '<div class="gtop"><span class="gbadge lg">عقد</span><span class="ghneed">'+(signed?'موقّع':'مستني توقيعك')+'</span></div>'+
       '<h1 class="gh1">عقد اشتراك إلكتروني</h1>'+
-      '<p class="ghb">بين APEX SYSTEMS (مطوّر شغلانة) وشركة '+esc(c.co)+'. اقرأه كله قبل ما توافق.</p>'+
+      '<p class="ghb">بين APEX SYSTEMS (مطوّر شغلانة ليك) وشركة '+esc(c.co)+'. اقرأه كله قبل ما توافق.</p>'+
     '</section>'+
     ctDoc(c)+
     acceptCard+
@@ -3474,7 +3474,7 @@ function vipBadge(cls){
 }
 /* شارة الحساب — الأدمن بيمنحها بيده، وبتظهر جنب الاسم في كل مكان */
 function badgeChip(cls){
-  return '<span class="abadge'+(cls?' '+cls:'')+'" title="حساب عليه شارة من إدارة شغلانة">'+ic('check',11)+' شارة</span>';
+  return '<span class="abadge'+(cls?' '+cls:'')+'" title="حساب عليه شارة من إدارة شغلانة ليك">'+ic('check',11)+' شارة</span>';
 }
 function hasBadge(pid){
   return !!(pid && window.SH && SH.badged && SH.badged[pid]);
@@ -3531,12 +3531,12 @@ function vipCard(side, opts){
         '</div>'+
         '<div class="vipsig"><span>توقيع صاحب البطاقة</span><i></i></div>'+
         '<div class="vipbfoot"><span class="vipcodenum" dir="ltr">'+vipCardNo()+'</span>'+
-          '<span>شغلانة · APEX SYSTEMS</span></div>'+
+          '<span>شغلانة ليك · APEX SYSTEMS</span></div>'+
       '</div>';
   }
   return '<div class="vipcard'+off+'">'+
       '<div class="vipfoil"></div>'+
-      '<div class="viptop"><span class="viplg">شغلانة</span><span class="viptier">VIP</span></div>'+
+      '<div class="viptop"><span class="viplg">شغلانة ليك</span><span class="viptier">VIP</span></div>'+
       '<div class="vipmid"><span class="vipchip"><i></i><i></i><i></i></span>'+
         '<span class="vipcodenum" dir="ltr">'+vipCardNo()+'</span></div>'+
       '<div class="vipbot"><div><span>صاحب البطاقة</span><b>'+esc(name)+'</b></div>'+
@@ -3586,7 +3586,7 @@ function scrVip(){
   '</div>'+
   '<div class="dock">'+
     (on
-      ? '<a class="btn" href="https://wa.me/?text='+encodeURIComponent('شوف كارت VIP بتاعي على شغلانة: '+vipLink())+'" target="_blank" rel="noopener">شارك كارتك</a>'+
+      ? '<a class="btn" href="https://wa.me/?text='+encodeURIComponent('شوف كارت VIP بتاعي على شغلانة ليك: '+vipLink())+'" target="_blank" rel="noopener">شارك كارتك</a>'+
         '<a class="dockmail" href="#/invite">ادعي أصحابك بكودك</a>'+
         '<div class="docknote">كودك: <span dir="ltr">'+vipCode()+'</span></div>'
       : '<a class="btn" href="#/invite">ادعي أصحابك ووصّل ١٠</a>'+
@@ -3600,8 +3600,8 @@ function scrInvite(){
   const co = myRole()==='company';
   const per = vipPerks();
   const shareMsg = co
-    ? 'أنا على شغلانة (منصة الوظايف) — سجّل شركتك بكودي '+vipCode()+' وانشر أول فرصة مجانًا: '+vipLink()
-    : 'أنا على شغلانة بدوّر على شغل في مصر — سجّل بكودي '+vipCode()+' وقدّم على فرص قريبة منك: '+vipLink();
+    ? 'أنا على شغلانة ليك (منصة الوظايف) — سجّل شركتك بكودي '+vipCode()+' وانشر أول فرصة مجانًا: '+vipLink()
+    : 'أنا على شغلانة ليك بدوّر على شغل في مصر — سجّل بكودي '+vipCode()+' وقدّم على فرص قريبة منك: '+vipLink();
   const wa = 'https://wa.me/?text=' + encodeURIComponent(shareMsg);
   const pips = (function(){
     let o = '<div class="vpips">';
