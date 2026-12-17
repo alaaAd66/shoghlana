@@ -10,15 +10,15 @@ create or replace function public.can_read_cv(p_name text)
 returns boolean language sql stable security definer set search_path = public, pg_temp as $$
   select public.is_admin()
       or exists (select 1 from public.profiles p where p.cv_path = p_name and p.id = auth.uid())
-      -- الشركة اللي وصلها تقديم من صاحب السيرة: تقرا سيرته الحالية
+      -- الشركة اللي وصلها تقديم من صاحب السيرة: تقرا سيرته الحالية (من غير شرط اشتراك — موافقة صاحب المنصة)
       or exists (
            select 1
              from public.profiles p
              join public.applications a on a.seeker_id = p.id
              join public.jobs j on j.id = a.job_id
             where p.cv_path = p_name
+              and public.my_company_id() is not null
               and j.company_id = public.my_company_id()
-              and public.company_active(j.company_id)
          )
       -- أو السيرة المرفقة بتقديم قديم (نسخة وقت التقديم)
       or exists (
@@ -26,8 +26,8 @@ returns boolean language sql stable security definer set search_path = public, p
              from public.applications a
              join public.jobs j on j.id = a.job_id
             where a.cv_path = p_name
+              and public.my_company_id() is not null
               and j.company_id = public.my_company_id()
-              and public.company_active(j.company_id)
          );
 $$;
 revoke all on function public.can_read_cv(text) from public, anon;
