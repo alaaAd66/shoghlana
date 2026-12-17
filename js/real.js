@@ -132,6 +132,17 @@ async function loadMoreJobs() {
 }
 
 
+/* الوظيفة اللي الزائر كان بيقدّم عليها — بنرجّعه لها بعد ما يعمل حساب */
+function takePendingJob() {
+  let id = state.pendingJob || null;
+  try {
+    if (!id) id = localStorage.getItem('pending-job');
+    localStorage.removeItem('pending-job');
+  } catch (e) {}
+  state.pendingJob = null;
+  return id || null;
+}
+
 /* تحميل واحد بس في نفس الوقت، ومش بنعيده لو لسه حاصل قبل ٤ ثواني */
 let _loadAllP = null, _loadAllAt = 0;
 async function loadAll(opts) {
@@ -145,7 +156,12 @@ async function loadAll(opts) {
 async function _loadAllInner(opts) {
   const me = await API.me();
   SH.me = me;
-  if (!me) { state.user = null; return; }
+  if (!me) {
+    /* زائر: مفيش حساب، بس البورد بيفتح — بنجيب الوظايف بس */
+    state.user = null;
+    if (!(opts && opts.skipJobs)) { try { await loadJobs(); } catch (e) {} }
+    return;
+  }
 
   const p = me.profile, co = me.company;
   state.user = {
@@ -336,7 +352,8 @@ async function doLogin() {
   try {
     await API.signIn(mail, pass);
     await afterAuth();
-    location.hash = '#/board'; render();
+    const pj = takePendingJob();
+    location.hash = pj ? ('#/job/' + pj) : '#/board'; render();
     toast('أهلاً بيك تاني');
   } catch (e) {
     setErr('lg-pass-err', e.message); fieldBad('lg-pass', true);
@@ -447,8 +464,9 @@ async function realJoin(role) {
     state.area = d || gov; state.sort = 'الأقرب';
     try { localStorage.setItem('shoghlana-intent', 'seeker'); } catch (e) {}
     await afterAuth();
-    location.hash = '#/board'; render();
-    toast('حسابك جاهز · ' + where);
+    const pj = takePendingJob();
+    location.hash = pj ? ('#/job/' + pj) : '#/board'; render();
+    toast(pj ? 'حسابك جاهز · كمّل تقديمك' : ('حسابك جاهز · ' + where));
     return;
   }
 
@@ -814,6 +832,13 @@ document.addEventListener('click', function (e) {
   }
   if (el.dataset.apply) {
     e.preventDefault(); e.stopPropagation();
+    if (!(state.user && state.user.signed)) {
+      try { localStorage.setItem('pending-job', el.dataset.apply); } catch (err) {}
+      state.pendingJob = el.dataset.apply;
+      location.hash = '#/signup'; render();
+      toast('اعمل حساب في دقيقة وكمّل تقديمك');
+      return;
+    }
     applyToJob(el.dataset.apply);
     return;
   }

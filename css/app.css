@@ -1249,3 +1249,7 @@ button,.btn,.pill,.chip,.rolecard,.pickbtn,.tab,.qclr,.iconbtn{touch-action:mani
 .cvline .rs{font-size:11px;color:var(--ink2);margin-top:2px}
 .cvline .mini{flex:0 0 auto}
 .cvtxt{font-size:12.5px;line-height:1.85;color:var(--ink2);margin:0 0 10px}
+
+/* ===== زائر: مفيش تاب بار التطبيق ومفيش حاجات محتاجة حساب ===== */
+body.is-guest .tabbar{display:none}
+body.is-guest .guestnote{margin-bottom:4px}
