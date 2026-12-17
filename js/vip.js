@@ -122,7 +122,12 @@
   /* ---------- الراوتر ---------- */
   function route() {
     var h = (location.hash || '').replace(/^#\/?/, '');
-    if (h.split('/')[0] === 'vip') { render(); return true; }
+    /* صفحة الدعوات للحسابات بس — الزائر بيتحوّل لشاشة الترحيب */
+    if (h.split('/')[0] === 'vip') {
+      var signed = !!(window.state && state.user && state.user.signed);
+      if (!signed) return false;
+      render(); return true;
+    }
     return false;
   }
   var prev = window.__routeOverride;
