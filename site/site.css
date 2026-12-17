@@ -409,3 +409,6 @@ h2 + .sub{margin-top:12px;max-width:56ch}
 .chw-foot a{color:var(--accent);font-weight:800}
 @media(max-width:520px){ .chw{left:12px;bottom:12px} .chw-panel{width:calc(100vw - 24px);height:min(72vh,520px)} }
 .hero-apex h1{font-size:clamp(24px,2.85vw,40px);letter-spacing:-1.2px;text-wrap:balance}
+
+/* الشعار في الوضع الليلي: نسخة بيضاء */
+html.dark img[src$="logo-lockup.png"]{content:url("../assets/logo-lockup-dark.png")}
