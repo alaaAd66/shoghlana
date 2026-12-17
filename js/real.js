@@ -628,7 +628,8 @@ function scrApplicants() {
   const rows = SH.applicants || [];
   const locked = rows.length ? rows[0].locked : !accessOpen();
   const cards = rows.map(a => {
-    const full = !!a.phone;
+    /* قفل: الرقم مايتعرضش إلا لو السيرفر رجّعه للشركة دي (a.locked = false) */
+    const full = !!a.phone && a.locked !== true;
     return '<div class="card" style="padding:14px;margin-bottom:10px">' +
       '<div style="display:flex;align-items:center;gap:11px">' + initialAvatar(a.name, '') +
         '<div style="flex:1;min-width:0"><b style="font-size:14.5px;font-weight:700">' + esc(a.name) +
