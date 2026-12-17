@@ -143,6 +143,21 @@ function takePendingJob() {
   return id || null;
 }
 
+/* الزائر اللي كان بيقدّم: بعد الحساب/الدخول بنقدّم على طول — من غير أي خطوة زيادة */
+async function applyPendingJob() {
+  const pj = takePendingJob();
+  if (!pj) return null;
+  try {
+    await API.apply(pj, null);
+    state.applied[pj] = true;
+  } catch (e) {
+    const msg = (e && e.message) || '';
+    if (/duplicate|unique/i.test(msg)) state.applied[pj] = true;
+    else if ((e && e.demo) || /demo_job|وظيفة مثال/i.test(msg)) { try { demoApplyNotice(); } catch (err) {} }
+  }
+  return pj;
+}
+
 /* تحميل واحد بس في نفس الوقت، ومش بنعيده لو لسه حاصل قبل ٤ ثواني */
 let _loadAllP = null, _loadAllAt = 0;
 async function loadAll(opts) {
@@ -352,9 +367,9 @@ async function doLogin() {
   try {
     await API.signIn(mail, pass);
     await afterAuth();
-    const pj = takePendingJob();
+    const pj = await applyPendingJob();
     location.hash = pj ? ('#/job/' + pj) : '#/board'; render();
-    toast('أهلاً بيك تاني');
+    toast(pj && state.applied[pj] ? 'تقديمك وصل · الشركة شافت بروفايلك' : 'أهلاً بيك تاني');
   } catch (e) {
     setErr('lg-pass-err', e.message); fieldBad('lg-pass', true);
   }
@@ -362,7 +377,8 @@ async function doLogin() {
 
 async function doSignup() {
   /* نوع الحساب بيتاختار من أول شاشة التسجيل — مش بعد ما يعمل الحساب */
-  const wantRole = state.signupRole || '';
+  /* جاي من «قدّم على الوظيفة»؟ يبقى هو باحث عن شغل — مش محتاج يختار دور في النص */
+  const wantRole = state.signupRole || (pendingJobId() ? 'seeker' : '');
   if (!wantRole) {
     toast('اختار الأول إنت بتدور على إيه');
     const box = document.querySelector('.rolepick'); if (box) box.classList.add('warn');
@@ -392,6 +408,15 @@ async function doSignup() {
     }
     await afterAuth();
     try { localStorage.setItem('shoghlana-intent', wantRole === 'client' ? 'client' : (wantRole === 'company' ? 'company' : 'seeker')); } catch (e) {}
+    /* كان بيقدّم على وظيفة قبل ما يعمل حساب؟ يقدّم على طول، مفيش خطوة بيانات في النص */
+    if (wantRole !== 'company') {
+      const pj = await applyPendingJob();
+      if (pj) {
+        location.hash = '#/job/' + pj; render();
+        toast(state.applied[pj] ? 'تقديمك وصل · الشركة شافت بروفايلك' : 'حسابك اتعمل · دوس «قدّم على الوظيفة» تاني');
+        return;
+      }
+    }
     location.hash = wantRole === 'company' ? '#/join/company' : (wantRole === 'client' ? '#/join/client' : '#/join/seeker');
     render();
     toast('حسابك اتعمل · كمّل بياناتك');
